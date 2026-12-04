@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, ActivityIndicator, View, StyleProp, ViewStyle } 
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { Text } from "./ui/Text";
 import { Ionicons } from "@expo/vector-icons";
-import { radii, type as typeScale } from "../constants/tokens";
+import { type as typeScale } from "../constants/tokens";
 import { useTheme } from "../src/ThemeContext";
 import { Theme } from "../constants/themes";
 
@@ -103,19 +103,16 @@ const makeStyles = (t: Theme) =>
   StyleSheet.create({
     button: {
       height: 52,
-      borderRadius: radii.md,
+      borderRadius: 10,
       justifyContent: "center",
       alignItems: "center",
       paddingHorizontal: 22,
     },
-    md: { height: 44, borderRadius: 12, paddingHorizontal: 18 },
+    md: { height: 44, borderRadius: 8, paddingHorizontal: 18 },
     row: { flexDirection: "row", alignItems: "center", gap: 8 },
     primary: {
       backgroundColor: t.accent,
-      // A soft lift in light mode only. On dark the surface contrast is enough.
-      ...(t.mode === "light"
-        ? { shadowColor: t.accent, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.22, shadowRadius: 12, elevation: 3 }
-        : {}),
+      // Flat. A coloured glow under a button is the quickest way to look templated.
     },
     secondary: { backgroundColor: t.accentTint },
     ghost: { backgroundColor: "transparent", borderWidth: 1, borderColor: t.border },

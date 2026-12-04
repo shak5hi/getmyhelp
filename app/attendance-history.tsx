@@ -261,7 +261,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   statusPill: {
     paddingVertical: 5,
     paddingHorizontal: 10,
-    borderRadius: radii.full,
+    borderRadius: radii.sm,
   },
   statusText: {
     fontSize: 11,

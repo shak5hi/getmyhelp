@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
   },
   purposeBadge: {
     backgroundColor: "#1e293b",
-    borderRadius: 20,
+    borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 5,
     borderWidth: 1,
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   btn: {
     flex: 1,
     paddingVertical: 16,
-    borderRadius: 14,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",

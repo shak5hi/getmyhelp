@@ -6,11 +6,6 @@
     "orientation": "portrait",
     "privacyPolicyUrl": "https://admin.getmyhelp.in/privacy-policy",
     "icon": "./assets/images/icon.png",
-    "splash": {
-      "image": "./assets/images/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "scheme": "getmyhelpmobile",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
@@ -34,8 +29,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#F7F4EE"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
@@ -45,7 +40,7 @@
       "googleServicesFile": "./google-services.json",
       "notification": {
         "icon": "./assets/images/notification-icon.png",
-        "color": "#6C47FF"
+        "color": "#5A2CA0"
       },
       "permissions": [
         "android.permission.CAMERA",
@@ -63,6 +58,19 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#F7F4EE",
+          "dark": {
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#F7F4EE"
+          }
+        }
+      ],
       "expo-video",
       "expo-localization",
       "expo-font",

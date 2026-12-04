@@ -66,7 +66,7 @@ export const makeOtpStyles = (t: Theme) =>
 
     button: {
       height: 52,
-      borderRadius: 26,
+      borderRadius: 12,
       backgroundColor: t.accent,
       justifyContent: "center",
       alignItems: "center",

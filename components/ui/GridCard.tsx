@@ -13,18 +13,23 @@ import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 
 /**
- * One rounded tile in a card grid (reference: "Grid" panel — a rounded
- * 2-column grid of solid tiles). Same press-scale feel as TabBar's items.
+ * One tile in a 2-column card grid. Same press-scale feel as TabBar's items.
+ * `tint` colours only the icon chip (one of theme.tints), and `hint` is an
+ * optional second line, so a grid stays quiet but scannable.
  */
 export function GridCard({
   icon,
   label,
+  hint,
+  tint,
   badge,
   onPress,
   style,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
+  hint?: string;
+  tint?: string;
   badge?: string | number;
   onPress?: () => void;
   style?: ViewStyle;
@@ -51,12 +56,19 @@ export function GridCard({
       style={[s.tileWrap, style]}
     >
       <Animated.View style={[s.tile, animStyle]}>
-        <View style={s.iconWrap}>
-          <Ionicons name={icon} size={19} color={theme.accent} />
+        <View style={[s.iconWrap, tint ? { backgroundColor: tint } : null]}>
+          <Ionicons name={icon} size={18} color={tint ? theme.text : theme.accent} />
         </View>
-        <Text style={s.label} numberOfLines={1}>
-          {label}
-        </Text>
+        <View>
+          <Text style={s.label} numberOfLines={1}>
+            {label}
+          </Text>
+          {!!hint && (
+            <Text style={s.hint} numberOfLines={1}>
+              {hint}
+            </Text>
+          )}
+        </View>
         {badge != null && (
           <View style={s.badge}>
             <Text style={s.badgeText}>{badge}</Text>
@@ -94,23 +106,28 @@ const makeStyles = (t: Theme) =>
       borderWidth: 1,
       borderColor: t.border,
       borderRadius: radii.lg,
-      paddingVertical: spacing.lg,
-      paddingHorizontal: spacing.md,
-      gap: spacing.md,
+      padding: spacing.lg,
+      gap: spacing.lg,
     },
     iconWrap: {
       width: 36,
       height: 36,
-      borderRadius: radii.sm + 1,
+      borderRadius: radii.md,
       backgroundColor: t.accentTint,
       alignItems: "center",
       justifyContent: "center",
     },
     label: {
-      fontFamily: fonts.displaySemibold,
-      fontSize: 13.5,
+      fontFamily: fonts.bold,
+      fontSize: 14,
       color: t.text,
       letterSpacing: -0.2,
+    },
+    hint: {
+      fontFamily: fonts.medium,
+      fontSize: 12,
+      color: t.textTertiary,
+      marginTop: 2,
     },
     badge: {
       position: "absolute",
@@ -118,7 +135,7 @@ const makeStyles = (t: Theme) =>
       right: spacing.sm,
       minWidth: 18,
       height: 18,
-      borderRadius: 9,
+      borderRadius: 6,
       paddingHorizontal: 4,
       backgroundColor: t.danger,
       alignItems: "center",

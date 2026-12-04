@@ -51,6 +51,6 @@ const makeStyles = (t: Theme) =>
       justifyContent: "space-between",
       marginBottom: 14,
     },
-    title: { ...typeScale.headline, color: t.text },
-    action: { ...typeScale.callout, fontFamily: typeScale.overline.fontFamily, color: t.accent },
+    title: { ...typeScale.headline, fontSize: 17, color: t.text },
+    action: { ...typeScale.callout, fontFamily: typeScale.overline.fontFamily, color: t.textSecondary, textDecorationLine: "underline" },
   });

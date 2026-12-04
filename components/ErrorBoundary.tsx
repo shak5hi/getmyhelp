@@ -51,7 +51,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
     return (
       <View style={styles.container}>
         <View style={styles.icon}>
-          <Ionicons name="alert-circle-outline" size={30} color="#7C2AE8" />
+          <Ionicons name="alert-circle-outline" size={30} color="#5A2CA0" />
         </View>
         <Text style={styles.title}>Something went wrong</Text>
         <Text style={styles.body}>
@@ -77,13 +77,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 32,
-    backgroundColor: "#0E0A14",
+    backgroundColor: "#F7F4EE",
   },
   icon: {
     width: 64,
     height: 64,
-    borderRadius: 20,
-    backgroundColor: "rgba(124,42,232,0.14)",
+    borderRadius: 12,
+    backgroundColor: "#EEE8F7",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 20,
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: fonts.displayBold,
     fontSize: 20,
-    color: "#F3ECFA",
+    color: "#1B1525",
     letterSpacing: -0.4,
     marginBottom: 10,
     textAlign: "center",
@@ -100,15 +100,15 @@ const styles = StyleSheet.create({
     fontFamily: fonts.displayMedium,
     fontSize: 14,
     lineHeight: 21,
-    color: "#B6A6C8",
+    color: "#4D4658",
     textAlign: "center",
     marginBottom: 28,
   },
   button: {
     height: 50,
     paddingHorizontal: 32,
-    borderRadius: 25,
-    backgroundColor: "#7C2AE8",
+    borderRadius: 12,
+    backgroundColor: "#5A2CA0",
     alignItems: "center",
     justifyContent: "center",
   },

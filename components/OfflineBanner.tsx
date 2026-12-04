@@ -45,10 +45,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     paddingTop: 10,
-    backgroundColor: "#3B2A4F",
+    backgroundColor: "#1B1525",
   },
   text: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: "HankenGrotesk_600SemiBold",
     fontSize: 13,
     color: "#FFFFFF",
     letterSpacing: -0.1,

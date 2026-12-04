@@ -81,7 +81,7 @@ const makeStyles = (_t: Theme) =>
       flexDirection: "row",
       alignItems: "center",
       gap: 5,
-      borderRadius: radii.full,
+      borderRadius: radii.sm,
       paddingHorizontal: 10,
       paddingVertical: 4,
       alignSelf: "flex-start",

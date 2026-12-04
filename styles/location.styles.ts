@@ -31,7 +31,7 @@ export const makeLocationStyles = (t: Theme) =>
 
     dropdown: {
       height: 52,
-      borderRadius: 14,
+      borderRadius: 10,
       borderWidth: 1,
       borderColor: t.border,
       paddingHorizontal: 16,
@@ -64,7 +64,7 @@ export const makeLocationStyles = (t: Theme) =>
 
     button: {
       height: 52,
-      borderRadius: 26,
+      borderRadius: 12,
       backgroundColor: t.accent,
       justifyContent: "center",
       alignItems: "center",

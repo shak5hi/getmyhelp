@@ -1,24 +1,28 @@
 import { TextStyle } from "react-native";
 
 /**
- * Typeface families (loaded in app/_layout).
- *   Inter      — UI / body: minimal, neutral, legible at small sizes.
- *   Newsreader — editorial serif for big greetings & display moments.
+ * Typeface families (loaded in app/_layout) — the getmyhelp.in pairing.
+ *   Hanken Grotesk — UI, body and display: a warm, slightly humanist grotesque.
+ *   Newsreader     — editorial serif for brand moments (splash, landing, hero).
+ *
+ * The display* keys are kept (most screens reference them) and now resolve to
+ * Hanken too, so the whole app shares one sans.
  */
 export const fonts = {
-  regular: "Inter_400Regular",
-  medium: "Inter_500Medium",
-  semibold: "Inter_600SemiBold",
-  bold: "Inter_700Bold",
-  extrabold: "Inter_800ExtraBold",
+  light: "HankenGrotesk_300Light",
+  regular: "HankenGrotesk_400Regular",
+  medium: "HankenGrotesk_500Medium",
+  semibold: "HankenGrotesk_600SemiBold",
+  bold: "HankenGrotesk_700Bold",
+  extrabold: "HankenGrotesk_800ExtraBold",
   serif: "Newsreader-Regular",
   serifSemibold: "Newsreader-SemiBold",
-  /** Display — geometric grotesque with rounder counters than Inter. Used for
-   *  marketing/onboarding moments where Inter reads too utilitarian. */
-  displayMedium: "PlusJakartaSans_500Medium",
-  displaySemibold: "PlusJakartaSans_600SemiBold",
-  displayBold: "PlusJakartaSans_700Bold",
-  displayExtrabold: "PlusJakartaSans_800ExtraBold",
+  serifBold: "Newsreader-Bold",
+  displayLight: "HankenGrotesk_300Light",
+  displayMedium: "HankenGrotesk_500Medium",
+  displaySemibold: "HankenGrotesk_600SemiBold",
+  displayBold: "HankenGrotesk_700Bold",
+  displayExtrabold: "HankenGrotesk_800ExtraBold",
 };
 
 /** Layout breakpoints (px, shortest window dimension) — mobile is the
@@ -41,53 +45,54 @@ export const spacing = {
   huge: 40,
 };
 
-/** Corner radius scale. */
+/** Corner radius scale — deliberately tight. Crisp corners read as considered;
+ *  big soft radii read as generic. Cards top out at 12, sheets at 16. */
 export const radii = {
-  xs: 6,
-  sm: 10,
-  md: 14,
-  lg: 18,
-  xl: 24,
-  xxl: 28,
+  xs: 4,
+  sm: 6,
+  md: 8,
+  lg: 12,
+  xl: 14,
+  xxl: 16,
   full: 999,
 };
 
-/** Elevation — on dark, separation comes mostly from surface lift; shadows stay subtle. */
+/** Elevation — ink-tinted and faint. Separation comes from borders and paper
+ *  tone; shadows only hint at lift. */
 export const shadows = {
   none: {},
   sm: {
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowColor: "#1B1525",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 1,
   },
   md: {
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 18,
-    elevation: 4,
+    shadowColor: "#1B1525",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
+    elevation: 3,
   },
   lg: {
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 14 },
-    shadowOpacity: 0.4,
-    shadowRadius: 28,
-    elevation: 8,
+    shadowColor: "#1B1525",
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.1,
+    shadowRadius: 24,
+    elevation: 6,
   },
   accent: {
-    shadowColor: "#7C3AED",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.4,
-    shadowRadius: 20,
-    elevation: 8,
+    shadowColor: "#5A2CA0",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    elevation: 4,
   },
 };
 
 /**
- * Type scale. One set of sizes for the whole app, in Plus Jakarta Sans (the
- * display face the dashboard established), with Inter kept for long body copy.
+ * Type scale. One set of sizes for the whole app, in Hanken Grotesk.
  * Colour-free on purpose: pair with a theme colour at the call site, so every
  * style here works in light and dark.
  *
@@ -103,7 +108,7 @@ export const type: Record<
   "largeTitle" | "title" | "headline" | "body" | "callout" | "caption" | "overline" | "button",
   TextStyle
 > = {
-  largeTitle: { fontFamily: fonts.displayExtrabold, fontSize: 28, lineHeight: 34, letterSpacing: -0.8 },
+  largeTitle: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 34, letterSpacing: -0.9 },
   title: { fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 26, letterSpacing: -0.4 },
   headline: { fontFamily: fonts.displayBold, fontSize: 16, lineHeight: 22, letterSpacing: -0.3 },
   body: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 22 },

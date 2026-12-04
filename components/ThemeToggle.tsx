@@ -34,8 +34,8 @@ export default function ThemeToggle() {
       <Animated.View style={{ transform: [{ rotate }] }}>
         <Ionicons
           name={isDark ? "moon" : "sunny"}
-          size={20}
-          color={theme.text}
+          size={18}
+          color={theme.textSecondary}
         />
       </Animated.View>
     </Pressable>
@@ -44,9 +44,9 @@ export default function ThemeToggle() {
 
 const styles = StyleSheet.create({
   btn: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",

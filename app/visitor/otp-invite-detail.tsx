@@ -139,7 +139,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   otpCard: {
     alignItems: "center",
     backgroundColor: t.accent,
-    borderRadius: 20,
+    borderRadius: 12,
     paddingVertical: 32,
     paddingHorizontal: 24,
     marginBottom: 16,
@@ -154,7 +154,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     paddingVertical: 4,
     backgroundColor: "#dcfce7",
     color: "#166534",
-    borderRadius: 20,
+    borderRadius: 12,
     fontSize: 12,
     fontFamily: fonts.displayBold,
     overflow: "hidden",

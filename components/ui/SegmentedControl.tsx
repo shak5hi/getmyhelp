@@ -51,13 +51,13 @@ const makeStyles = (t: Theme) =>
     track: {
       flexDirection: "row",
       backgroundColor: t.surfaceAlt,
-      borderRadius: radii.full,
+      borderRadius: radii.lg,
       padding: 4,
     },
     segment: {
       flex: 1,
-      paddingVertical: 11,
-      borderRadius: radii.full,
+      paddingVertical: 10,
+      borderRadius: radii.md,
       alignItems: "center",
       justifyContent: "center",
     },

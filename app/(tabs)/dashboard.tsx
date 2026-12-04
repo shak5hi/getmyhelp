@@ -19,6 +19,7 @@ import { daysRemainingCopy, resolveRenewalInfo } from "../../src/subscriptionCop
 import { getMySubscriptions } from "../../src/api/subscriptionApi";
 import { getPendingApprovals } from "../../src/api/visitorApi";
 import { getMyResidence } from "../../src/api/societyApi";
+import { getAttendanceHistory } from "../../src/api/attendanceApi";
 import { useFeature, useRefreshFeatures } from "../../src/FeatureContext";
 import { useNotifications } from "../../src/NotificationContext";
 import { MODULES } from "../../src/featureRegistry";
@@ -35,9 +36,10 @@ import { MODULES } from "../../src/featureRegistry";
  * border and type.
  */
 
-// Foreground tones that sit on the solid accent surface (the alert card).
-const ON_ACCENT_GLASS = "rgba(255,255,255,0.18)";
-const ON_ACCENT_DIM = "rgba(255,255,255,0.80)";
+type MonthStats = { present: number; late: number; absent: number; pct: number };
+
+const monthKey = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 
 export default function DashboardScreen() {
   const router = useRouter();
@@ -62,6 +64,7 @@ export default function DashboardScreen() {
   const [location, setLocation] = useState("");
   const [pendingCount, setPendingCount] = useState(0);
   const [daysRemaining, setDaysRemaining] = useState<number | null>(null);
+  const [month, setMonth] = useState<MonthStats | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -97,6 +100,22 @@ export default function DashboardScreen() {
         setPendingCount(0);
       }
 
+      if (attendanceEnabled) {
+        try {
+          const h = (await getAttendanceHistory(monthKey()))?.data;
+          if (h) {
+            setMonth({
+              present: Number(h.total_present) || 0,
+              late: Number(h.total_late) || 0,
+              absent: Number(h.total_absent) || 0,
+              pct: Math.round(Number(h.attendance_pct) || 0),
+            });
+          }
+        } catch {}
+      } else {
+        setMonth(null);
+      }
+
       if (subscriptionsEnabled) {
         try {
           // Customer-scoped endpoint — this screen previously read an /admin route.
@@ -109,7 +128,7 @@ export default function DashboardScreen() {
         setDaysRemaining(null);
       }
     } catch {}
-  }, [refreshFeatures, visitorsEnabled, subscriptionsEnabled]);
+  }, [refreshFeatures, visitorsEnabled, subscriptionsEnabled, attendanceEnabled]);
 
   useEffect(() => {
     load();
@@ -125,12 +144,30 @@ export default function DashboardScreen() {
     .toUpperCase();
   const initials = name ? name.trim().split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase() : "?";
 
-  const quick: { label: string; icon: keyof typeof Ionicons.glyphMap; onPress: () => void }[] = [
-    visitorsEnabled && { label: "Invite Guest", icon: "person-add-outline", onPress: () => router.push("/visitor/invite") },
-    ticketsEnabled && { label: "Raise Ticket", icon: "construct-outline", onPress: () => router.push("/society/create-ticket") },
-    communityEnabled && { label: "Community", icon: "chatbubbles-outline", onPress: () => router.push("/(tabs)/community") },
-    attendanceEnabled && { label: "Attendance", icon: "calendar-outline", onPress: () => router.push("/attendance-history") },
-  ].filter(Boolean) as { label: string; icon: keyof typeof Ionicons.glyphMap; onPress: () => void }[];
+  type Quick = {
+    label: string;
+    hint: string;
+    icon: keyof typeof Ionicons.glyphMap;
+    tint: keyof Theme["tints"];
+    onPress: () => void;
+  };
+  const quick: Quick[] = [
+    visitorsEnabled && { label: "Invite guest", hint: "Pre-approve entry", icon: "person-add-outline", tint: "lilac", onPress: () => router.push("/visitor/invite") },
+    ticketsEnabled && { label: "Raise ticket", hint: "Report an issue", icon: "construct-outline", tint: "peach", onPress: () => router.push("/society/create-ticket") },
+    communityEnabled && { label: "Community", hint: "Notices & posts", icon: "chatbubbles-outline", tint: "sage", onPress: () => router.push("/(tabs)/community") },
+    attendanceEnabled && { label: "Attendance", hint: "Monthly record", icon: "calendar-outline", tint: "marigold", onPress: () => router.push("/attendance-history") },
+  ].filter(Boolean) as Quick[];
+
+  // Month tally drawn as segments: one per day of the month so far, grouped
+  // present → late → absent → not yet marked. It counts rather than fills.
+  const dayOfMonth = new Date().getDate();
+  const marked = month ? month.present + month.late + month.absent : 0;
+  const segTotal = Math.min(31, Math.max(dayOfMonth, marked));
+  const segments = month
+    ? Array.from({ length: segTotal }, (_, i) =>
+        i < month.present ? "present" : i < month.present + month.late ? "late" : i < marked ? "absent" : "empty"
+      )
+    : [];
 
   const fabActions: FabAction[] = [
     { key: "ask-ai", icon: "sparkles", label: "Ask AI", onPress: () => router.push("/(tabs)/chatbot") },
@@ -164,7 +201,7 @@ export default function DashboardScreen() {
                 unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"
               }
             >
-              <Ionicons name="notifications-outline" size={19} color={theme.textSecondary} />
+              <Ionicons name="notifications-outline" size={18} color={theme.textSecondary} />
               {unreadCount > 0 && (
                 <View style={s.badge}>
                   <Text style={s.badgeText}>{unreadCount > 9 ? "9+" : unreadCount}</Text>
@@ -175,22 +212,24 @@ export default function DashboardScreen() {
           </View>
         </Animated.View>
 
-        {/* HERO — date, greeting, place. The one moment of large type. */}
+        {/* HERO — date, greeting, place. Light weight for the courtesy, bold
+            for the name: the contrast does the work, not size or colour. */}
         <Animated.View entering={FadeInDown.delay(50).duration(450)} style={s.hero}>
           <Text style={s.eyebrow}>{today}</Text>
           <Text style={s.greeting}>
-            {greeting()}, <Text style={s.greetingName}>{name}</Text>
+            {greeting()},{"\n"}
+            <Text style={s.greetingName}>{name}</Text>
           </Text>
 
           {!!location && (
-            <View style={s.placePill}>
-              <Ionicons name="location" size={12} color={theme.textTertiary} />
+            <View style={s.placeRow}>
+              <Ionicons name="location-outline" size={13} color={theme.textTertiary} />
               <Text style={s.placeText} numberOfLines={1}>{location}</Text>
             </View>
           )}
         </Animated.View>
 
-        {/* ALERT — the only solid-accent surface on the screen, so urgency reads
+        {/* ALERT — the one ink surface with a marigold mark, so urgency reads
             instantly. Present only when someone is actually waiting. */}
         {pendingCount > 0 && (
           <Animated.View entering={FadeInDown.delay(90).duration(400)}>
@@ -202,7 +241,7 @@ export default function DashboardScreen() {
               accessibilityLabel={`${pendingCount} waiting at the gate. Review and approve.`}
             >
               <View style={s.alertIcon}>
-                <Ionicons name="person-add" size={17} color={theme.onAccent} />
+                <Ionicons name="person-add" size={16} color={theme.onHighlight} />
               </View>
               <View style={s.alertBody}>
                 <Text style={s.alertTitle}>
@@ -210,14 +249,69 @@ export default function DashboardScreen() {
                 </Text>
                 <Text style={s.alertSub}>Review and approve</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={ON_ACCENT_DIM} />
+              <View style={s.alertCta}>
+                <Text style={s.alertCtaText}>Review</Text>
+              </View>
+            </TouchableOpacity>
+          </Animated.View>
+        )}
+
+        {/* THIS MONTH — the attendance tally at a glance. */}
+        {attendanceEnabled && month && (
+          <Animated.View entering={FadeInDown.delay(110).duration(450)}>
+            <TouchableOpacity
+              style={s.stat}
+              activeOpacity={0.85}
+              onPress={() => router.push("/attendance-history")}
+              accessibilityRole="button"
+              accessibilityLabel={`This month: ${month.present} days present, ${month.absent} absent. Open attendance history.`}
+            >
+              <View style={s.statHead}>
+                <View style={s.statTitleRow}>
+                  <View style={s.statIcon}>
+                    <Ionicons name="calendar-clear-outline" size={15} color={theme.text} />
+                  </View>
+                  <Text style={s.statTitle}>This month</Text>
+                </View>
+                {marked > 0 && (
+                  <View style={s.statChip}>
+                    <Text style={s.statChipText}>{month.pct}% present</Text>
+                  </View>
+                )}
+              </View>
+
+              <View style={s.statFigure}>
+                <Text style={s.statValue}>{month.present}</Text>
+                <Text style={s.statOf}>/ {segTotal} days</Text>
+              </View>
+
+              <View style={s.segments}>
+                {segments.map((k, i) => (
+                  <View
+                    key={i}
+                    style={[
+                      s.segment,
+                      k === "present" && { backgroundColor: theme.accent },
+                      k === "late" && { backgroundColor: theme.highlight },
+                      k === "absent" && { backgroundColor: theme.dangerTint },
+                      k === "empty" && s.segmentEmpty,
+                    ]}
+                  />
+                ))}
+              </View>
+
+              <View style={s.legend}>
+                <Legend color={theme.accent} label={`Present ${month.present}`} s={s} />
+                {month.late > 0 && <Legend color={theme.highlight} label={`Late ${month.late}`} s={s} />}
+                <Legend color={theme.dangerTint} label={`Absent ${month.absent}`} s={s} />
+              </View>
             </TouchableOpacity>
           </Animated.View>
         )}
 
         {/* TODAY'S HELP — the daily core. */}
         {attendanceEnabled && (
-          <Animated.View entering={FadeInDown.delay(130).duration(450)} style={s.section}>
+          <Animated.View entering={FadeInDown.delay(150).duration(450)} style={s.section}>
             <SectionHeader
               title="Today's help"
               actionLabel="History"
@@ -244,15 +338,21 @@ export default function DashboardScreen() {
           </Animated.View>
         )}
 
-        {/* QUICK ACTIONS — rounded grid tiles. No chevrons: the whole tile is
-            the target, and four arrows pointing nowhere in particular is
-            just noise. */}
+        {/* QUICK ACTIONS — a 2-up grid; each tile gets one quiet tint so the
+            grid is scannable by colour without anything shouting. */}
         {quick.length > 0 && (
           <Animated.View entering={FadeInDown.delay(210).duration(450)} style={s.section}>
             <SectionHeader title="Quick actions" />
             <CardGrid>
               {quick.map((q) => (
-                <GridCard key={q.label} icon={q.icon} label={q.label} onPress={q.onPress} />
+                <GridCard
+                  key={q.label}
+                  icon={q.icon}
+                  label={q.label}
+                  hint={q.hint}
+                  tint={theme.tints[q.tint]}
+                  onPress={q.onPress}
+                />
               ))}
             </CardGrid>
           </Animated.View>
@@ -273,6 +373,15 @@ export default function DashboardScreen() {
   );
 }
 
+function Legend({ color, label, s }: { color: string; label: string; s: ReturnType<typeof makeStyles> }) {
+  return (
+    <View style={s.legendItem}>
+      <View style={[s.legendDot, { backgroundColor: color }]} />
+      <Text style={s.legendText}>{label}</Text>
+    </View>
+  );
+}
+
 /* 8px rhythm throughout. Values below are all multiples of 4/8. */
 const makeStyles = (t: Theme) =>
   StyleSheet.create({
@@ -284,24 +393,24 @@ const makeStyles = (t: Theme) =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      marginBottom: 32,
+      marginBottom: 28,
     },
     headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
     avatar: {
       width: 40,
       height: 40,
-      borderRadius: 14,
-      backgroundColor: t.accentTint,
+      borderRadius: 10,
+      backgroundColor: t.inverse,
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",
     },
     avatarImg: { width: "100%", height: "100%" },
-    avatarText: { fontFamily: fonts.displayBold, fontSize: 14, color: t.accent },
+    avatarText: { fontFamily: fonts.bold, fontSize: 14, color: t.onInverse, letterSpacing: 0.3 },
     iconBtn: {
       width: 40,
       height: 40,
-      borderRadius: 14,
+      borderRadius: 10,
       borderWidth: 1,
       borderColor: t.border,
       backgroundColor: t.surface,
@@ -310,58 +419,46 @@ const makeStyles = (t: Theme) =>
     },
     badge: {
       position: "absolute",
-      top: -3,
-      right: -3,
-      minWidth: 16,
-      height: 16,
-      borderRadius: 8,
+      top: -4,
+      right: -4,
+      minWidth: 17,
+      height: 17,
+      borderRadius: 6,
       paddingHorizontal: 3,
-      backgroundColor: t.danger,
+      backgroundColor: t.highlight,
       alignItems: "center",
       justifyContent: "center",
-      // Ringed in the page colour so it reads as lifted off the button.
       borderWidth: 2,
       borderColor: t.bg,
     },
-    badgeText: { fontFamily: fonts.displayBold, fontSize: 9, color: "#FFFFFF" },
+    badgeText: { fontFamily: fonts.extrabold, fontSize: 9, color: t.onHighlight },
 
     /* HERO */
-    // No bottom margin: whatever follows owns the gap. Otherwise the hero's
-    // margin and the next section's stack into a 60px void when there is no
-    // gate alert sitting between them.
     hero: { marginBottom: 0 },
     eyebrow: {
-      fontFamily: fonts.displaySemibold,
-      fontSize: 10.5,
+      fontFamily: fonts.semibold,
+      fontSize: 11,
       letterSpacing: 1.2,
       color: t.textTertiary,
       marginBottom: 10,
     },
     greeting: {
-      fontFamily: fonts.displayMedium,
-      fontSize: 27,
-      lineHeight: 34,
-      color: t.textSecondary,
-      letterSpacing: -0.7,
+      fontFamily: fonts.light,
+      fontSize: 32,
+      lineHeight: 38,
+      color: t.text,
+      letterSpacing: -1.1,
     },
-    // Only the name is full-strength — the greeting itself is a courtesy, the
-    // name is the thing being said.
-    greetingName: { fontFamily: fonts.displayExtrabold, color: t.text },
-    placePill: {
+    greetingName: { fontFamily: fonts.bold, letterSpacing: -1.2 },
+    placeRow: {
       flexDirection: "row",
       alignItems: "center",
       gap: 5,
-      alignSelf: "flex-start",
-      marginTop: 14,
-      paddingLeft: 8,
-      paddingRight: 12,
-      paddingVertical: 6,
-      borderRadius: 999,
-      backgroundColor: t.surfaceAlt,
+      marginTop: 12,
     },
     placeText: {
-      fontFamily: fonts.displayMedium,
-      fontSize: 12,
+      fontFamily: fonts.medium,
+      fontSize: 13,
       color: t.textSecondary,
       flexShrink: 1,
     },
@@ -371,36 +468,90 @@ const makeStyles = (t: Theme) =>
       flexDirection: "row",
       alignItems: "center",
       gap: 12,
-      backgroundColor: t.accent,
-      borderRadius: 16,
+      backgroundColor: t.inverse,
+      borderRadius: 12,
       padding: 14,
       marginTop: 24,
-      ...t.heroShadow,
     },
     alertIcon: {
       width: 36,
       height: 36,
-      borderRadius: 12,
-      backgroundColor: ON_ACCENT_GLASS,
+      borderRadius: 8,
+      backgroundColor: t.highlight,
       alignItems: "center",
       justifyContent: "center",
     },
     alertBody: { flex: 1 },
     alertTitle: {
-      fontFamily: fonts.displayBold,
+      fontFamily: fonts.bold,
       fontSize: 15,
-      color: t.onAccent,
-      letterSpacing: -0.3,
+      color: t.onInverse,
+      letterSpacing: -0.2,
     },
     alertSub: {
-      fontFamily: fonts.displayMedium,
+      fontFamily: fonts.medium,
       fontSize: 12,
-      color: ON_ACCENT_DIM,
+      color: t.onInverse,
+      opacity: 0.65,
       marginTop: 2,
     },
+    alertCta: {
+      paddingHorizontal: 12,
+      height: 32,
+      borderRadius: 8,
+      backgroundColor: t.onInverse,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    alertCtaText: { fontFamily: fonts.bold, fontSize: 12.5, color: t.inverse },
+
+    /* THIS MONTH */
+    stat: {
+      marginTop: 24,
+      backgroundColor: t.surface,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: t.border,
+      padding: 16,
+    },
+    statHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+    statTitleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+    statIcon: {
+      width: 30,
+      height: 30,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: t.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    statTitle: { fontFamily: fonts.semibold, fontSize: 15, color: t.text, letterSpacing: -0.2 },
+    statChip: {
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 6,
+      backgroundColor: t.inverse,
+    },
+    statChipText: { fontFamily: fonts.semibold, fontSize: 11, color: t.onInverse },
+    statFigure: { flexDirection: "row", alignItems: "baseline", gap: 6, marginTop: 14 },
+    statValue: {
+      fontFamily: fonts.semibold,
+      fontSize: 44,
+      lineHeight: 50,
+      letterSpacing: -1.8,
+      color: t.text,
+    },
+    statOf: { fontFamily: fonts.medium, fontSize: 13.5, color: t.textTertiary },
+    segments: { flexDirection: "row", gap: 3, marginTop: 12 },
+    segment: { flex: 1, height: 26, borderRadius: 3 },
+    segmentEmpty: { borderWidth: 1, borderStyle: "dashed", borderColor: t.border },
+    legend: { flexDirection: "row", gap: 14, marginTop: 12 },
+    legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+    legendDot: { width: 7, height: 7, borderRadius: 2 },
+    legendText: { fontFamily: fonts.medium, fontSize: 12, color: t.textSecondary },
 
     /* SECTIONS */
-    section: { marginTop: 24 },
+    section: { marginTop: 28 },
 
     /* PLAN NOTICE */
     notice: {
@@ -410,21 +561,19 @@ const makeStyles = (t: Theme) =>
       marginTop: 16,
       paddingVertical: 12,
       paddingHorizontal: 14,
-      borderRadius: 12,
-      backgroundColor: t.surfaceAlt,
+      borderRadius: 10,
+      backgroundColor: t.warningTint,
     },
     noticeDot: {
       width: 6,
       height: 6,
-      borderRadius: 3,
+      borderRadius: 1.5,
       backgroundColor: t.warning,
     },
     noticeText: {
       flex: 1,
-      fontFamily: fonts.displayMedium,
+      fontFamily: fonts.medium,
       fontSize: 13,
-      color: t.textSecondary,
-      letterSpacing: -0.1,
+      color: t.warning,
     },
-
   });

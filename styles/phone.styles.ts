@@ -59,7 +59,7 @@ export const makePhoneStyles = (t: Theme) =>
     button: {
       backgroundColor: t.accent,
       height: 52,
-      borderRadius: 30,
+      borderRadius: 12,
       justifyContent: "center",
       alignItems: "center",
     },

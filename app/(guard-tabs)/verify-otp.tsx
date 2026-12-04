@@ -168,7 +168,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   successCard: {
     margin: 24,
     backgroundColor: t.card,
-    borderRadius: 20,
+    borderRadius: 12,
     padding: 32,
     alignItems: "center",
   },
@@ -179,7 +179,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   checkedInBadge: {
     marginTop: 16,
     backgroundColor: "#dcfce7",
-    borderRadius: 20,
+    borderRadius: 12,
     paddingHorizontal: 18,
     paddingVertical: 6,
   },

@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#F3F4F6",
-    borderRadius: 20,
+    borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 5,
     marginRight: 6,

@@ -42,7 +42,7 @@ export const makeTowerStyles = (t: Theme) =>
       height: 44,
       minWidth: 60,
 
-      borderRadius: 22,
+      borderRadius: 12,
       justifyContent: "center",
       alignItems: "center",
 
@@ -83,7 +83,7 @@ export const makeTowerStyles = (t: Theme) =>
     button: {
       marginTop: "auto",
       height: 52,
-      borderRadius: 26,
+      borderRadius: 12,
       backgroundColor: t.accent,
       justifyContent: "center",
       alignItems: "center",

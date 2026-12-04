@@ -233,7 +233,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   purposeChip: {
     borderWidth: 1,
     borderColor: t.border,
-    borderRadius: 20,
+    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 6,
     backgroundColor: t.card,

@@ -12,18 +12,13 @@ import { setUnauthorizedHandler } from "../src/api/client";
 import { initPushListeners, registerForPush } from "../src/push";
 import { usePushNotifications } from "../hooks/usePushNotifications";
 import {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  Inter_800ExtraBold,
-} from "@expo-google-fonts/inter";
-import {
-  PlusJakartaSans_500Medium,
-  PlusJakartaSans_600SemiBold,
-  PlusJakartaSans_700Bold,
-  PlusJakartaSans_800ExtraBold,
-} from "@expo-google-fonts/plus-jakarta-sans";
+  HankenGrotesk_300Light,
+  HankenGrotesk_400Regular,
+  HankenGrotesk_500Medium,
+  HankenGrotesk_600SemiBold,
+  HankenGrotesk_700Bold,
+  HankenGrotesk_800ExtraBold,
+} from "@expo-google-fonts/hanken-grotesk";
 import { LanguageProvider } from "../src/LanguageContext";
 import { NotificationProvider, useNotifications } from "../src/NotificationContext";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -31,7 +26,7 @@ import { StatusBar } from "expo-status-bar";
 import { ThemeProvider, useTheme } from "../src/ThemeContext";
 import { FeatureProvider } from "../src/FeatureContext";
 import VisitorApprovalModal from "../components/visitor/VisitorApprovalModal";
-import VideoSplash from "../components/VideoSplash";
+import BrandSplash from "../components/BrandSplash";
 import ErrorBoundary from "../components/ErrorBoundary";
 import OfflineBanner from "../components/OfflineBanner";
 import { initSentry, reportError, wrapRoot } from "../src/sentry";
@@ -160,15 +155,13 @@ function RootLayout() {
   const [fontsLoaded] = useFonts({
     "Newsreader-Regular": require("../assets/fonts/Newsreader-Regular.ttf"),
     "Newsreader-SemiBold": require("../assets/fonts/Newsreader-SemiBold.ttf"),
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-    Inter_800ExtraBold,
-    PlusJakartaSans_500Medium,
-    PlusJakartaSans_600SemiBold,
-    PlusJakartaSans_700Bold,
-    PlusJakartaSans_800ExtraBold,
+    "Newsreader-Bold": require("../assets/fonts/Newsreader_60pt-Bold.ttf"),
+    HankenGrotesk_300Light,
+    HankenGrotesk_400Regular,
+    HankenGrotesk_500Medium,
+    HankenGrotesk_600SemiBold,
+    HankenGrotesk_700Bold,
+    HankenGrotesk_800ExtraBold,
   });
 
   useEffect(() => {
@@ -200,7 +193,7 @@ function RootLayout() {
               <RootNavigator />
             </ForceUpdate>
             <OfflineBanner />
-            {!splashDone && <VideoSplash onDone={() => setSplashDone(true)} />}
+            {!splashDone && <BrandSplash onDone={() => setSplashDone(true)} />}
           </NotificationProvider>
         </FeatureProvider>
       </LanguageProvider>
@@ -219,7 +212,7 @@ const styles = StyleSheet.create({
   headerBubble: {
     width: 40,
     height: 40,
-    borderRadius: 14,
+    borderRadius: 10,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",

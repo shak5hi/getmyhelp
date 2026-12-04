@@ -224,7 +224,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   statusBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 20,
+    borderRadius: 12,
   },
   statusText: {
     fontSize: 10,
@@ -290,7 +290,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   submitButton: {
     backgroundColor: t.accent,
-    borderRadius: 14,
+    borderRadius: 10,
     padding: 16,
     alignItems: "center",
     marginTop: 8,
@@ -314,7 +314,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     backgroundColor: t.card,
     borderWidth: 1.5,
     borderColor: t.border,
-    borderRadius: 14,
+    borderRadius: 10,
     padding: 14,
     alignItems: "center",
     gap: 4,
@@ -482,7 +482,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   commentInput: {
     flex: 1,
     backgroundColor: t.bg,
-    borderRadius: 22,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: t.border,
     paddingHorizontal: 16,

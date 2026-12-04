@@ -64,7 +64,7 @@ export const makeSocietyDetectedStyles = (t: Theme) =>
       backgroundColor: t.accent,
       paddingHorizontal: 24,
       paddingVertical: 12,
-      borderRadius: 24,
+      borderRadius: 12,
     },
 
     retryButtonText: {
@@ -91,7 +91,7 @@ export const makeSocietyDetectedStyles = (t: Theme) =>
       backgroundColor: t.card,
       borderWidth: 1.5,
       borderColor: t.border,
-      borderRadius: 16,
+      borderRadius: 12,
       padding: 16,
       minHeight: 120,
     },
@@ -137,7 +137,7 @@ export const makeSocietyDetectedStyles = (t: Theme) =>
     continueButton: {
       backgroundColor: t.accent,
       paddingVertical: 16,
-      borderRadius: 30,
+      borderRadius: 12,
       alignItems: "center",
     },
 

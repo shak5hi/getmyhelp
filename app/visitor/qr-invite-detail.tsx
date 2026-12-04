@@ -171,7 +171,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     justifyContent: "center",
     padding: 20,
     backgroundColor: "#fff",
-    borderRadius: 16,
+    borderRadius: 12,
     marginBottom: 12,
   },
   qrLabel: { marginTop: 12, fontSize: 15, fontFamily: fonts.displayBold, color: "#1a1a1a" },

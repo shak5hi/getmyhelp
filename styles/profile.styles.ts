@@ -40,7 +40,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   avatar: {
     width: 56,
     height: 56,
-    borderRadius: 18,
+    borderRadius: 12,
     backgroundColor: t.accentTint,
     justifyContent: "center",
     alignItems: "center",
@@ -144,7 +144,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     minHeight: 34,
     justifyContent: "center",
     paddingHorizontal: 14,
-    borderRadius: radii.full,
+    borderRadius: radii.sm,
     backgroundColor: t.surfaceAlt,
   },
   langPillActive: {

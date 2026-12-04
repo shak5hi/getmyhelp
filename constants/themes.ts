@@ -1,12 +1,19 @@
 /**
- * Theme palettes — "Violet".
+ * Theme palettes — "Paper & Ink".
  *
- * One accent: violet. The magenta half of the old brand gradient is retired —
- * it fought with `danger` (a pink-red) and made every accent surface read as an
- * alert. The gradient is now violet → deep violet, so it still reads as a
- * gradient without introducing a second hue.
+ * Lifted straight from getmyhelp.in so the app and the website read as one
+ * brand: warm paper, plum-black ink, one purple accent, marigold as the single
+ * warm highlight. Lilac, sage and peach are quiet tints for icon chips and
+ * status surfaces — never large fills.
  *
- * Pink survives only where pink means something: `danger`.
+ *   paper     #F7F4EE   page
+ *   raised    #FDFCF9   cards
+ *   ink       #1B1525   text
+ *   purple    #5A2CA0   the accent
+ *   marigold  #F2B33D   highlight (one per screen, at most)
+ *   lilac     #EEE8F7   accent tint
+ *   sage      #DFE6D1   success tint
+ *   peach     #F7DFCD   warm tint
  *
  * Consumed via `useTheme()` (src/ThemeContext). Spacing / radii / fonts remain
  * in constants/tokens (theme-independent).
@@ -27,10 +34,19 @@ export type Theme = {
   accent: string;
   accentPressed: string;
   accentTint: string;
-  /** Two-stop brand gradient (the logo): violet → magenta. */
+  /** Two-stop brand gradient: purple → deep purple. Used sparingly. */
   accentGradient: [string, string];
   /** Foreground that sits on top of the accent / gradient. */
   onAccent: string;
+  /** Warm highlight (marigold) and the ink that sits on it. */
+  highlight: string;
+  highlightTint: string;
+  onHighlight: string;
+  /** Solid ink surface — dark tab bar, inverse chips, the menu button. */
+  inverse: string;
+  onInverse: string;
+  /** Quiet decorative tints for icon chips (lilac / sage / peach / marigold). */
+  tints: { lilac: string; sage: string; peach: string; marigold: string };
   success: string;
   successTint: string;
   warning: string;
@@ -42,65 +58,77 @@ export type Theme = {
   heroShadow: object;
 };
 
+export const lightTheme: Theme = {
+  mode: "light",
+  bg: "#F7F4EE", // paper
+  surface: "#FDFCF9", // paper-raised
+  card: "#FDFCF9",
+  surfaceAlt: "#EFEBE3", // pressed paper — tracks, skeletons
+  border: "#E6E1D8", // ink at ~10% on paper, as a solid
+  divider: "#EEEAE2",
+  text: "#1B1525", // ink
+  textSecondary: "#4D4658", // ink-muted
+  textTertiary: "#8B8494",
+  accent: "#5A2CA0", // purple
+  accentPressed: "#4A2189",
+  accentTint: "#EEE8F7", // lilac
+  accentGradient: ["#5A2CA0", "#24123F"],
+  onAccent: "#FFFFFF",
+  highlight: "#F2B33D", // marigold
+  highlightTint: "#FBE7BD",
+  onHighlight: "#190C2E",
+  inverse: "#1B1525",
+  onInverse: "#F7F4EE",
+  tints: { lilac: "#EEE8F7", sage: "#E4EAD8", peach: "#F7E3D4", marigold: "#FBEDCC" },
+  success: "#3B5E45", // sage-ink
+  successTint: "#DFE6D1",
+  warning: "#8A5300", // marigold-ink
+  warningTint: "#FBE7BD",
+  danger: "#B4232F",
+  dangerTint: "#F8E1DF",
+  overlay: "rgba(27,21,37,0.40)",
+  heroShadow: {
+    shadowColor: "#1B1525",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    elevation: 2,
+  },
+};
+
 export const darkTheme: Theme = {
   mode: "dark",
-  bg: "#130C1A", // deep plum-black
-  surface: "#1C1326",
-  card: "#221730", // lifted plum charcoal
-  surfaceAlt: "#2B1E3A",
-  border: "#352544",
-  divider: "#291C36",
-  text: "#F3ECFA", // soft lilac-white
-  textSecondary: "#B6A6C8",
-  textTertiary: "#7E6E90",
-  accent: "#B07CFF", // violet that glows on a dark canvas
-  accentPressed: "#9A5FF0",
-  accentTint: "#2A1A3F",
-  accentGradient: ["#9A4BF5", "#7C3AED"], // violet → deep violet
-  onAccent: "#FFFFFF",
-  success: "#5FD08A", // mint glow
-  successTint: "#14271C",
-  warning: "#E8B24A", // brass
-  warningTint: "#2C2310",
-  danger: "#F2606B",
-  dangerTint: "#2E191C",
+  bg: "#140A24", // purple-night, a shade deeper
+  surface: "#1E1233",
+  card: "#1E1233",
+  surfaceAlt: "#2A1C42",
+  border: "#33254B",
+  divider: "#281B3D",
+  text: "#F7F4EE", // paper
+  textSecondary: "#C7BED6",
+  textTertiary: "#8C81A0",
+  accent: "#C9B6F2", // lavender — purple itself is too dark to read on night
+  accentPressed: "#B39CE8",
+  accentTint: "#2E1F4A",
+  accentGradient: ["#5A2CA0", "#24123F"],
+  onAccent: "#190C2E",
+  highlight: "#F2B33D",
+  highlightTint: "#3A2A10",
+  onHighlight: "#190C2E",
+  inverse: "#F7F4EE",
+  onInverse: "#1B1525",
+  tints: { lilac: "#2E1F4A", sage: "#1F2C24", peach: "#33221C", marigold: "#33270F" },
+  success: "#A9C8A0",
+  successTint: "#1F2C24",
+  warning: "#F2B33D",
+  warningTint: "#33270F",
+  danger: "#F08A8A",
+  dangerTint: "#3A1A22",
   overlay: "rgba(0,0,0,0.6)",
   heroShadow: {
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.5,
-    shadowRadius: 22,
-    elevation: 6,
-  },
-};
-
-export const lightTheme: Theme = {
-  mode: "light",
-  bg: "#FAF7FD", // soft lilac paper
-  surface: "#FFFFFF",
-  card: "#FFFFFF",
-  surfaceAlt: "#F2EAFA",
-  border: "#E8DEF3",
-  divider: "#EFE7F7",
-  text: "#1F1229", // deep plum ink
-  textSecondary: "#6B5F7B",
-  textTertiary: "#A89BB8",
-  accent: "#7C2AE8", // violet
-  accentPressed: "#6A21CC",
-  accentTint: "#F1E7FE",
-  accentGradient: ["#9A4BF5", "#7C3AED"], // violet → deep violet
-  onAccent: "#FFFFFF",
-  success: "#2E9E5B", // readable green on tint
-  successTint: "#E4F4EA",
-  warning: "#9A6A1B", // antique brass
-  warningTint: "#F6ECD3",
-  danger: "#D11F35",
-  dangerTint: "#FAE3E6",
-  overlay: "rgba(31,18,41,0.42)",
-  heroShadow: {
-    shadowColor: "#6D28D9",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.20,
+    shadowOpacity: 0.4,
     shadowRadius: 20,
     elevation: 4,
   },

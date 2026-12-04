@@ -162,7 +162,7 @@ export default function TowerScreen() {
           style={{
             borderWidth: 1,
             borderColor: theme.border,
-            borderRadius: 14,
+            borderRadius: 10,
             paddingHorizontal: 16,
             paddingVertical: 14,
             fontSize: 16,

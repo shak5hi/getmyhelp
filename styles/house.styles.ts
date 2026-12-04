@@ -28,7 +28,7 @@ export const houseStyles = {
 
   input: {
     height: 52,
-    borderRadius: 14,
+    borderRadius: 10,
     paddingHorizontal: 16,
     borderWidth: 1,
     borderColor: "#a2a2a2ff",
@@ -49,7 +49,7 @@ export const houseStyles = {
   button: {
     marginTop: "auto",
     height: 52,
-    borderRadius: 26,
+    borderRadius: 12,
     backgroundColor: "#2E3A46",
     justifyContent: "center",
     alignItems: "center",

@@ -14,9 +14,12 @@ import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 
 /**
- * Floating tab bar.
+ * Floating tab bar — an ink bar with a paper highlight.
  *
- * A single accent pill slides between items rather than each icon changing
+ * Dark bar, light selection: the one high-contrast object on a paper screen,
+ * so navigation is always findable without competing with content colour.
+ *
+ * A single highlight slides between items rather than each icon changing
  * colour on its own — one moving object is easier to track than five static
  * states, and it makes the selection read as a place you are rather than a
  * colour you happen to be.
@@ -72,7 +75,7 @@ export default function TabBar({ state, descriptors, navigation }: BottomTabBarP
     >
       <View
         style={s.bar}
-        onLayout={(e) => setBarWidth(e.nativeEvent.layout.width - 8)}
+        onLayout={(e) => setBarWidth(e.nativeEvent.layout.width - 10)}
       >
         {/* The selection. Sits under the items so labels stay legible. */}
         {itemWidth > 0 && activeIndex >= 0 && (
@@ -83,7 +86,7 @@ export default function TabBar({ state, descriptors, navigation }: BottomTabBarP
           const { options } = descriptors[route.key];
           const focused = index === activeIndex;
           const label = (options.title ?? route.name) as string;
-          const color = focused ? theme.accent : theme.textTertiary;
+          const color = focused ? BAR.activeInk : BAR.idle;
 
           const onPress = () => {
             const event = navigation.emit({
@@ -181,6 +184,15 @@ function TabItem({
   );
 }
 
+/** Fixed in both themes — the bar is ink on paper, lifted plum on night. */
+const BAR = {
+  bg: "#1B1525",
+  bgDark: "#2A1C42",
+  pill: "#F7F4EE",
+  activeInk: "#1B1525",
+  idle: "rgba(247,244,238,0.58)",
+};
+
 const makeStyles = (t: Theme) => {
   const isLight = t.mode === "light";
   return StyleSheet.create({
@@ -195,27 +207,23 @@ const makeStyles = (t: Theme) => {
       alignItems: "center",
       width: "92%",
       maxWidth: 440,
-      height: 60,
-      padding: 4,
-      borderRadius: 22,
-      backgroundColor: t.surface,
-      borderWidth: 1,
-      borderColor: t.border,
-      // One soft shadow, tinted in light mode so it reads as depth rather than
-      // dirt. Heavy drop-shadows are the fastest way to look dated.
-      shadowColor: isLight ? "#3B2A6B" : "#000000",
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: isLight ? 0.1 : 0.4,
-      shadowRadius: 16,
-      elevation: 10,
+      height: 62,
+      padding: 5,
+      borderRadius: 16,
+      backgroundColor: isLight ? BAR.bg : BAR.bgDark,
+      shadowColor: "#1B1525",
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: isLight ? 0.18 : 0.5,
+      shadowRadius: 18,
+      elevation: 12,
     },
     pill: {
       position: "absolute",
-      left: 4,
-      top: 4,
-      bottom: 4,
-      borderRadius: 18,
-      backgroundColor: t.accentTint,
+      left: 5,
+      top: 5,
+      bottom: 5,
+      borderRadius: 12,
+      backgroundColor: BAR.pill,
     },
     item: {
       flex: 1,
@@ -231,7 +239,7 @@ const makeStyles = (t: Theme) => {
     label: {
       fontFamily: fonts.displayMedium,
       fontSize: 10.5,
-      letterSpacing: -0.1,
+      letterSpacing: 0,
       includeFontPadding: false,
     },
   });

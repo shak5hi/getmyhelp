@@ -454,7 +454,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   replyInput: {
     flex: 1,
     backgroundColor: t.bg,
-    borderRadius: 22,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: t.border,
     paddingHorizontal: 16,
@@ -507,7 +507,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     fontFamily: fonts.displayBold,
   },
   bubble: {
-    borderRadius: 18,
+    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
@@ -655,7 +655,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   submitBtn: {
     backgroundColor: t.accent,
-    borderRadius: 14,
+    borderRadius: 10,
     paddingVertical: 15,
     alignItems: "center",
     marginTop: 4,

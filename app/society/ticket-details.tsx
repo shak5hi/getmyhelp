@@ -111,7 +111,7 @@ export default function TicketDetailsScreen() {
           </View>
         </View>
         <View style={{ padding: 20 }}>
-          <Skeleton height={150} style={{ borderRadius: 16, marginBottom: 20 }} />
+          <Skeleton height={150} style={{ borderRadius: 12, marginBottom: 20 }} />
           <Skeleton width="30%" height={24} style={{ marginBottom: 10 }} />
           <Skeleton height={60} style={{ borderRadius: 12, marginBottom: 10 }} />
           <Skeleton height={60} style={{ borderRadius: 12 }} />

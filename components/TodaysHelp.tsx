@@ -179,7 +179,7 @@ export default function TodaysHelp() {
             <View style={[s.skeleton, s.skelLine, { width: "35%", height: 10, marginTop: 8 }]} />
           </View>
         </View>
-        <View style={[s.skeleton, { height: 44, borderRadius: 14, marginTop: 16 }]} />
+        <View style={[s.skeleton, { height: 44, borderRadius: 10, marginTop: 16 }]} />
       </View>
     );
   }
@@ -328,7 +328,7 @@ const makeStyles = (t: Theme) =>
     // too soft to separate the card from the page.
     card: {
       backgroundColor: t.surface,
-      borderRadius: 18,
+      borderRadius: 12,
       borderWidth: 1,
       borderColor: t.border,
       padding: 16,
@@ -339,7 +339,7 @@ const makeStyles = (t: Theme) =>
     emptyIcon: {
       width: 40,
       height: 40,
-      borderRadius: 13,
+      borderRadius: 10,
       backgroundColor: t.surfaceAlt,
       alignItems: "center",
       justifyContent: "center",
@@ -365,7 +365,7 @@ const makeStyles = (t: Theme) =>
     /* CARD */
     row: { flexDirection: "row", alignItems: "center" },
     dimmed: { opacity: 0.55 },
-    avatar: { width: 44, height: 44, borderRadius: 14 },
+    avatar: { width: 44, height: 44, borderRadius: 10 },
     avatarFallback: { backgroundColor: t.accentTint, alignItems: "center", justifyContent: "center" },
     info: { flex: 1, marginLeft: 12 },
     name: {
@@ -385,7 +385,7 @@ const makeStyles = (t: Theme) =>
       fontSize: 12,
       color: t.textTertiary,
     },
-    badge: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
+    badge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
     badgeText: { fontFamily: fonts.displayBold, fontSize: 11, letterSpacing: -0.1 },
 
     /* ACTIONS — primary is filled, secondary is a quiet ghost. The destructive
@@ -394,7 +394,7 @@ const makeStyles = (t: Theme) =>
     actionBtn: {
       flex: 1,
       height: 44,
-      borderRadius: 13,
+      borderRadius: 8,
       alignItems: "center",
       justifyContent: "center",
     },

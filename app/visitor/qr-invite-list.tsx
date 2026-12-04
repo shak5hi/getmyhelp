@@ -53,7 +53,7 @@ export default function QRInviteListScreen() {
 
 const makeStyles = (t: Theme) => StyleSheet.create({
   card: {
-    backgroundColor: t.card, borderRadius: 16, padding: 16,
+    backgroundColor: t.card, borderRadius: 12, padding: 16,
     marginHorizontal: 16, marginBottom: 10,
   },
   name: { fontSize: 14, fontFamily: fonts.displaySemibold, color: t.text },

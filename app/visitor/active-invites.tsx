@@ -159,7 +159,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     backgroundColor: t.card,
     marginHorizontal: 16,
     marginVertical: 6,
-    borderRadius: 14,
+    borderRadius: 10,
     padding: 14,
   },
   cardMain: { flex: 1 },

@@ -278,7 +278,7 @@ export default function SocietyScreen() {
   const renderLoading = () => (
     <View style={{ paddingTop: 4 }}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Skeleton key={i} height={80} style={{ marginBottom: 12, borderRadius: 16 }} />
+        <Skeleton key={i} height={80} style={{ marginBottom: 12, borderRadius: 12 }} />
       ))}
     </View>
   );

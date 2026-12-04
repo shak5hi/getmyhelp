@@ -93,7 +93,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     height: 240,
     borderWidth: 3,
     borderColor: "#fff",
-    borderRadius: 16,
+    borderRadius: 12,
     backgroundColor: "transparent",
   },
   rescanBtn: {

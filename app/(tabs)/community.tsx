@@ -259,7 +259,7 @@ export default function CommunityScreen() {
   const renderSkeleton = () => (
     <View style={{ paddingTop: 4 }}>
       {[1, 2, 3, 4].map((i) => (
-        <Skeleton key={i} height={90} style={{ marginBottom: 10, borderRadius: 16 }} />
+        <Skeleton key={i} height={90} style={{ marginBottom: 10, borderRadius: 12 }} />
       ))}
     </View>
   );

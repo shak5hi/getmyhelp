@@ -122,7 +122,7 @@ export default function VisitorHistoryScreen() {
 const makeStyles = (t: Theme) => StyleSheet.create({
   card: {
     backgroundColor: t.card,
-    borderRadius: 16,
+    borderRadius: 12,
     padding: 16,
     marginHorizontal: 16,
     marginBottom: 10,
