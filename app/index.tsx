@@ -1,14 +1,16 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image, View, Pressable, Modal, ActivityIndicator } from "react-native";
+import { View, Pressable, Modal, ActivityIndicator } from "react-native";
 import Animated, { FadeInDown, FadeIn } from "react-native-reanimated";
+import { setStatusBarStyle } from "expo-status-bar";
+import SocietySkyline, { SKYLINE } from "../components/brand/SocietySkyline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../components/ui/Text";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import i18n from "../src/i18n";
 import { makeHomeStyles, landing } from "../styles/home.styles";
 import { useTheme } from "../src/ThemeContext";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { getToken } from "../src/api/tokenStore";
 import { apiGet } from "../src/api/client";
 
@@ -24,6 +26,16 @@ export default function HomeScreen() {
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [sessionChecking, setSessionChecking] = useState(true);
   const insets = useSafeAreaInsets();
+
+  // The top of this screen is purple-deep, so the status bar goes light while
+  // it is focused and back to the theme's choice when another screen takes over.
+  useFocusEffect(
+    useCallback(() => {
+      if (sessionChecking) return;
+      setStatusBarStyle("light");
+      return () => setStatusBarStyle(theme.mode === "dark" ? "light" : "dark");
+    }, [sessionChecking, theme.mode])
+  );
 
   // 🔹 Check for existing session and onboarding status
   useEffect(() => {
@@ -79,31 +91,25 @@ export default function HomeScreen() {
   };
 
   if (sessionChecking) {
-    // Same paper as the splash, so the session check never flashes a new colour.
+    // Same purple as the splash, so the session check never flashes a new colour.
     return (
-      <View style={[styles.container, { justifyContent: "center", alignItems: "center" }]}>
-        <ActivityIndicator size="small" color={landing.purple} />
+      <View style={[styles.container, { backgroundColor: SKYLINE.bg, justifyContent: "center", alignItems: "center" }]}>
+        <ActivityIndicator size="small" color={landing.marigold} />
       </View>
     );
   }
 
-  // Attendance for the demo month: 22 of 26 days. Drawn as discrete segments —
-  // a day is a day, so the bar counts rather than fills.
-  const SEGMENTS = 13;
-  const filled = Math.round((22 / 26) * SEGMENTS);
+  // The bubbles arrive just after the launch splash has faded.
+  const AFTER_SPLASH = 2150;
 
   return (
     <View style={styles.container}>
-      <View style={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-        {/* TOP BAR — wordmark left, language right. */}
-        <Animated.View entering={FadeIn.duration(500)} style={styles.topBar}>
+      {/* THE SOCIETY — the splash's last frame, now with a morning's story on it. */}
+      <View style={[styles.panel, { paddingTop: insets.top }]}>
+        <View style={styles.topBar}>
           <View style={styles.brandRow}>
-            <Image
-              source={require("../assets/images/logo-mark.png")}
-              style={styles.brandLogo}
-              resizeMode="contain"
-            />
             <Text style={styles.brandWord}>{i18n.t("appName")}</Text>
+            <View style={styles.brandDot} />
           </View>
 
           <Pressable
@@ -113,109 +119,82 @@ export default function HomeScreen() {
             accessibilityLabel="Change language"
             hitSlop={8}
           >
-            <Ionicons name="globe-outline" size={14} color={landing.ink} />
+            <Ionicons name="globe-outline" size={14} color={landing.paper} />
             <Text style={styles.langBtnText}>
               {i18n.locale?.startsWith("hi") ? "हिंदी" : "EN"}
             </Text>
           </Pressable>
-        </Animated.View>
+        </View>
 
-        <Modal visible={showLanguageModal} transparent animationType="fade">
-          <View style={styles.modalBackdrop}>
-            <View style={styles.modalCard}>
-              <Text style={styles.modalTitle}>Choose language</Text>
-              <Text style={styles.modalSub}>भाषा चुनें</Text>
-              {LANGUAGES.map((lang) => {
-                const active = i18n.locale?.startsWith(lang.code);
-                return (
-                  <Pressable
-                    key={lang.code}
-                    onPress={() => selectLanguage(lang.code)}
-                    style={({ pressed }) => [
-                      styles.modalOption,
-                      active && styles.modalOptionActive,
-                      pressed && { opacity: 0.7 },
-                    ]}
-                  >
-                    <Text style={styles.modalOptionText}>{lang.label}</Text>
-                    {active && <Ionicons name="checkmark" size={18} color={landing.purple} />}
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-        </Modal>
-
-        {/* HEADLINE — light sans, then the serif carries the promise. */}
-        <Animated.View entering={FadeInDown.delay(80).duration(600)} style={styles.headline}>
-          <View style={styles.eyebrowRow}>
-            <View style={styles.eyebrowDot} />
-            <Text style={styles.eyebrow}>{i18n.t("heroEyebrow")}</Text>
-          </View>
-          <Text style={styles.headlineLine}>{i18n.t("heroLine1")}</Text>
-          <Text style={styles.headlineAccent}>{i18n.t("heroLine2")}</Text>
-        </Animated.View>
-
-        {/* THE MOMENT — two quiet cards: today's arrival, and the month adding up. */}
-        <View style={styles.stage}>
-          <Animated.View entering={FadeInDown.delay(220).duration(650)} style={styles.card}>
-            <View style={styles.cardRow}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{String(i18n.t("heroCardName")).charAt(0)}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.cardName}>{i18n.t("heroCardName")}</Text>
-                <Text style={styles.cardMeta}>{i18n.t("heroCardRole")}</Text>
-              </View>
-              <View style={styles.presentChip}>
-                <View style={styles.presentDot} />
-                <Text style={styles.presentText}>{i18n.t("heroCardPresent")}</Text>
-              </View>
-            </View>
-            <View style={styles.cardDivider} />
-            <View style={styles.cardFoot}>
-              <Ionicons name="time-outline" size={14} color={landing.inkSoft} />
-              <Text style={styles.cardFootText}>{i18n.t("heroCardBubble")}</Text>
-              <Text style={styles.cardFootRight}>{i18n.t("heroCardToday")}</Text>
-            </View>
+        {/* 7am: the usual message — then the answer GetMyHelp makes possible. */}
+        <View style={styles.chat}>
+          <Animated.View entering={FadeInDown.delay(AFTER_SPLASH).duration(500)} style={styles.bubbleIn}>
+            <Text style={styles.bubbleInText}>{i18n.t("chatAsk")}</Text>
+            <Text style={styles.bubbleTime}>7:02 AM</Text>
           </Animated.View>
-
-          <Animated.View entering={FadeInDown.delay(340).duration(650)} style={[styles.card, styles.cardOffset]}>
-            <Text style={styles.statLabel}>{i18n.t("heroCardMid")}</Text>
-            <View style={styles.statRow}>
-              <Text style={styles.statValue}>22</Text>
-              <Text style={styles.statOf}>/ 26</Text>
-            </View>
-            <View style={styles.segments}>
-              {Array.from({ length: SEGMENTS }).map((_, i) => (
-                <View key={i} style={[styles.segment, i < filled ? styles.segmentOn : styles.segmentOff]} />
-              ))}
-            </View>
+          <Animated.View entering={FadeInDown.delay(AFTER_SPLASH + 700).duration(500)} style={styles.bubbleOut}>
+            <Ionicons name="checkmark-circle" size={16} color={landing.onMarigold} />
+            <Text style={styles.bubbleOutText}>{i18n.t("chatReply")}</Text>
           </Animated.View>
         </View>
 
-        {/* FOOTER */}
-        <Animated.View entering={FadeInDown.delay(460).duration(600)} style={styles.footer}>
-          <Text style={styles.tagline}>
-            {i18n.t("heroTaglineA")}{"\n"}{i18n.t("heroTaglineB")}
-          </Text>
-
-          <Pressable
-            onPress={() => router.push("/phone")}
-            style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
-            accessibilityRole="button"
-            accessibilityLabel={String(i18n.t("getStarted"))}
-          >
-            <Text style={styles.ctaText}>{i18n.t("getStarted")}</Text>
-            <Ionicons name="arrow-forward" size={18} color={landing.onMarigold} />
-          </Pressable>
-
-          <Text style={styles.terms}>
-            {i18n.t("termsNote")}{" "}
-            <Text style={styles.termsLink}>{i18n.t("terms")}</Text>
-          </Text>
-        </Animated.View>
+        <View style={styles.skyline}>
+          <SocietySkyline scale={1.18} />
+        </View>
       </View>
+
+      <Modal visible={showLanguageModal} transparent animationType="fade">
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Choose language</Text>
+            <Text style={styles.modalSub}>भाषा चुनें</Text>
+            {LANGUAGES.map((lang) => {
+              const active = i18n.locale?.startsWith(lang.code);
+              return (
+                <Pressable
+                  key={lang.code}
+                  onPress={() => selectLanguage(lang.code)}
+                  style={({ pressed }) => [
+                    styles.modalOption,
+                    active && styles.modalOptionActive,
+                    pressed && { opacity: 0.7 },
+                  ]}
+                >
+                  <Text style={styles.modalOptionText}>{lang.label}</Text>
+                  {active && <Ionicons name="checkmark" size={18} color={landing.purple} />}
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      </Modal>
+
+      {/* THE PROMISE */}
+      <Animated.View
+        entering={FadeIn.duration(400)}
+        style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}
+      >
+        <Text style={styles.headlineLine}>{i18n.t("landingLine1")}</Text>
+        <Text style={styles.headlineAccent}>{i18n.t("landingLine2")}</Text>
+        <Text style={styles.sub}>{i18n.t("landingSub")}</Text>
+
+        <Pressable
+          onPress={() => router.push("/phone")}
+          style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+          accessibilityRole="button"
+          accessibilityLabel={String(i18n.t("getStarted"))}
+        >
+          <Text style={styles.ctaText}>{i18n.t("getStarted")}</Text>
+          <View style={styles.ctaArrow}>
+            <Ionicons name="arrow-forward" size={17} color={landing.marigold} />
+          </View>
+        </Pressable>
+
+        <Text style={styles.terms}>
+          {i18n.t("termsNote")}{" "}
+          <Text style={styles.termsLink}>{i18n.t("terms")}</Text>
+        </Text>
+      </Animated.View>
     </View>
   );
 }

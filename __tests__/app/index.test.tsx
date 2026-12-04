@@ -5,8 +5,13 @@ import { getToken } from "../../src/api/tokenStore";
 import { apiGet } from "../../src/api/client";
 import { useRouter } from "expo-router";
 
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+
 jest.mock("expo-router", () => ({
   useRouter: jest.fn(),
+  useFocusEffect: jest.fn(),
 }));
 
 jest.mock("../../src/api/tokenStore", () => ({

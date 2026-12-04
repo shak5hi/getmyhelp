@@ -5,6 +5,11 @@ const i18n = new I18n({
   en: {
     // HOME
     appName: "GetMyHelp",
+    landingLine1: "Domestic help,",
+    landingLine2: "organised by your society.",
+    landingSub: "Verified helpers. Agreed rates. Leave, covered.",
+    chatAsk: "Didi, aaj nahi aa paungi",
+    chatReply: "No problem — Sunita is covering today.",
     heroEyebrow: "Organised by your society",
     heroCardName: "Sunita",
     heroCardRole: "Cleaning · Utensils",
@@ -88,6 +93,11 @@ const i18n = new I18n({
   hi: {
     // HOME
     appName: "GetMyHelp",
+    landingLine1: "घरेलू मदद,",
+    landingLine2: "आपकी सोसाइटी के साथ व्यवस्थित।",
+    landingSub: "सत्यापित सहायक। तय दरें। छुट्टी में भी मदद।",
+    chatAsk: "Didi, aaj nahi aa paungi",
+    chatReply: "कोई बात नहीं — आज सुनीता आ रही हैं।",
     heroEyebrow: "आपकी सोसाइटी द्वारा व्यवस्थित",
     heroCardName: "सुनीता",
     heroCardRole: "सफ़ाई · बर्तन",

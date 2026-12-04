@@ -64,10 +64,10 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#F7F4EE",
+          "backgroundColor": "#24123F",
           "dark": {
             "image": "./assets/images/splash-icon.png",
-            "backgroundColor": "#F7F4EE"
+            "backgroundColor": "#24123F"
           }
         }
       ],

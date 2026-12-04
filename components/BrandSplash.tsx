@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Image, StyleSheet, View } from "react-native";
+import { setStatusBarStyle } from "expo-status-bar";
 import Animated, {
   Easing,
   runOnJS,
@@ -11,87 +12,94 @@ import Animated, {
 } from "react-native-reanimated";
 import { Text } from "./ui/Text";
 import { fonts } from "../constants/tokens";
+import { useTheme } from "../src/ThemeContext";
+import SocietySkyline, { SKYLINE } from "./brand/SocietySkyline";
 
 /**
- * Launch splash.
+ * Launch splash — "every flat lights up".
  *
- * Picks up exactly where the native splash leaves off: same paper colour, same
- * "gh" mark at the same size and position (the native splash draws
- * splash-icon.png at 180dp wide, and the mark fills 72% of that image). So the
- * hand-off is invisible, and then the mark lifts and the wordmark settles in
- * under it.
+ * Frame 0 is the native splash exactly: the paper "gh" mark on purple-deep, at
+ * the size the native splash draws it (180dp image, mark fills 72%). The mark
+ * then steps aside, a small society rises in its place and its flats light up
+ * in a wave, and the wordmark settles underneath. Then it fades out.
  *
- * About 1.6s from start to finish. It covers everything, and `onDone` fires
- * once it has faded out. Reduced-motion users get a plain short fade.
+ * About 2.2s. `onDone` fires after the fade. Reduced motion gets the lit
+ * skyline with a short fade, and no wave.
  */
-const PAPER = "#F7F4EE";
-const INK = "#1B1525";
-const INK_MUTED = "#4D4658";
-const MARIGOLD = "#F2B33D";
-
-const MARK_W = 130; // 180dp native image × 0.72
+const MARK_W = 130; // 180dp × 0.72
 const MARK_H = Math.round((MARK_W * 559) / 879);
 const ease = Easing.bezier(0.16, 1, 0.3, 1); // the website's --ease-out
 
 export default function BrandSplash({ onDone }: { onDone: () => void }) {
   const reduceMotion = useReducedMotion();
+  const { theme } = useTheme();
 
-  const lift = useSharedValue(0); // 0 → 1: mark rises and shrinks
-  const word = useSharedValue(0); // wordmark + rule
-  const tag = useSharedValue(0); // tagline
+  const mark = useSharedValue(1); // native-splash mark, fading away
+  const city = useSharedValue(0); // skyline rising in
+  const word = useSharedValue(0); // wordmark + tagline
   const out = useSharedValue(1); // whole overlay
 
   useEffect(() => {
-    const finish = () => onDone();
+    setStatusBarStyle("light");
+    const finish = () => {
+      // Hand the status bar back to the theme before the app shows through.
+      setStatusBarStyle(theme.mode === "dark" ? "light" : "dark");
+      onDone();
+    };
+    const fadeOut = (at: number) =>
+      withDelay(at, withTiming(0, { duration: 300, easing: Easing.out(Easing.quad) }, (ok) => {
+        if (ok) runOnJS(finish)();
+      }));
+
     if (reduceMotion) {
+      mark.value = 0;
+      city.value = 1;
       word.value = 1;
-      tag.value = 1;
-      lift.value = 1;
-      out.value = withDelay(500, withTiming(0, { duration: 250 }, (ok) => ok && runOnJS(finish)()));
+      out.value = fadeOut(700);
       return;
     }
-    lift.value = withDelay(180, withTiming(1, { duration: 650, easing: ease }));
-    word.value = withDelay(380, withTiming(1, { duration: 600, easing: ease }));
-    tag.value = withDelay(620, withTiming(1, { duration: 500, easing: ease }));
-    out.value = withDelay(
-      1350,
-      withTiming(0, { duration: 320, easing: Easing.out(Easing.quad) }, (ok) => ok && runOnJS(finish)())
-    );
-    // Shared values are stable refs, so this runs once on mount.
+    mark.value = withDelay(120, withTiming(0, { duration: 320, easing: ease }));
+    city.value = withDelay(260, withTiming(1, { duration: 600, easing: ease }));
+    word.value = withDelay(1300, withTiming(1, { duration: 500, easing: ease }));
+    out.value = fadeOut(1950);
+    // Mount-only sequence.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const overlayStyle = useAnimatedStyle(() => ({ opacity: out.value }));
   const markStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -38 * lift.value }, { scale: 1 - 0.28 * lift.value }],
+    opacity: mark.value,
+    transform: [{ scale: 0.86 + 0.14 * mark.value }],
+  }));
+  const cityStyle = useAnimatedStyle(() => ({
+    opacity: city.value,
+    transform: [{ translateY: 24 * (1 - city.value) }],
   }));
   const wordStyle = useAnimatedStyle(() => ({
     opacity: word.value,
-    transform: [{ translateY: 10 * (1 - word.value) }],
-  }));
-  const ruleStyle = useAnimatedStyle(() => ({ width: 28 * word.value }));
-  const tagStyle = useAnimatedStyle(() => ({
-    opacity: tag.value,
-    transform: [{ translateY: 6 * (1 - tag.value) }],
+    transform: [{ translateY: 8 * (1 - word.value) }],
   }));
 
   return (
     <Animated.View style={[styles.container, overlayStyle]} pointerEvents="none">
-      <View style={styles.center}>
-        <Animated.View style={markStyle}>
-          <Image
-            source={require("../assets/images/logo-mark.png")}
-            style={{ width: MARK_W, height: MARK_H }}
-            resizeMode="contain"
-          />
+      {/* The native splash, continued. */}
+      <Animated.View style={[styles.layer, markStyle]}>
+        <Image
+          source={require("../assets/images/logo-mark-paper.png")}
+          style={{ width: MARK_W, height: MARK_H }}
+          resizeMode="contain"
+        />
+      </Animated.View>
+
+      {/* The society. */}
+      <View style={styles.layer}>
+        <Animated.View style={[styles.center, cityStyle]}>
+          <SocietySkyline animate={!reduceMotion} delay={480} />
+          <View style={styles.ground} />
         </Animated.View>
 
-        <Animated.View style={[styles.wordBlock, wordStyle]}>
+        <Animated.View style={[styles.center, wordStyle]}>
           <Text style={styles.word}>GetMyHelp</Text>
-          <Animated.View style={[styles.rule, ruleStyle]} />
-        </Animated.View>
-
-        <Animated.View style={tagStyle}>
           <Text style={styles.tagline}>Domestic help, organised by your society</Text>
         </Animated.View>
       </View>
@@ -102,34 +110,33 @@ export default function BrandSplash({ onDone }: { onDone: () => void }) {
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: PAPER,
+    backgroundColor: SKYLINE.bg,
     zIndex: 9999,
     elevation: 9999,
   },
-  center: {
-    flex: 1,
+  layer: {
+    ...StyleSheet.absoluteFillObject,
     alignItems: "center",
     justifyContent: "center",
   },
-  // Pulled up under the lifted mark so the group reads as one lock-up.
-  wordBlock: { alignItems: "center", marginTop: -46 },
-  word: {
-    fontFamily: fonts.serifSemibold,
-    fontSize: 32,
-    letterSpacing: -0.6,
-    color: INK,
+  center: { alignItems: "center" },
+  ground: {
+    width: 290,
+    height: 1,
+    backgroundColor: "rgba(247,244,238,0.18)",
   },
-  rule: {
-    height: 3,
-    borderRadius: 2,
-    backgroundColor: MARIGOLD,
-    marginTop: 10,
+  word: {
+    marginTop: 28,
+    fontFamily: fonts.serifSemibold,
+    fontSize: 34,
+    letterSpacing: -0.6,
+    color: SKYLINE.paper,
   },
   tagline: {
-    marginTop: 14,
+    marginTop: 6,
     fontFamily: fonts.medium,
     fontSize: 13,
     letterSpacing: 0.1,
-    color: INK_MUTED,
+    color: SKYLINE.lavender,
   },
 });
