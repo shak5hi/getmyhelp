@@ -101,7 +101,12 @@ export default function PhoneScreen() {
         ]}
         onPress={handleGetOtp}
       >
-        <Text style={styles.buttonText}>
+        <Text
+          style={[
+            styles.buttonText,
+            (phone.length !== 10 || loading) && styles.buttonTextDisabled,
+          ]}
+        >
           {loading ? "Please wait..." : i18n.t("getOtp")}
         </Text>
       </TouchableOpacity>

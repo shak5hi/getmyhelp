@@ -38,7 +38,7 @@ export const makeHomeStyles = (_t: Theme) =>
 
     /* TOP BAR */
     topBar: {
-      marginTop: spacing.huge + spacing.lg,
+      marginTop: spacing.xl,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
@@ -115,7 +115,7 @@ export const makeHomeStyles = (_t: Theme) =>
     },
 
     /* HEADLINE */
-    headline: { marginTop: spacing.huge + spacing.sm },
+    headline: { marginTop: spacing.huge },
     eyebrowRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: spacing.lg },
     eyebrowDot: { width: 6, height: 6, borderRadius: 1.5, backgroundColor: landing.marigold },
     eyebrow: {
@@ -154,7 +154,7 @@ export const makeHomeStyles = (_t: Theme) =>
       shadowRadius: 14,
       elevation: 1,
     },
-    cardOffset: { marginLeft: spacing.huge, marginRight: -spacing.sm },
+    cardOffset: { marginLeft: spacing.xxxl },
     cardRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
     avatar: {
       width: 38,
@@ -201,7 +201,7 @@ export const makeHomeStyles = (_t: Theme) =>
     /* FOOTER */
     footer: {
       marginTop: "auto",
-      paddingBottom: spacing.huge,
+      paddingBottom: spacing.xl,
     },
     tagline: {
       fontFamily: fonts.medium,

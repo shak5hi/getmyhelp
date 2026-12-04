@@ -123,11 +123,12 @@ function RootNavigator() {
     >
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="phone" />
-      <Stack.Screen name="otp" />
-      <Stack.Screen name="location" />
-      <Stack.Screen name="society-detected" />
-      <Stack.Screen name="tower" />
+      <Stack.Screen name="phone" options={{ headerRight: () => null }} />
+      <Stack.Screen name="otp" options={{ headerRight: () => null }} />
+      <Stack.Screen name="location" options={{ headerRight: () => null }} />
+      <Stack.Screen name="society-detected" options={{ headerRight: () => null }} />
+      <Stack.Screen name="tower" options={{ headerRight: () => null }} />
+      <Stack.Screen name="manual-location" options={{ headerRight: () => null }} />
       <Stack.Screen name="assignment-details" options={{ headerTitle: "Assignment Details" }} />
       <Stack.Screen name="attendance-history" options={{ headerTitle: "Attendance History" }} />
       <Stack.Screen name="notifications" options={{ headerTitle: "Notifications" }} />

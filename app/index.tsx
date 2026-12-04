@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image, View, Pressable, Modal, ActivityIndicator } from "react-native";
 import Animated, { FadeInDown, FadeIn } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../components/ui/Text";
 import { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -22,6 +23,7 @@ export default function HomeScreen() {
   const styles = useMemo(() => makeHomeStyles(theme), [theme]);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [sessionChecking, setSessionChecking] = useState(true);
+  const insets = useSafeAreaInsets();
 
   // 🔹 Check for existing session and onboarding status
   useEffect(() => {
@@ -92,7 +94,7 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.content}>
+      <View style={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
         {/* TOP BAR — wordmark left, language right. */}
         <Animated.View entering={FadeIn.duration(500)} style={styles.topBar}>
           <View style={styles.brandRow}>
