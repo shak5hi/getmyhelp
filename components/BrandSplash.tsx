@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Image, StyleSheet, View } from "react-native";
-import { setStatusBarStyle } from "expo-status-bar";
+import { StatusBar } from "expo-status-bar";
 import Animated, {
   Easing,
   runOnJS,
@@ -12,7 +12,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { Text } from "./ui/Text";
 import { fonts } from "../constants/tokens";
-import { useTheme } from "../src/ThemeContext";
 import SocietySkyline, { SKYLINE } from "./brand/SocietySkyline";
 
 /**
@@ -32,7 +31,6 @@ const ease = Easing.bezier(0.16, 1, 0.3, 1); // the website's --ease-out
 
 export default function BrandSplash({ onDone }: { onDone: () => void }) {
   const reduceMotion = useReducedMotion();
-  const { theme } = useTheme();
 
   const mark = useSharedValue(1); // native-splash mark, fading away
   const city = useSharedValue(0); // skyline rising in
@@ -40,12 +38,7 @@ export default function BrandSplash({ onDone }: { onDone: () => void }) {
   const out = useSharedValue(1); // whole overlay
 
   useEffect(() => {
-    setStatusBarStyle("light");
-    const finish = () => {
-      // Hand the status bar back to the theme before the app shows through.
-      setStatusBarStyle(theme.mode === "dark" ? "light" : "dark");
-      onDone();
-    };
+    const finish = () => onDone();
     const fadeOut = (at: number) =>
       withDelay(at, withTiming(0, { duration: 300, easing: Easing.out(Easing.quad) }, (ok) => {
         if (ok) runOnJS(finish)();
@@ -82,6 +75,8 @@ export default function BrandSplash({ onDone }: { onDone: () => void }) {
 
   return (
     <Animated.View style={[styles.container, overlayStyle]} pointerEvents="none">
+      {/* Light icons on purple while mounted; unmounting restores the theme's. */}
+      <StatusBar style="light" />
       {/* The native splash, continued. */}
       <Animated.View style={[styles.layer, markStyle]}>
         <Image

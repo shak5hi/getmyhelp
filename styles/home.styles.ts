@@ -62,7 +62,7 @@ export const makeHomeStyles = (_t: Theme) =>
     langBtnText: { fontFamily: fonts.semibold, fontSize: 12.5, color: landing.paper },
 
     /* CHAT — one message, one answer */
-    chat: { marginTop: spacing.xxxl, gap: spacing.md },
+    chat: { marginTop: spacing.xxl, gap: spacing.md },
     bubbleIn: {
       alignSelf: "flex-start",
       maxWidth: "80%",
@@ -88,15 +88,12 @@ export const makeHomeStyles = (_t: Theme) =>
     },
     bubbleOutText: { flexShrink: 1, fontFamily: fonts.bold, fontSize: 14, color: landing.onMarigold, letterSpacing: -0.1 },
 
+    // In the flow, pushed to the bottom: it can never ride up over the chat.
+    // On a short screen the panel clips the towers' tops away instead.
     skyline: {
-      position: "absolute",
-      left: 0,
-      right: 0,
-      bottom: -1,
+      marginTop: "auto",
+      paddingTop: spacing.xl,
       alignItems: "center",
-      // The scale transform grows the skyline from its centre; nudge it down so
-      // the towers stand on the panel's bottom edge.
-      transform: [{ translateY: 22 }],
     },
 
     /* SHEET — the promise */
@@ -107,15 +104,15 @@ export const makeHomeStyles = (_t: Theme) =>
     },
     headlineLine: {
       fontFamily: fonts.light,
-      fontSize: 32,
-      lineHeight: 38,
+      fontSize: 29,
+      lineHeight: 35,
       letterSpacing: -1.1,
       color: landing.ink,
     },
     headlineAccent: {
       fontFamily: fonts.serifSemibold,
-      fontSize: 32,
-      lineHeight: 38,
+      fontSize: 30,
+      lineHeight: 35,
       letterSpacing: -0.6,
       color: landing.purple,
     },

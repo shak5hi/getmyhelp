@@ -9,7 +9,7 @@ const i18n = new I18n({
     landingLine2: "organised by your society.",
     landingSub: "Verified helpers. Agreed rates. Leave, covered.",
     chatAsk: "Didi, aaj nahi aa paungi",
-    chatReply: "No problem — Sunita is covering today.",
+    chatReply: "No worries — Sunita is covering.",
     heroEyebrow: "Organised by your society",
     heroCardName: "Sunita",
     heroCardRole: "Cleaning · Utensils",

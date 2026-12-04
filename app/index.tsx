@@ -1,16 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
 import { View, Pressable, Modal, ActivityIndicator } from "react-native";
 import Animated, { FadeInDown, FadeIn } from "react-native-reanimated";
-import { setStatusBarStyle } from "expo-status-bar";
+import { StatusBar } from "expo-status-bar";
+import { useIsFocused } from "@react-navigation/native";
 import SocietySkyline, { SKYLINE } from "../components/brand/SocietySkyline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../components/ui/Text";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import i18n from "../src/i18n";
 import { makeHomeStyles, landing } from "../styles/home.styles";
 import { useTheme } from "../src/ThemeContext";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { getToken } from "../src/api/tokenStore";
 import { apiGet } from "../src/api/client";
 
@@ -27,15 +28,9 @@ export default function HomeScreen() {
   const [sessionChecking, setSessionChecking] = useState(true);
   const insets = useSafeAreaInsets();
 
-  // The top of this screen is purple-deep, so the status bar goes light while
-  // it is focused and back to the theme's choice when another screen takes over.
-  useFocusEffect(
-    useCallback(() => {
-      if (sessionChecking) return;
-      setStatusBarStyle("light");
-      return () => setStatusBarStyle(theme.mode === "dark" ? "light" : "dark");
-    }, [sessionChecking, theme.mode])
-  );
+  // The top of this screen is purple-deep: light status-bar icons while it is
+  // the focused screen. Unmounting the <StatusBar> hands control back.
+  const focused = useIsFocused();
 
   // 🔹 Check for existing session and onboarding status
   useEffect(() => {
@@ -104,6 +99,7 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
+      {focused && <StatusBar style="light" />}
       {/* THE SOCIETY — the splash's last frame, now with a morning's story on it. */}
       <View style={[styles.panel, { paddingTop: insets.top }]}>
         <View style={styles.topBar}>
@@ -139,7 +135,7 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.skyline}>
-          <SocietySkyline scale={1.18} />
+          <SocietySkyline />
         </View>
       </View>
 
