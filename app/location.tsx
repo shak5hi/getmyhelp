@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { Text, TextInput } from "../components/ui/Text";
+import OnboardingShell from "../components/brand/OnboardingShell";
 
 import { makeSocietyDetectedStyles } from "../styles/societyDetectedStyles";
 import { useTheme } from "../src/ThemeContext";
@@ -220,128 +221,132 @@ export default function LocationScreen() {
   --------------------------------------- */
   if (loadingSocieties) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={theme.accent} />
-        <Text style={styles.loadingText}>Loading societies...</Text>
-      </View>
+      <OnboardingShell>
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={theme.accent} />
+          <Text style={styles.loadingText}>Loading societies...</Text>
+        </View>
+      </OnboardingShell>
     );
   }
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.step}>Step 1 of 3</Text>
-        <Text style={styles.title}>Which society do you live in?</Text>
-      </View>
+    <OnboardingShell>
+      <View style={styles.container}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.step}>Step 1 of 3</Text>
+          <Text style={styles.title}>Which society do you live in?</Text>
+        </View>
 
-      {/* Search */}
-      <View style={{ paddingHorizontal: 20, marginBottom: 12 }}>
-        <TextInput
-          placeholder="Search your society"
-          placeholderTextColor={theme.textTertiary}
-          value={search}
-          onChangeText={setSearch}
-          style={{
-            borderWidth: 1,
-            borderColor: theme.border,
-            borderRadius: 10,
-            paddingHorizontal: 16,
-            paddingVertical: 14,
-            fontSize: 16,
-            color: theme.text,
-            backgroundColor: theme.card,
-          }}
-        />
-      </View>
+        {/* Search */}
+        <View style={{ paddingHorizontal: 20, marginBottom: 12 }}>
+          <TextInput
+            placeholder="Search your society"
+            placeholderTextColor={theme.textTertiary}
+            value={search}
+            onChangeText={setSearch}
+            style={{
+              borderWidth: 1,
+              borderColor: theme.border,
+              borderRadius: 10,
+              paddingHorizontal: 16,
+              paddingVertical: 14,
+              fontSize: 16,
+              color: theme.text,
+              backgroundColor: theme.card,
+            }}
+          />
+        </View>
 
-      {/* Society List */}
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-      >
-        <View style={styles.grid}>
-          {filteredSocieties.map((society) => {
-            const isSelected = selectedSociety === society.id;
+        {/* Society List */}
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+        >
+          <View style={styles.grid}>
+            {filteredSocieties.map((society) => {
+              const isSelected = selectedSociety === society.id;
 
-            return (
-              <Pressable
-                key={society.id}
-                onPress={() => setSelectedSociety(society.id)}
-                style={[styles.card, isSelected && styles.cardSelected]}
-              >
-                <Text
-                  style={[
-                    styles.societyName,
-                    isSelected && styles.societyNameSelected,
-                  ]}
+              return (
+                <Pressable
+                  key={society.id}
+                  onPress={() => setSelectedSociety(society.id)}
+                  style={[styles.card, isSelected && styles.cardSelected]}
                 >
-                  {society.name}
-                </Text>
-
-                <Text
-                  style={[
-                    styles.societyAddress,
-                    isSelected && styles.societyAddressSelected,
-                  ]}
-                >
-                  {society.address}
-                </Text>
-
-                {society.pincode && (
                   <Text
                     style={[
-                      styles.pincode,
-                      isSelected && styles.pincodeSelected,
+                      styles.societyName,
+                      isSelected && styles.societyNameSelected,
                     ]}
                   >
-                    PIN: {society.pincode}
+                    {society.name}
                   </Text>
-                )}
-              </Pressable>
-            );
-          })}
-        </View>
-      </ScrollView>
 
-      {/* Footer */}
-      <View style={styles.footer}>
-        <Pressable
-          onPress={handleUseCurrentLocation}
-          style={[styles.retryButton, { marginBottom: 12 }]}
-          disabled={loadingLocation}
-        >
-          {loadingLocation ? (
-            <ActivityIndicator color={theme.onAccent} />
-          ) : (
-            <Text style={styles.retryButtonText}>
-              Use my current location
-            </Text>
-          )}
-        </Pressable>
+                  <Text
+                    style={[
+                      styles.societyAddress,
+                      isSelected && styles.societyAddressSelected,
+                    ]}
+                  >
+                    {society.address}
+                  </Text>
 
-        <Pressable
-          disabled={!selectedSociety}
-          onPress={handleContinue}
-          style={[
-            styles.continueButton,
-            !selectedSociety && styles.continueButtonDisabled,
-          ]}
-        >
-          <Text
+                  {society.pincode && (
+                    <Text
+                      style={[
+                        styles.pincode,
+                        isSelected && styles.pincodeSelected,
+                      ]}
+                    >
+                      PIN: {society.pincode}
+                    </Text>
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+        </ScrollView>
+
+        {/* Footer */}
+        <View style={styles.footer}>
+          <Pressable
+            onPress={handleUseCurrentLocation}
+            style={[styles.retryButton, { marginBottom: 12 }]}
+            disabled={loadingLocation}
+          >
+            {loadingLocation ? (
+              <ActivityIndicator color={theme.onAccent} />
+            ) : (
+              <Text style={styles.retryButtonText}>
+                Use my current location
+              </Text>
+            )}
+          </Pressable>
+
+          <Pressable
+            disabled={!selectedSociety}
+            onPress={handleContinue}
             style={[
-              styles.continueButtonText,
-              !selectedSociety && styles.continueButtonTextDisabled,
+              styles.continueButton,
+              !selectedSociety && styles.continueButtonDisabled,
             ]}
           >
-            Continue
-          </Text>
-        </Pressable>
-      </View>
+            <Text
+              style={[
+                styles.continueButtonText,
+                !selectedSociety && styles.continueButtonTextDisabled,
+              ]}
+            >
+              Continue
+            </Text>
+          </Pressable>
+        </View>
 
-      {error ? (
-        <Text style={[styles.error, { textAlign: "center" }]}>{error}</Text>
-      ) : null}
-    </View>
+        {error ? (
+          <Text style={[styles.error, { textAlign: "center" }]}>{error}</Text>
+        ) : null}
+      </View>
+    </OnboardingShell>
   );
 }

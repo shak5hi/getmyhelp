@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#EFEBE3",
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -96,8 +96,8 @@ const styles = StyleSheet.create({
     borderColor: "transparent",
   },
   pillActive: {
-    backgroundColor: "#EEF2FF",
-    borderColor: "#6366F1",
+    backgroundColor: "#EEE8F7",
+    borderColor: "#5A2CA0",
   },
   emoji: {
     fontSize: 15,
@@ -105,11 +105,11 @@ const styles = StyleSheet.create({
   count: {
     fontSize: 12,
     fontFamily: fonts.displaySemibold,
-    color: "#6B7280",
+    color: "#4D4658",
     marginLeft: 4,
   },
   countActive: {
-    color: "#6366F1",
+    color: "#5A2CA0",
   },
   addButton: {
     paddingHorizontal: 8,
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   },
   addIcon: {
     fontSize: 13,
-    color: "#9CA3AF",
+    color: "#8B8494",
   },
   overlay: {
     flex: 1,
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     height: 50,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#EFEBE3",
     borderRadius: 25,
   },
   emojiOptionText: {

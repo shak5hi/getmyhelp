@@ -488,7 +488,7 @@ export default function ForumThread() {
       : item._quotedText ?? null;
     const hasQuote = !!(quotedAuthor || quotedText);
 
-    const iconColor = isOwn ? "rgba(255,255,255,0.65)" : "#9CA3AF";
+    const iconColor = isOwn ? "rgba(255,255,255,0.65)" : "#8B8494";
     const reactions = buildReactions(item.reactions ?? []);
     const replyId = String(item.id);
 
@@ -574,13 +574,13 @@ export default function ForumThread() {
                   onPress={() => handleReplyReact(replyId, r.emoji)}
                   style={{
                     flexDirection: "row", alignItems: "center", gap: 3,
-                    backgroundColor: r.reacted ? "#EEF2FF" : "#F3F4F6",
+                    backgroundColor: r.reacted ? "#EEE8F7" : "#EFEBE3",
                     borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3,
-                    borderWidth: 1, borderColor: r.reacted ? "#6366F1" : "transparent",
+                    borderWidth: 1, borderColor: r.reacted ? "#5A2CA0" : "transparent",
                   }}
                 >
                   <Text style={{ fontSize: 13 }}>{r.emoji}</Text>
-                  <Text style={{ fontSize: 11, fontFamily: fonts.displaySemibold, color: r.reacted ? "#6366F1" : "#6B7280" }}>
+                  <Text style={{ fontSize: 11, fontFamily: fonts.displaySemibold, color: r.reacted ? "#5A2CA0" : "#4D4658" }}>
                     {r.count}
                   </Text>
                 </TouchableOpacity>
@@ -705,7 +705,7 @@ export default function ForumThread() {
           keyboardShouldPersistTaps="handled"
           ListEmptyComponent={
             <Text
-              style={{ textAlign: "center", color: "#9CA3AF", padding: 24, fontSize: 14 }}
+              style={{ textAlign: "center", color: "#8B8494", padding: 24, fontSize: 14 }}
             >
               No replies yet. Be the first!
             </Text>
@@ -729,7 +729,7 @@ export default function ForumThread() {
               </Text>
             </View>
             <TouchableOpacity onPress={() => setReplyingTo(null)}>
-              <Ionicons name="close" size={18} color="#6B7280" />
+              <Ionicons name="close" size={18} color="#4D4658" />
             </TouchableOpacity>
           </View>
         )}

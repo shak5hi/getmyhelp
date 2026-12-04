@@ -4,6 +4,7 @@ import Animated, { FadeInDown, FadeIn } from "react-native-reanimated";
 import { StatusBar } from "expo-status-bar";
 import { useIsFocused } from "@react-navigation/native";
 import SocietySkyline, { SKYLINE } from "../components/brand/SocietySkyline";
+import { setHeroPanelHeight } from "../components/brand/OnboardingShell";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../components/ui/Text";
 import { useEffect, useMemo, useState } from "react";
@@ -95,13 +96,16 @@ export default function HomeScreen() {
   }
 
   // The bubbles arrive just after the launch splash has faded.
-  const AFTER_SPLASH = 2150;
+  const AFTER_SPLASH = 1300;
 
   return (
     <View style={styles.container}>
       {focused && <StatusBar style="light" />}
       {/* THE SOCIETY — the splash's last frame, now with a morning's story on it. */}
-      <View style={[styles.panel, { paddingTop: insets.top }]}>
+      <View
+        style={[styles.panel, { paddingTop: insets.top }]}
+        onLayout={(e) => setHeroPanelHeight(e.nativeEvent.layout.height)}
+      >
         <View style={styles.topBar}>
           <View style={styles.brandRow}>
             <Text style={styles.brandWord}>{i18n.t("appName")}</Text>

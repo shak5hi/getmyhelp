@@ -91,7 +91,7 @@ export default function TicketDetailsScreen() {
   const openAttachment = async (fileUrl: string) => {
     try {
       await WebBrowser.openBrowserAsync(resolveFileUrl(fileUrl), {
-        toolbarColor: "#111827",
+        toolbarColor: "#1B1525",
         enableBarCollapsing: true,
         showTitle: true,
       });

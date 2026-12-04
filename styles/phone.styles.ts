@@ -6,9 +6,8 @@ export const makePhoneStyles = (t: Theme) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: t.bg,
       paddingHorizontal: 24,
-      paddingTop: 40,
+      paddingTop: 28,
     },
 
     appName: {

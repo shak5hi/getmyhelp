@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { Text } from "../components/ui/Text";
+import OnboardingShell from "../components/brand/OnboardingShell";
 import i18n from "../src/i18n";
 import { DISABLE_APP_VERIFICATION } from "../src/config";
 import { setConfirmation } from "../src/firebaseConfirmation";
@@ -70,46 +71,48 @@ export default function PhoneScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <Text style={styles.title}>{i18n.t("phoneTitle")}</Text>
-      <Text style={styles.subtitle}>{i18n.t("phoneSubtitle")}</Text>
+    <OnboardingShell>
+      <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <Text style={styles.title}>{i18n.t("phoneTitle")}</Text>
+        <Text style={styles.subtitle}>{i18n.t("phoneSubtitle")}</Text>
 
-      <View style={styles.inputContainer}>
-        <Text style={styles.countryCode}>+91</Text>
-        <TextInput
-          placeholder={i18n.t("phonePlaceholder")}
-          keyboardType="number-pad"
-          value={phone}
-          onChangeText={handlePhoneChange}
-          maxLength={10}
-          style={styles.input}
-          placeholderTextColor={theme.textTertiary}
-        />
-      </View>
+        <View style={styles.inputContainer}>
+          <Text style={styles.countryCode}>+91</Text>
+          <TextInput
+            placeholder={i18n.t("phonePlaceholder")}
+            keyboardType="number-pad"
+            value={phone}
+            onChangeText={handlePhoneChange}
+            maxLength={10}
+            style={styles.input}
+            placeholderTextColor={theme.textTertiary}
+          />
+        </View>
 
-      {error ? (
-        <Text style={[styles.errorText, { marginTop: 8, fontSize: 13 }]}>
-          {error}
-        </Text>
-      ) : null}
+        {error ? (
+          <Text style={[styles.errorText, { marginTop: 8, fontSize: 13 }]}>
+            {error}
+          </Text>
+        ) : null}
 
-      <TouchableOpacity
-        disabled={loading || phone.length !== 10}
-        style={[
-          styles.button,
-          (phone.length !== 10 || loading) && styles.buttonDisabled,
-        ]}
-        onPress={handleGetOtp}
-      >
-        <Text
+        <TouchableOpacity
+          disabled={loading || phone.length !== 10}
           style={[
-            styles.buttonText,
-            (phone.length !== 10 || loading) && styles.buttonTextDisabled,
+            styles.button,
+            (phone.length !== 10 || loading) && styles.buttonDisabled,
           ]}
+          onPress={handleGetOtp}
         >
-          {loading ? "Please wait..." : i18n.t("getOtp")}
-        </Text>
-      </TouchableOpacity>
-    </KeyboardAvoidingView>
+          <Text
+            style={[
+              styles.buttonText,
+              (phone.length !== 10 || loading) && styles.buttonTextDisabled,
+            ]}
+          >
+            {loading ? "Please wait..." : i18n.t("getOtp")}
+          </Text>
+        </TouchableOpacity>
+      </KeyboardAvoidingView>
+    </OnboardingShell>
   );
 }

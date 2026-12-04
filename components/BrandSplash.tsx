@@ -22,7 +22,7 @@ import SocietySkyline, { SKYLINE } from "./brand/SocietySkyline";
  * then steps aside, a small society rises in its place and its flats light up
  * in a wave, and the wordmark settles underneath. Then it fades out.
  *
- * About 2.2s. `onDone` fires after the fade. Reduced motion gets the lit
+ * About 1.3s. `onDone` fires after the fade. Reduced motion gets the lit
  * skyline with a short fade, and no wave.
  */
 const MARK_W = 130; // 180dp × 0.72
@@ -40,7 +40,7 @@ export default function BrandSplash({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const finish = () => onDone();
     const fadeOut = (at: number) =>
-      withDelay(at, withTiming(0, { duration: 300, easing: Easing.out(Easing.quad) }, (ok) => {
+      withDelay(at, withTiming(0, { duration: 220, easing: Easing.out(Easing.quad) }, (ok) => {
         if (ok) runOnJS(finish)();
       }));
 
@@ -48,13 +48,13 @@ export default function BrandSplash({ onDone }: { onDone: () => void }) {
       mark.value = 0;
       city.value = 1;
       word.value = 1;
-      out.value = fadeOut(700);
+      out.value = fadeOut(450);
       return;
     }
-    mark.value = withDelay(120, withTiming(0, { duration: 320, easing: ease }));
-    city.value = withDelay(260, withTiming(1, { duration: 600, easing: ease }));
-    word.value = withDelay(1300, withTiming(1, { duration: 500, easing: ease }));
-    out.value = fadeOut(1950);
+    mark.value = withTiming(0, { duration: 220, easing: ease });
+    city.value = withDelay(80, withTiming(1, { duration: 380, easing: ease }));
+    word.value = withDelay(620, withTiming(1, { duration: 320, easing: ease }));
+    out.value = fadeOut(1100);
     // Mount-only sequence.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -89,7 +89,7 @@ export default function BrandSplash({ onDone }: { onDone: () => void }) {
       {/* The society. */}
       <View style={styles.layer}>
         <Animated.View style={[styles.center, cityStyle]}>
-          <SocietySkyline animate={!reduceMotion} delay={480} />
+          <SocietySkyline animate={!reduceMotion} delay={160} speed={2.4} />
           <View style={styles.ground} />
         </Animated.View>
 

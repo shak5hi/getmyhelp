@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { Text } from "../components/ui/Text";
+import OnboardingShell from "../components/brand/OnboardingShell";
 
 import { makeSocietyDetectedStyles } from "../styles/societyDetectedStyles";
 import { useTheme } from "../src/ThemeContext";
@@ -109,111 +110,115 @@ export default function SocietyDetectedScreen() {
   // ⏳ LOADING STATE
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={theme.accent} />
-        <Text style={styles.loadingText}>Finding nearby societies...</Text>
-      </View>
+      <OnboardingShell>
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={theme.accent} />
+          <Text style={styles.loadingText}>Finding nearby societies...</Text>
+        </View>
+      </OnboardingShell>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.step}>Step 1 of 3</Text>
-        <Text style={styles.title}>Which society do you live in?</Text>
-        <Text style={styles.subtitle}>
-          Nearby societies for:{"\n"}
-          {address || "your location"}
-        </Text>
-      </View>
-
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-
-      {societies.length === 0 && !error ? (
-        <View style={styles.center}>
-          <Text style={styles.noDataText}>
-            No societies found in this area
+    <OnboardingShell>
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <Text style={styles.step}>Step 1 of 3</Text>
+          <Text style={styles.title}>Which society do you live in?</Text>
+          <Text style={styles.subtitle}>
+            Nearby societies for:{"\n"}
+            {address || "your location"}
           </Text>
-          <Pressable style={styles.retryButton} onPress={() => router.back()}>
-            <Text style={styles.retryButtonText}>Try Different Location</Text>
-          </Pressable>
         </View>
-      ) : (
-        <>
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scrollContent}
-            style={styles.scrollView}
-          >
-            <View style={styles.grid}>
-              {societies.map((society) => {
-                const isSelected = selectedSociety === society.id;
 
-                return (
-                  <Pressable
-                    key={society.id}
-                    onPress={() => {
-                      console.log("🏘️ Selected society:", society.name);
-                      setSelectedSociety(society.id);
-                    }}
-                    style={[styles.card, isSelected && styles.cardSelected]}
-                  >
-                    <Text
-                      style={[
-                        styles.societyName,
-                        isSelected && styles.societyNameSelected,
-                      ]}
-                    >
-                      {society.name}
-                    </Text>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
 
-                    <Text
-                      style={[
-                        styles.societyAddress,
-                        isSelected && styles.societyAddressSelected,
-                      ]}
-                      numberOfLines={2}
-                    >
-                      {society.address}
-                    </Text>
-
-                    {society.pincode && (
-                      <Text
-                        style={[
-                          styles.pincode,
-                          isSelected && styles.pincodeSelected,
-                        ]}
-                      >
-                        PIN: {society.pincode}
-                      </Text>
-                    )}
-                  </Pressable>
-                );
-              })}
-            </View>
-          </ScrollView>
-
-          <View style={styles.footer}>
-            <Pressable
-              disabled={!selectedSociety}
-              onPress={handleContinue}
-              style={[
-                styles.continueButton,
-                !selectedSociety && styles.continueButtonDisabled,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.continueButtonText,
-                  !selectedSociety && styles.continueButtonTextDisabled,
-                ]}
-              >
-                Continue
-              </Text>
+        {societies.length === 0 && !error ? (
+          <View style={styles.center}>
+            <Text style={styles.noDataText}>
+              No societies found in this area
+            </Text>
+            <Pressable style={styles.retryButton} onPress={() => router.back()}>
+              <Text style={styles.retryButtonText}>Try Different Location</Text>
             </Pressable>
           </View>
-        </>
-      )}
-    </View>
+        ) : (
+          <>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.scrollContent}
+              style={styles.scrollView}
+            >
+              <View style={styles.grid}>
+                {societies.map((society) => {
+                  const isSelected = selectedSociety === society.id;
+
+                  return (
+                    <Pressable
+                      key={society.id}
+                      onPress={() => {
+                        console.log("🏘️ Selected society:", society.name);
+                        setSelectedSociety(society.id);
+                      }}
+                      style={[styles.card, isSelected && styles.cardSelected]}
+                    >
+                      <Text
+                        style={[
+                          styles.societyName,
+                          isSelected && styles.societyNameSelected,
+                        ]}
+                      >
+                        {society.name}
+                      </Text>
+
+                      <Text
+                        style={[
+                          styles.societyAddress,
+                          isSelected && styles.societyAddressSelected,
+                        ]}
+                        numberOfLines={2}
+                      >
+                        {society.address}
+                      </Text>
+
+                      {society.pincode && (
+                        <Text
+                          style={[
+                            styles.pincode,
+                            isSelected && styles.pincodeSelected,
+                          ]}
+                        >
+                          PIN: {society.pincode}
+                        </Text>
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </ScrollView>
+
+            <View style={styles.footer}>
+              <Pressable
+                disabled={!selectedSociety}
+                onPress={handleContinue}
+                style={[
+                  styles.continueButton,
+                  !selectedSociety && styles.continueButtonDisabled,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.continueButtonText,
+                    !selectedSociety && styles.continueButtonTextDisabled,
+                  ]}
+                >
+                  Continue
+                </Text>
+              </Pressable>
+            </View>
+          </>
+        )}
+      </View>
+    </OnboardingShell>
   );
 }

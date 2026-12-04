@@ -4,14 +4,14 @@ import { fonts } from "../constants/tokens";
 export const manualLocationStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    padding: 24,
   },
 
   header: {
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#FDFCF9",
   },
 
   center: {
@@ -23,12 +23,12 @@ export const manualLocationStyles = StyleSheet.create({
 
   loadingText: {
     marginTop: 12,
-    color: "#6B7280",
+    color: "#4D4658",
     fontSize: 14,
   },
 
   step: {
-    color: "#9CA3AF",
+    color: "#8B8494",
     fontSize: 13,
     marginBottom: 8,
     fontFamily: fonts.medium,
@@ -37,13 +37,13 @@ export const manualLocationStyles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontFamily: fonts.displayBold,
-    color: "#1E293B",
+    color: "#1B1525",
     marginBottom: 8,
   },
 
   subtitle: {
     fontSize: 14,
-    color: "#6B7280",
+    color: "#4D4658",
     lineHeight: 20,
   },
 
@@ -54,10 +54,10 @@ export const manualLocationStyles = StyleSheet.create({
     marginBottom: 16,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#FDFCF9",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#E6E1D8",
   },
 
   searchIcon: {
@@ -67,16 +67,16 @@ export const manualLocationStyles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: "#1E293B",
+    color: "#1B1525",
     padding: 0,
   },
 
   error: {
-    color: "#EF4444",
+    color: "#B4232F",
     marginHorizontal: 20,
     marginBottom: 12,
     fontSize: 14,
-    backgroundColor: "#FEE2E2",
+    backgroundColor: "#F8E1DF",
     padding: 12,
     borderRadius: 8,
   },
@@ -90,7 +90,7 @@ export const manualLocationStyles = StyleSheet.create({
 
   noResultsText: {
     fontSize: 16,
-    color: "#6B7280",
+    color: "#4D4658",
   },
 
   scrollView: {
@@ -110,23 +110,23 @@ export const manualLocationStyles = StyleSheet.create({
 
   card: {
     width: "48%",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#FDFCF9",
     borderWidth: 1.5,
-    borderColor: "#E5E7EB",
+    borderColor: "#E6E1D8",
     borderRadius: 12,
     padding: 16,
     minHeight: 120,
   },
 
   cardSelected: {
-    backgroundColor: "#1E293B",
-    borderColor: "#1E293B",
+    backgroundColor: "#1B1525",
+    borderColor: "#1B1525",
   },
 
   societyName: {
     fontSize: 16,
     fontFamily: fonts.displaySemibold,
-    color: "#1E293B",
+    color: "#1B1525",
     marginBottom: 6,
   },
 
@@ -136,23 +136,23 @@ export const manualLocationStyles = StyleSheet.create({
 
   societyAddress: {
     fontSize: 12,
-    color: "#6B7280",
+    color: "#4D4658",
     lineHeight: 16,
     marginBottom: 6,
   },
 
   societyAddressSelected: {
-    color: "#CBD5E1",
+    color: "#CFC7DC",
   },
 
   pincode: {
     fontSize: 11,
-    color: "#9CA3AF",
+    color: "#8B8494",
     fontFamily: fonts.medium,
   },
 
   pincodeSelected: {
-    color: "#94A3B8",
+    color: "#8B8494",
   },
 
   footer: {
@@ -160,9 +160,9 @@ export const manualLocationStyles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#FDFCF9",
     borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
+    borderTopColor: "#EFEBE3",
   },
 
   locationButton: {
@@ -173,20 +173,20 @@ export const manualLocationStyles = StyleSheet.create({
     gap: 6,
     paddingVertical: 16,
     borderRadius: 12,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#EFEBE3",
     borderWidth: 1.5,
-    borderColor: "#E5E7EB",
+    borderColor: "#E6E1D8",
   },
 
   locationButtonText: {
-    color: "#1E293B",
+    color: "#1B1525",
     fontSize: 14,
     fontFamily: fonts.displaySemibold,
   },
 
   continueButton: {
     flex: 1,
-    backgroundColor: "#1E293B",
+    backgroundColor: "#1B1525",
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: "center",
@@ -194,7 +194,7 @@ export const manualLocationStyles = StyleSheet.create({
   },
 
   continueButtonDisabled: {
-    backgroundColor: "#E5E7EB",
+    backgroundColor: "#E6E1D8",
   },
 
   buttonDisabled: {
@@ -208,6 +208,6 @@ export const manualLocationStyles = StyleSheet.create({
   },
 
   continueButtonTextDisabled: {
-    color: "#9CA3AF",
+    color: "#8B8494",
   },
 });

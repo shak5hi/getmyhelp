@@ -6,8 +6,8 @@ export const makeLocationStyles = (t: Theme) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: t.bg,
       paddingHorizontal: 24,
+      paddingTop: 8,
     },
 
     step: {

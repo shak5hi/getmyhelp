@@ -20,6 +20,7 @@ import { getMySubscriptions } from "../../src/api/subscriptionApi";
 import { getPendingApprovals } from "../../src/api/visitorApi";
 import { getMyResidence } from "../../src/api/societyApi";
 import { getAttendanceHistory } from "../../src/api/attendanceApi";
+import SocietySkyline, { SKYLINE } from "../../components/brand/SocietySkyline";
 import { useFeature, useRefreshFeatures } from "../../src/FeatureContext";
 import { useNotifications } from "../../src/NotificationContext";
 import { MODULES } from "../../src/featureRegistry";
@@ -212,9 +213,13 @@ export default function DashboardScreen() {
           </View>
         </Animated.View>
 
-        {/* HERO — date, greeting, place. Light weight for the courtesy, bold
-            for the name: the contrast does the work, not size or colour. */}
+        {/* HERO — the society from onboarding, now home: the towers glow
+            softly behind the greeting and one window, yours, stays lit. */}
         <Animated.View entering={FadeInDown.delay(50).duration(450)} style={s.hero}>
+          <View style={s.heroSkyline} pointerEvents="none">
+            <SocietySkyline muted highlight={42} />
+          </View>
+
           <Text style={s.eyebrow}>{today}</Text>
           <Text style={s.greeting}>
             {greeting()},{"\n"}
@@ -223,7 +228,7 @@ export default function DashboardScreen() {
 
           {!!location && (
             <View style={s.placeRow}>
-              <Ionicons name="location-outline" size={13} color={theme.textTertiary} />
+              <View style={s.placeDot} />
               <Text style={s.placeText} numberOfLines={1}>{location}</Text>
             </View>
           )}
@@ -393,7 +398,7 @@ const makeStyles = (t: Theme) =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      marginBottom: 28,
+      marginBottom: 20,
     },
     headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
     avatar: {
@@ -434,32 +439,51 @@ const makeStyles = (t: Theme) =>
     badgeText: { fontFamily: fonts.extrabold, fontSize: 9, color: t.onHighlight },
 
     /* HERO */
-    hero: { marginBottom: 0 },
+    hero: {
+      backgroundColor: SKYLINE.bg,
+      borderRadius: 14,
+      paddingHorizontal: 18,
+      paddingTop: 18,
+      paddingBottom: 20,
+      minHeight: 168,
+      overflow: "hidden",
+    },
+    // The skyline at 60%, tucked into the bottom-right corner. Scale works from
+    // the centre, so the offsets pull its visual box back to the corner.
+    heroSkyline: {
+      position: "absolute",
+      right: 0,
+      bottom: 0,
+      transform: [{ translateX: 56 }, { translateY: 50 }, { scale: 0.6 }],
+    },
     eyebrow: {
       fontFamily: fonts.semibold,
-      fontSize: 11,
-      letterSpacing: 1.2,
-      color: t.textTertiary,
+      fontSize: 10.5,
+      letterSpacing: 1.3,
+      color: SKYLINE.lavender,
       marginBottom: 10,
     },
     greeting: {
       fontFamily: fonts.light,
-      fontSize: 32,
-      lineHeight: 38,
-      color: t.text,
-      letterSpacing: -1.1,
+      fontSize: 30,
+      lineHeight: 35,
+      color: SKYLINE.paper,
+      letterSpacing: -1,
+      maxWidth: "68%",
     },
-    greetingName: { fontFamily: fonts.bold, letterSpacing: -1.2 },
+    greetingName: { fontFamily: fonts.bold, letterSpacing: -1.1 },
     placeRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 5,
-      marginTop: 12,
+      gap: 7,
+      marginTop: 14,
+      maxWidth: "70%",
     },
+    placeDot: { width: 6, height: 6, borderRadius: 1.5, backgroundColor: SKYLINE.marigold },
     placeText: {
       fontFamily: fonts.medium,
-      fontSize: 13,
-      color: t.textSecondary,
+      fontSize: 12.5,
+      color: "rgba(247,244,238,0.78)",
       flexShrink: 1,
     },
 

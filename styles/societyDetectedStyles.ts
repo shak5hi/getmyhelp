@@ -4,7 +4,7 @@ import { Theme } from "../constants/themes";
 
 export const makeSocietyDetectedStyles = (t: Theme) =>
   StyleSheet.create({
-    container: { flex: 1, backgroundColor: t.bg },
+    container: { flex: 1 },
 
     header: {
       paddingHorizontal: 20,

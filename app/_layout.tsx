@@ -66,6 +66,10 @@ function NotificationBell() {
   );
 }
 
+// Onboarding steps draw their own frame (components/brand/OnboardingShell), and
+// change without a slide: the society panel stays put, only the card moves.
+const ONBOARDING = { headerShown: false, animation: "none" } as const;
+
 function RootNavigator() {
   const router = useRouter();
   const { theme } = useTheme();
@@ -123,12 +127,12 @@ function RootNavigator() {
     >
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="phone" options={{ headerRight: () => null }} />
-      <Stack.Screen name="otp" options={{ headerRight: () => null }} />
-      <Stack.Screen name="location" options={{ headerRight: () => null }} />
-      <Stack.Screen name="society-detected" options={{ headerRight: () => null }} />
-      <Stack.Screen name="tower" options={{ headerRight: () => null }} />
-      <Stack.Screen name="manual-location" options={{ headerRight: () => null }} />
+      <Stack.Screen name="phone" options={ONBOARDING} />
+      <Stack.Screen name="otp" options={ONBOARDING} />
+      <Stack.Screen name="location" options={ONBOARDING} />
+      <Stack.Screen name="society-detected" options={ONBOARDING} />
+      <Stack.Screen name="tower" options={ONBOARDING} />
+      <Stack.Screen name="manual-location" options={ONBOARDING} />
       <Stack.Screen name="assignment-details" options={{ headerTitle: "Assignment Details" }} />
       <Stack.Screen name="attendance-history" options={{ headerTitle: "Attendance History" }} />
       <Stack.Screen name="notifications" options={{ headerTitle: "Notifications" }} />

@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Pressable, TouchableOpacity, View, KeyboardAvoidingView, Platform } from "react-native";
 import { Text, TextInput } from "../components/ui/Text"
+import OnboardingShell from "../components/brand/OnboardingShell";
 import type { TextInputHandle } from "../components/ui/Text";
 import config from "../src/config";
 import i18n from "../src/i18n";
@@ -262,70 +263,72 @@ export default function OtpScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <Text style={styles.title}>{i18n.t("otpTitle")}</Text>
-      <Text style={styles.subtitle}>{i18n.t("otpSubtitle")}</Text>
+    <OnboardingShell>
+      <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <Text style={styles.title}>{i18n.t("otpTitle")}</Text>
+        <Text style={styles.subtitle}>{i18n.t("otpSubtitle")}</Text>
 
-      <Pressable
-        style={styles.otpContainer}
-        onPress={() => inputRef.current?.focus()}
-      >
-        {Array.from({ length: 6 }).map((_, index) => (
-          <View
-            key={index}
+        <Pressable
+          style={styles.otpContainer}
+          onPress={() => inputRef.current?.focus()}
+        >
+          {Array.from({ length: 6 }).map((_, index) => (
+            <View
+              key={index}
+              style={[
+                styles.otpBox,
+                otp[index] && styles.otpBoxFilled,
+                error && styles.otpBoxError,
+              ]}
+            >
+              <Text style={styles.otpText}>{otp[index] || ""}</Text>
+            </View>
+          ))}
+        </Pressable>
+
+        <TextInput
+          ref={inputRef}
+          value={otp}
+          onChangeText={handleOtpChange}
+          keyboardType="number-pad"
+          maxLength={6}
+          autoFocus
+          style={styles.hiddenInput}
+        />
+
+        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+        <TouchableOpacity
+          disabled={otp.length !== 6 || loading}
+          style={[
+            styles.button,
+            (otp.length !== 6 || loading) && styles.buttonDisabled,
+          ]}
+          onPress={handleVerify}
+        >
+          <Text
             style={[
-              styles.otpBox,
-              otp[index] && styles.otpBoxFilled,
-              error && styles.otpBoxError,
+              styles.buttonText,
+              (otp.length !== 6 || loading) && styles.buttonTextDisabled,
             ]}
           >
-            <Text style={styles.otpText}>{otp[index] || ""}</Text>
-          </View>
-        ))}
-      </Pressable>
+            {loading ? "Verifying..." : i18n.t("verifyContinue")}
+          </Text>
+        </TouchableOpacity>
 
-      <TextInput
-        ref={inputRef}
-        value={otp}
-        onChangeText={handleOtpChange}
-        keyboardType="number-pad"
-        maxLength={6}
-        autoFocus
-        style={styles.hiddenInput}
-      />
-
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-      <TouchableOpacity
-        disabled={otp.length !== 6 || loading}
-        style={[
-          styles.button,
-          (otp.length !== 6 || loading) && styles.buttonDisabled,
-        ]}
-        onPress={handleVerify}
-      >
-        <Text
-          style={[
-            styles.buttonText,
-            (otp.length !== 6 || loading) && styles.buttonTextDisabled,
-          ]}
-        >
-          {loading ? "Verifying..." : i18n.t("verifyContinue")}
+        <Text style={styles.resendText}>
+          {i18n.t("didntReceive")}{" "}
+          {resendActive ? (
+            <Text style={[styles.resendLink, { opacity: 0.6 }]}>
+              Resend in {timer}s
+            </Text>
+          ) : (
+            <Text style={styles.resendLink} onPress={handleResend}>
+              {i18n.t("resend")}
+            </Text>
+          )}
         </Text>
-      </TouchableOpacity>
-
-      <Text style={styles.resendText}>
-        {i18n.t("didntReceive")}{" "}
-        {resendActive ? (
-          <Text style={[styles.resendLink, { opacity: 0.6 }]}>
-            Resend in {timer}s
-          </Text>
-        ) : (
-          <Text style={styles.resendLink} onPress={handleResend}>
-            {i18n.t("resend")}
-          </Text>
-        )}
-      </Text>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </OnboardingShell>
   );
 }

@@ -7,7 +7,7 @@ export const makeOtpStyles = (t: Theme) =>
     container: {
       flex: 1,
       padding: 24,
-      backgroundColor: t.bg,
+      paddingTop: 28,
     },
 
     title: {

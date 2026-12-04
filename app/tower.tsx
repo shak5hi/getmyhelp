@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, TouchableOpacity, View, ScrollView } from "react-native";
 import { Text, TextInput } from "../components/ui/Text";
+import OnboardingShell from "../components/brand/OnboardingShell";
 
 import { apiGet, apiPost } from "../src/api/client";
 import i18n from "../src/i18n";
@@ -106,87 +107,89 @@ export default function TowerScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-      <View style={styles.container}>
-        <Text style={styles.step}>{i18n.t("step2")}</Text>
-        <Text style={styles.title}>{i18n.t("selectTower")}</Text>
-        <Text style={styles.subtitle}>{i18n.t("towerSubtitle")}</Text>
+    <OnboardingShell>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+        <View style={styles.container}>
+          <Text style={styles.step}>{i18n.t("step2")}</Text>
+          <Text style={styles.title}>{i18n.t("selectTower")}</Text>
+          <Text style={styles.subtitle}>{i18n.t("towerSubtitle")}</Text>
 
-        {error ? <Text style={{ color: theme.danger, marginBottom: 10 }}>{error}</Text> : null}
+          {error ? <Text style={{ color: theme.danger, marginBottom: 10 }}>{error}</Text> : null}
 
-        {fetchingTowers ? (
-          <ActivityIndicator style={{ marginVertical: 16 }} color={theme.accent} />
-        ) : towers.length > 1 ? (
-          <>
-            <Text style={{ fontSize: 14, fontFamily: fonts.displaySemibold, color: theme.textSecondary, marginBottom: 10 }}>
-              Select Tower *
-            </Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 20 }}>
-              {towers.map((t) => (
-                <TouchableOpacity
-                  key={t.id}
-                  onPress={() => setSelectedTowerId(t.id)}
-                  style={{
-                    borderWidth: 1.5,
-                    borderColor: selectedTowerId === t.id ? theme.accent : theme.border,
-                    borderRadius: 8,
-                    paddingHorizontal: 16,
-                    paddingVertical: 10,
-                    backgroundColor: selectedTowerId === t.id ? theme.accent : theme.card,
-                  }}
-                >
-                  <Text style={{
-                    fontSize: 14,
-                    fontFamily: fonts.displaySemibold,
-                    color: selectedTowerId === t.id ? theme.onAccent : theme.textSecondary,
-                  }}>
-                    Tower {t.tower_number}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </>
-        ) : null}
+          {fetchingTowers ? (
+            <ActivityIndicator style={{ marginVertical: 16 }} color={theme.accent} />
+          ) : towers.length > 1 ? (
+            <>
+              <Text style={{ fontSize: 14, fontFamily: fonts.displaySemibold, color: theme.textSecondary, marginBottom: 10 }}>
+                Select Tower *
+              </Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 20 }}>
+                {towers.map((t) => (
+                  <TouchableOpacity
+                    key={t.id}
+                    onPress={() => setSelectedTowerId(t.id)}
+                    style={{
+                      borderWidth: 1.5,
+                      borderColor: selectedTowerId === t.id ? theme.accent : theme.border,
+                      borderRadius: 8,
+                      paddingHorizontal: 16,
+                      paddingVertical: 10,
+                      backgroundColor: selectedTowerId === t.id ? theme.accent : theme.card,
+                    }}
+                  >
+                    <Text style={{
+                      fontSize: 14,
+                      fontFamily: fonts.displaySemibold,
+                      color: selectedTowerId === t.id ? theme.onAccent : theme.textSecondary,
+                    }}>
+                      Tower {t.tower_number}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </>
+          ) : null}
 
-        <Text style={{ fontSize: 14, fontFamily: fonts.displaySemibold, color: theme.textSecondary, marginBottom: 8 }}>
-          Flat Number *
-        </Text>
-        <TextInput
-          placeholder="e.g. 301 or A-101"
-          placeholderTextColor={theme.textTertiary}
-          value={flatNumber}
-          onChangeText={(text) => {
-            setFlatNumber(text);
-            if (text.trim()) setError("");
-          }}
-          style={{
-            borderWidth: 1,
-            borderColor: theme.border,
-            borderRadius: 10,
-            paddingHorizontal: 16,
-            paddingVertical: 14,
-            fontSize: 16,
-            color: theme.text,
-            backgroundColor: theme.card,
-            marginBottom: 20,
-          }}
-          autoCapitalize="characters"
-        />
+          <Text style={{ fontSize: 14, fontFamily: fonts.displaySemibold, color: theme.textSecondary, marginBottom: 8 }}>
+            Flat Number *
+          </Text>
+          <TextInput
+            placeholder="e.g. 301 or A-101"
+            placeholderTextColor={theme.textTertiary}
+            value={flatNumber}
+            onChangeText={(text) => {
+              setFlatNumber(text);
+              if (text.trim()) setError("");
+            }}
+            style={{
+              borderWidth: 1,
+              borderColor: theme.border,
+              borderRadius: 10,
+              paddingHorizontal: 16,
+              paddingVertical: 14,
+              fontSize: 16,
+              color: theme.text,
+              backgroundColor: theme.card,
+              marginBottom: 20,
+            }}
+            autoCapitalize="characters"
+          />
 
-        <TouchableOpacity
-          style={[styles.button, (!isValid || loading) && styles.buttonDisabled]}
-          disabled={!isValid || loading}
-          onPress={handleContinue}
-        >
-          {loading ? (
-            <ActivityIndicator color={theme.onAccent} />
-          ) : (
-            <Text style={[styles.buttonText, !isValid && styles.buttonTextDisabled]}>
-              {i18n.t("continue") || "Continue"}
-            </Text>
-          )}
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+          <TouchableOpacity
+            style={[styles.button, (!isValid || loading) && styles.buttonDisabled]}
+            disabled={!isValid || loading}
+            onPress={handleContinue}
+          >
+            {loading ? (
+              <ActivityIndicator color={theme.onAccent} />
+            ) : (
+              <Text style={[styles.buttonText, !isValid && styles.buttonTextDisabled]}>
+                {i18n.t("continue") || "Continue"}
+              </Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </OnboardingShell>
   );
 }

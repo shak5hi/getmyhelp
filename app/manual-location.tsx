@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { Text } from "../components/ui/Text";
+import OnboardingShell from "../components/brand/OnboardingShell";
 import { makeLocationStyles } from "../styles/location.styles";
 import { useTheme } from "../src/ThemeContext";
 import { getToken } from "../src/api/tokenStore";
@@ -142,29 +143,31 @@ export default function LocationScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Pressable
-        style={[
-          styles.primaryButton,
-          loadingLocation && styles.primaryButtonDisabled,
-        ]}
-        onPress={handleUseCurrentLocation}
-        disabled={loadingLocation}
-      >
-        {loadingLocation ? (
-          <ActivityIndicator color={theme.onAccent} />
-        ) : (
-          <Text style={styles.primaryButtonText}>
-            Use my current location
-          </Text>
-        )}
-      </Pressable>
+    <OnboardingShell>
+      <View style={styles.container}>
+        <Pressable
+          style={[
+            styles.primaryButton,
+            loadingLocation && styles.primaryButtonDisabled,
+          ]}
+          onPress={handleUseCurrentLocation}
+          disabled={loadingLocation}
+        >
+          {loadingLocation ? (
+            <ActivityIndicator color={theme.onAccent} />
+          ) : (
+            <Text style={styles.primaryButtonText}>
+              Use my current location
+            </Text>
+          )}
+        </Pressable>
 
-      {error ? (
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      ) : null}
-    </View>
+        {error ? (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+          </View>
+        ) : null}
+      </View>
+    </OnboardingShell>
   );
 }

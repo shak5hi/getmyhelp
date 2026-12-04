@@ -6,8 +6,7 @@ export const makeTowerStyles = (t: Theme) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      padding: 20,
-      backgroundColor: t.bg,
+      padding: 24,
     },
 
     step: {

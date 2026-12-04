@@ -6,6 +6,8 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
+  withRepeat,
+  withSequence,
   withTiming,
 } from "react-native-reanimated";
 
@@ -16,9 +18,12 @@ import Animated, {
  * Shared by the launch splash (windows light in a wave) and the landing screen
  * (already lit), so the hand-off between them is the same picture.
  *
- *   animate  light the windows in a wave on mount (else render lit)
- *   delay    ms before the wave starts
- *   scale    uniform size multiplier
+ *   animate    light the windows in a wave on mount (else render lit)
+ *   delay      ms before the wave starts
+ *   speed      wave speed multiplier (2 = twice as fast)
+ *   scale      uniform size multiplier
+ *   muted      windows glow softly — a background hint rather than a picture
+ *   highlight  index of one window that pulses marigold ("your flat")
  */
 export const SKYLINE = {
   bg: "#24123F", // purple-deep
@@ -56,11 +61,17 @@ const litColor = (seed: number) => {
 function SocietySkyline({
   animate = false,
   delay = 0,
+  speed = 1,
   scale = 1,
+  muted = false,
+  highlight,
 }: {
   animate?: boolean;
   delay?: number;
+  speed?: number;
   scale?: number;
+  muted?: boolean;
+  highlight?: number;
 }) {
   let seed = 0;
   return (
@@ -80,12 +91,16 @@ function SocietySkyline({
                     // across, with a little jitter so it feels lived-in.
                     const fromGround = t.rows - 1 - r;
                     const wave = (ti * 3 + c) * 38 + fromGround * 52 + rand(seed + 99) * 140;
+                    const isHome = highlight === seed;
                     return (
                       <Window
                         key={c}
-                        color={litColor(seed)}
+                        color={isHome ? SKYLINE.marigold : litColor(seed)}
                         animate={animate}
-                        delay={delay + wave}
+                        delay={delay + wave / speed}
+                        duration={260 / Math.max(1, speed * 0.75)}
+                        muted={muted && !isHome}
+                        pulse={isHome}
                       />
                     );
                   })}
@@ -103,19 +118,33 @@ const Window = memo(function Window({
   color,
   animate,
   delay,
+  duration,
+  muted,
+  pulse,
 }: {
   color: string;
   animate: boolean;
   delay: number;
+  duration: number;
+  muted: boolean;
+  pulse: boolean;
 }) {
   const on = useSharedValue(animate ? 0 : 1);
+  const glow = useSharedValue(1);
   useEffect(() => {
-    if (animate) on.value = withDelay(delay, withTiming(1, { duration: 260, easing: Easing.out(Easing.quad) }));
-    // Mount-only: the wave plays once.
+    if (animate) on.value = withDelay(delay, withTiming(1, { duration, easing: Easing.out(Easing.quad) }));
+    if (pulse) {
+      glow.value = withRepeat(
+        withSequence(withTiming(0.45, { duration: 900 }), withTiming(1, { duration: 900 })),
+        -1
+      );
+    }
+    // Mount-only: the wave plays once, the pulse loops.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const style = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(on.value, [0, 1], [SKYLINE.dim, color]),
+    opacity: muted ? 0.28 : glow.value,
   }));
   return <Animated.View style={[styles.window, style]} />;
 });
