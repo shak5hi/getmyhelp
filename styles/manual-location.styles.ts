@@ -36,7 +36,7 @@ export const manualLocationStyles = StyleSheet.create({
 
   title: {
     fontSize: 24,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: "#1E293B",
     marginBottom: 8,
   },
@@ -125,7 +125,7 @@ export const manualLocationStyles = StyleSheet.create({
 
   societyName: {
     fontSize: 16,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     color: "#1E293B",
     marginBottom: 6,
   },
@@ -181,7 +181,7 @@ export const manualLocationStyles = StyleSheet.create({
   locationButtonText: {
     color: "#1E293B",
     fontSize: 14,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
   },
 
   continueButton: {
@@ -204,7 +204,7 @@ export const manualLocationStyles = StyleSheet.create({
   continueButtonText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
   },
 
   continueButtonTextDisabled: {

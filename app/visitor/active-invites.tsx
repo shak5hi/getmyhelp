@@ -1,7 +1,7 @@
-import { useRouter } from "expo-router";
+import { useRouter , useFocusEffect } from "expo-router";
 import { fonts } from "../../constants/tokens";
 import { useCallback, useMemo, useState } from "react";
-import { useFocusEffect } from "expo-router";
+
 import { ActivityIndicator, Alert, FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { Ionicons } from "@expo/vector-icons";
@@ -151,7 +151,7 @@ export default function ActiveInvitesScreen() {
 const makeStyles = (t: Theme) => StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 40 },
   emptyWrap: { flex: 1 },
-  emptyText: { color: t.text, fontSize: 16, fontFamily: fonts.semibold },
+  emptyText: { color: t.text, fontSize: 16, fontFamily: fonts.displaySemibold },
   emptyHint: { color: t.textSecondary, fontSize: 13, marginTop: 4 },
   card: {
     flexDirection: "row",
@@ -164,7 +164,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   },
   cardMain: { flex: 1 },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 8 },
-  name: { fontSize: 15, fontFamily: fonts.bold, color: t.text, flexShrink: 1 },
+  name: { fontSize: 15, fontFamily: fonts.displayBold, color: t.text, flexShrink: 1 },
   typePill: {
     backgroundColor: t.accentTint,
     borderRadius: 6,
@@ -172,7 +172,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     paddingVertical: 2,
   },
   typePillOtp: { backgroundColor: t.successTint },
-  typePillText: { fontSize: 10.5, fontFamily: fonts.extrabold, color: t.accent, letterSpacing: 0.5 },
+  typePillText: { fontSize: 10.5, fontFamily: fonts.displayExtrabold, color: t.accent, letterSpacing: 0.5 },
   typePillTextOtp: { color: t.success },
   meta: { fontSize: 12, color: t.textSecondary, marginTop: 2, textTransform: "capitalize" },
   revokeBtn: {
@@ -183,5 +183,5 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     paddingVertical: 7,
     marginLeft: 10,
   },
-  revokeText: { color: t.danger, fontSize: 12.5, fontFamily: fonts.bold },
+  revokeText: { color: t.danger, fontSize: 12.5, fontFamily: fonts.displayBold },
 });

@@ -49,7 +49,7 @@ export const makeOtpStyles = (t: Theme) =>
 
     otpText: {
       fontSize: 20,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
       color: t.text,
     },
 
@@ -80,7 +80,7 @@ export const makeOtpStyles = (t: Theme) =>
     buttonText: {
       color: t.onAccent,
       fontSize: 16,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
     },
 
     buttonTextDisabled: {
@@ -96,6 +96,6 @@ export const makeOtpStyles = (t: Theme) =>
 
     resendLink: {
       color: t.accent,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
     },
   });

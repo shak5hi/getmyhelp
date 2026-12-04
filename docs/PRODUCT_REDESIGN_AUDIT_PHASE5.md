@@ -162,3 +162,25 @@ and `VisitorApprovalModal` (the last may be an intentional dark "alarm" surface 
 confirm before reskinning).
 </content>
 </invoke>
+
+**P0 #2 — Shared primitives + screen migration (C1, H2, H4 type): DONE (resident tabs).**
+- New: `components/ui/ScreenHeader` (one large title for tab roots), `Card` (surface +
+  hairline border, 18 radius, no shadow, optional press-scale), `SectionHeader`
+  (lifted from the dashboard), and `DialogTitle/DialogMessage/DialogActions` in
+  `ConfirmDialog`.
+- `PrimaryButton` is now the one button: rounded rect (r14), `lg` 52 / `md` 44,
+  variants primary/secondary/ghost/danger, press-scale. EmptyState, ErrorState and
+  every dialog use it.
+- `constants/tokens`: dead `palette`/`colors`/`typography` deleted (C3); a
+  colour-free `type` scale added.
+- One editorial voice: every Inter semibold/bold/extrabold became the Plus Jakarta
+  equivalent app-wide (headings and labels in Jakarta, body in Inter), matching the
+  dashboard.
+- Migrated: Visitors, Society, Community, Subscriptions, Profile headers; 20px gutters
+  on every tab; card drop shadows → hairline borders; Society FAB → `ExpandableFab`;
+  stack header blends with the page bg, uses the brand font, and has 40pt back/bell targets.
+- Fixed in passing: stray `fontWeight` in the three dialogs, the missing divider between
+  Log out / Delete, and a stock-photo (pravatar) fallback on Assignment details that
+  showed a random face as the helper.
+- **Not yet migrated:** guard app screens, visitor sub-screens (invite, QR/OTP detail),
+  forum thread, onboarding flow. They still hand-roll buttons and cards.

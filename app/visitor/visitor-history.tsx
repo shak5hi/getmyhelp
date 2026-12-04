@@ -131,7 +131,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     justifyContent: "space-between",
   },
   left: { flex: 1, marginRight: 8 },
-  name: { fontSize: 14, fontFamily: fonts.semibold, color: t.text },
+  name: { fontSize: 14, fontFamily: fonts.displaySemibold, color: t.text },
   meta: { fontSize: 12, color: t.textSecondary, marginTop: 1 },
   date: { fontSize: 11, color: t.textTertiary, marginTop: 2 },
   empty: { textAlign: "center", color: t.textTertiary, marginTop: 40 },

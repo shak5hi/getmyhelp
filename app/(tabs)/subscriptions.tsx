@@ -1,8 +1,12 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useFocusEffect } from "expo-router";
-import { View, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
+import { View, ScrollView, ActivityIndicator, Alert } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
-import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import ConfirmDialog, { DialogActions, DialogMessage, DialogTitle } from "../../components/ui/ConfirmDialog";
+import { ScreenHeader } from "../../components/ui/ScreenHeader";
+import { SectionHeader } from "../../components/ui/SectionHeader";
+import { StatusPill } from "../../components/ui/StatusPill";
+import PrimaryButton from "../../components/PrimaryButton";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -160,11 +164,14 @@ export default function SubscriptionsScreen() {
     <SafeAreaView edges={["top", "bottom"]} style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         
-        <Text style={styles.header}>Subscriptions</Text>
-        <Text style={styles.subHeader}>Manage your plans and billing</Text>
+        <ScreenHeader
+          title="Subscriptions"
+          subtitle="Manage your plans and billing"
+          style={styles.screenHeader}
+        />
 
         {/* --- SECTION: ACTIVE SUBSCRIPTIONS --- */}
-        <Text style={styles.sectionTitle}>Your Active Plans</Text>
+        <SectionHeader title="Your plans" style={styles.section} />
 
         {currentSubscriptions.length === 0 ? (
           <View style={styles.emptyState}>
@@ -183,10 +190,10 @@ export default function SubscriptionsScreen() {
             return (
             <View key={sub.id || index} style={styles.activeCard}>
               <View style={styles.activeCardHeader}>
-                <View style={styles.activeBadge}>
-                  <Ionicons name="checkmark-circle" size={14} color={theme.success} />
-                  <Text style={styles.activeBadgeText}>{sub.status?.toUpperCase() || "ACTIVE"}</Text>
-                </View>
+                <StatusPill
+                  tone={!sub.status || sub.status === "active" ? "success" : "neutral"}
+                  label={sub.status ? sub.status.charAt(0).toUpperCase() + sub.status.slice(1) : "Active"}
+                />
               </View>
 
               <Text style={styles.planName}>{sub.plan?.name || "Custom Plan"}</Text>
@@ -238,20 +245,22 @@ export default function SubscriptionsScreen() {
                 )}
               </View>
 
-              <View style={[styles.actionRow, { gap: 10 }]}>
-                <TouchableOpacity
-                  style={[styles.deleteButton, { flex: 1, flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6, backgroundColor: theme.surfaceAlt }]}
+              <View style={styles.actionRow}>
+                <PrimaryButton
+                  title="Report absence"
+                  icon="calendar-outline"
+                  variant="secondary"
+                  size="md"
                   onPress={() => setAbsenceSubId(sub.id)}
-                >
-                  <Ionicons name="calendar-outline" size={15} color={theme.text} />
-                  <Text style={[styles.deleteButtonText, { color: theme.text }]}>Report Absence</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.deleteButton, { flex: 1 }]}
+                  style={{ flex: 1 }}
+                />
+                <PrimaryButton
+                  title="Cancel plan"
+                  variant="ghost"
+                  size="md"
                   onPress={() => handleCancelRequest(sub.id)}
-                >
-                  <Text style={styles.deleteButtonText}>Cancel Plan</Text>
-                </TouchableOpacity>
+                  style={{ flex: 1 }}
+                />
               </View>
             </View>
             );
@@ -259,7 +268,7 @@ export default function SubscriptionsScreen() {
         )}
 
         {/* --- SECTION: AVAILABLE PLANS --- */}
-        <Text style={styles.sectionTitle}>Available Plans</Text>
+        <SectionHeader title="Available plans" style={styles.section} />
 
         {availablePlans.length === 0 ? (
           <Text style={{ color: theme.textSecondary, textAlign: "center", marginVertical: 16 }}>
@@ -270,16 +279,15 @@ export default function SubscriptionsScreen() {
             <View key={plan.id || index} style={styles.availableCard}>
               <Text style={styles.availablePlanName}>{plan.name || "Plan"}</Text>
               <Text style={styles.availablePlanPrice}>
-                ₹{plan.price ?? plan.base_price ?? "—"} <Text style={{ fontSize: 16, color: theme.textSecondary, fontFamily: fonts.semibold }}>/month</Text>
+                ₹{plan.price ?? plan.base_price ?? "—"} <Text style={{ fontSize: 16, color: theme.textSecondary, fontFamily: fonts.displaySemibold }}>/month</Text>
               </Text>
 
-              <TouchableOpacity 
-                style={styles.subscribeButton}
+              <PrimaryButton
+                title="Subscribe"
+                variant="secondary"
                 onPress={() => handleAddSubscription(plan.id, plan.name)}
-              >
-                <Text style={styles.subscribeButtonText}>Subscribe Now</Text>
-                <Ionicons name="arrow-forward" size={16} color={theme.accent} />
-              </TouchableOpacity>
+                style={styles.subscribeButton}
+              />
             </View>
           ))
         )}
@@ -287,14 +295,12 @@ export default function SubscriptionsScreen() {
 
       {/* Maid-absence credit request dialog */}
       <ConfirmDialog visible={!!absenceSubId} onClose={closeAbsenceModal}>
-        <Text style={{ fontFamily: fonts.bold, fontSize: 18, color: theme.text, marginBottom: 6 }}>
-          Report Maid Absence
-        </Text>
-        <Text style={{ fontSize: 13.5, color: theme.textSecondary, marginBottom: 16, lineHeight: 19 }}>
+        <DialogTitle>Report maid absence</DialogTitle>
+        <DialogMessage>
           Tell us how many days the maid was absent. The admin will review and, if approved, add those days back to your subscription.
-        </Text>
+        </DialogMessage>
 
-        <Text style={{ fontSize: 12, fontFamily: fonts.semibold, color: theme.textSecondary, marginBottom: 6 }}>
+        <Text style={{ fontSize: 12, fontFamily: fonts.displaySemibold, color: theme.textSecondary, marginBottom: 6 }}>
           Days absent *
         </Text>
         <TextInput
@@ -306,7 +312,7 @@ export default function SubscriptionsScreen() {
           onChangeText={setAbsenceDays}
         />
 
-        <Text style={{ fontSize: 12, fontFamily: fonts.semibold, color: theme.textSecondary, marginBottom: 6 }}>
+        <Text style={{ fontSize: 12, fontFamily: fonts.displaySemibold, color: theme.textSecondary, marginBottom: 6 }}>
           Reason (optional)
         </Text>
         <TextInput
@@ -318,26 +324,10 @@ export default function SubscriptionsScreen() {
           onChangeText={setAbsenceReason}
         />
 
-        <View style={{ flexDirection: "row", gap: 12 }}>
-          <TouchableOpacity
-            style={{ flex: 1, paddingVertical: 13, borderRadius: 10, alignItems: "center", backgroundColor: theme.surfaceAlt }}
-            onPress={closeAbsenceModal}
-            disabled={submittingAbsence}
-          >
-            <Text style={{ color: theme.text, fontFamily: fonts.semibold, fontSize: 15 }}>Cancel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={{ flex: 1, paddingVertical: 13, borderRadius: 10, alignItems: "center", backgroundColor: theme.accent, opacity: submittingAbsence ? 0.7 : 1 }}
-            onPress={submitAbsenceCredit}
-            disabled={submittingAbsence}
-          >
-            {submittingAbsence ? (
-              <ActivityIndicator color={theme.onAccent ?? "#fff"} />
-            ) : (
-              <Text style={{ color: theme.onAccent ?? "#fff", fontFamily: fonts.bold, fontSize: 15 }}>Submit</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+        <DialogActions>
+          <PrimaryButton title="Cancel" variant="ghost" size="md" onPress={closeAbsenceModal} disabled={submittingAbsence} />
+          <PrimaryButton title="Submit" size="md" onPress={submitAbsenceCredit} loading={submittingAbsence} />
+        </DialogActions>
       </ConfirmDialog>
     </SafeAreaView>
   );

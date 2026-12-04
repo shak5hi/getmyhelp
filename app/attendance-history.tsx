@@ -192,13 +192,13 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   },
   pctValue: {
     fontSize: 28,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.accent,
   },
   pctLabel: {
     fontSize: 12,
     color: t.textSecondary,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
   },
   statsBlock: {
     flex: 1,
@@ -210,12 +210,12 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   },
   statValue: {
     fontSize: 20,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
   },
   statLabel: {
     fontSize: 12,
     color: t.textSecondary,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     marginTop: 2,
   },
   recordRow: {
@@ -244,7 +244,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   },
   recordDate: {
     fontSize: 14,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
   },
   recordProvider: {
@@ -265,7 +265,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   },
   statusText: {
     fontSize: 11,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     letterSpacing: 0.3,
   },
 });

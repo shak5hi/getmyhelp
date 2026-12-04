@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { useFeature, useFeatures } from "./FeatureContext";
+import { useFeature } from "./FeatureContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ENABLED_MODULES_KEY } from "./api/client";
 

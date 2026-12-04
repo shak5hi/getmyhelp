@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { fonts } from "../../constants/tokens";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Animated, FlatList, Image, KeyboardAvoidingView, Platform, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
@@ -11,7 +11,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AuthorTag } from "../../components/community/AuthorTag";
 import { EmojiReactionBar, Reaction } from "../../components/community/EmojiReactionBar";
 import { ImageGallery } from "../../components/community/ImageGallery";
-import { ErrorState } from "../../components/ui/ErrorState";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import BottomSheet from "../../components/ui/BottomSheet";
 import PopoverMenu, { PopoverAction } from "../../components/ui/PopoverMenu";
@@ -28,6 +27,8 @@ import {
 } from "../../src/api/communityApi";
 import { makeStyles } from "../../styles/community.styles";
 import { useTheme } from "../../src/ThemeContext";
+import { useCommunityGuidelines } from "../../components/community/CommunityGuidelines";
+import { authorIdOf, blockAuthor, useBlockedAuthors } from "../../src/blockedUsers";
 import { useFeatureGuard } from "../../src/useFeatureGuard";
 import { MODULES } from "../../src/featureRegistry";
 
@@ -96,6 +97,9 @@ export default function ForumThread() {
   useFeatureGuard(MODULES.community);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { theme } = useTheme();
+  const guidelines = useCommunityGuidelines();
+  const router = useRouter();
+  const { isBlocked } = useBlockedAuthors();
   const styles = useMemo(() => makeStyles(theme), [theme]);
   const [post, setPost] = useState<any>(null);
   const [replies, setReplies] = useState<any[]>([]);
@@ -338,6 +342,26 @@ export default function ForumThread() {
     setTimeout(() => inputRef.current?.focus(), 100);
   };
 
+  const confirmBlock = (type: "post" | "reply", item: any) => {
+    const authorId = authorIdOf(item);
+    if (!authorId) return;
+    Alert.alert(
+      "Block user?",
+      "You won't see posts or replies from this user anymore. You can also report content that breaks the community guidelines.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Block",
+          style: "destructive",
+          onPress: async () => {
+            await blockAuthor(authorId);
+            if (type === "post") router.back();
+          },
+        },
+      ]
+    );
+  };
+
   const handleLongPress = (type: "post" | "reply", item: any) => {
     const isOwn = isMine(item, currentUserId);
     const buttons: any[] = [];
@@ -373,6 +397,13 @@ export default function ForumThread() {
             content: "",
           }),
       });
+      if (authorIdOf(item)) {
+        buttons.push({
+          text: "Block user",
+          style: "destructive" as const,
+          onPress: () => confirmBlock(type, item),
+        });
+      }
     }
     buttons.push({ text: "Cancel", style: "cancel" as const });
     Alert.alert("", undefined, buttons);
@@ -549,7 +580,7 @@ export default function ForumThread() {
                   }}
                 >
                   <Text style={{ fontSize: 13 }}>{r.emoji}</Text>
-                  <Text style={{ fontSize: 11, fontFamily: fonts.semibold, color: r.reacted ? "#6366F1" : "#6B7280" }}>
+                  <Text style={{ fontSize: 11, fontFamily: fonts.displaySemibold, color: r.reacted ? "#6366F1" : "#6B7280" }}>
                     {r.count}
                   </Text>
                 </TouchableOpacity>
@@ -592,6 +623,17 @@ export default function ForumThread() {
                   content: "",
                 }),
             },
+        ...(!postIsOwn && authorIdOf(post)
+          ? [
+              {
+                key: "block",
+                icon: "ban-outline" as const,
+                label: "Block user",
+                destructive: true,
+                onPress: () => confirmBlock("post", post),
+              },
+            ]
+          : []),
       ]
     : [];
 
@@ -653,7 +695,7 @@ export default function ForumThread() {
       >
         <FlatList
           ref={flatRef}
-          data={replies}
+          data={replies.filter((r) => !isBlocked(r))}
           keyExtractor={(item, i) =>
             item?.id != null ? String(item.id) : `reply-${i}`
           }
@@ -679,7 +721,7 @@ export default function ForumThread() {
           }}>
             <Ionicons name="return-down-back-outline" size={16} color="#1D4ED8" />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 11, fontFamily: fonts.bold, color: "#1D4ED8" }}>
+              <Text style={{ fontSize: 11, fontFamily: fonts.displayBold, color: "#1D4ED8" }}>
                 Replying to {replyingTo.name}
               </Text>
               <Text style={{ fontSize: 12, color: "#4B5563" }} numberOfLines={1}>
@@ -741,7 +783,7 @@ export default function ForumThread() {
               styles.replySendBtn,
               (!replyText.trim() || sending) && { backgroundColor: "#C7D2FE" },
             ]}
-            onPress={sendReply}
+            onPress={() => guidelines.requireAccepted(sendReply)}
             disabled={sending}
             activeOpacity={0.8}
           >
@@ -756,7 +798,7 @@ export default function ForumThread() {
 
       {/* Edit / Report dialog */}
       <ConfirmDialog visible={actionModal?.visible ?? false} onClose={() => setActionModal(null)}>
-        <Text style={{ fontSize: 16, fontFamily: fonts.bold, color: theme.text, marginBottom: 14 }}>
+        <Text style={{ fontSize: 16, fontFamily: fonts.displayBold, color: theme.text, marginBottom: 14 }}>
           {actionModal?.mode === "edit" ? "Edit" : "Report Content"}
         </Text>
         <TextInput
@@ -786,13 +828,13 @@ export default function ForumThread() {
         />
         <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 16, marginTop: 16 }}>
           <TouchableOpacity style={{ paddingVertical: 4 }} onPress={() => setActionModal(null)}>
-            <Text style={{ fontSize: 14, color: theme.textSecondary, fontFamily: fonts.semibold }}>Cancel</Text>
+            <Text style={{ fontSize: 14, color: theme.textSecondary, fontFamily: fonts.displaySemibold }}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity style={{ paddingVertical: 4 }} onPress={handleActionSubmit}>
             <Text
               style={{
                 fontSize: 14,
-                fontFamily: fonts.bold,
+                fontFamily: fonts.displayBold,
                 color: actionModal?.mode === "report" ? theme.danger : theme.accent,
               }}
             >
@@ -826,6 +868,7 @@ export default function ForumThread() {
           ))}
         </View>
       </BottomSheet>
+      {guidelines.dialog}
     </SafeAreaView>
   );
 }
@@ -847,7 +890,7 @@ const bannerStyles = StyleSheet.create({
   bannerText: {
     flex: 1,
     fontSize: 13,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     color: "#fff",
   },
 });

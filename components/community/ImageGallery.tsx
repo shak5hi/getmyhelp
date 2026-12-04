@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   },
   moreText: {
     color: "#fff",
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     fontSize: 16,
   },
   lightbox: {

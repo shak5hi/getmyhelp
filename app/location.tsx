@@ -7,7 +7,6 @@ import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { Text, TextInput } from "../components/ui/Text";
 
-import config from "../src/config";
 import { makeSocietyDetectedStyles } from "../styles/societyDetectedStyles";
 import { useTheme } from "../src/ThemeContext";
 

@@ -1,10 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { fonts } from "../../constants/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useState , useMemo } from "react";
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
-import { useMemo } from "react";
+
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { getOTPInvites } from "../../src/api/visitorApi";
@@ -109,9 +109,9 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     paddingVertical: 6,
     marginRight: 12,
   },
-  otpCode: { fontSize: 16, fontFamily: fonts.extrabold, color: t.accent, letterSpacing: 3 },
+  otpCode: { fontSize: 16, fontFamily: fonts.displayExtrabold, color: t.accent, letterSpacing: 3 },
   info: { flex: 1 },
-  name: { fontSize: 15, fontFamily: fonts.semibold, color: t.text },
+  name: { fontSize: 15, fontFamily: fonts.displaySemibold, color: t.text },
   sub: { fontSize: 12, color: t.textSecondary, marginTop: 1, textTransform: "capitalize" },
   statusPill: {
     borderWidth: 1,
@@ -119,5 +119,5 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
-  statusText: { fontSize: 11, fontFamily: fonts.bold },
+  statusText: { fontSize: 11, fontFamily: fonts.displayBold },
 });

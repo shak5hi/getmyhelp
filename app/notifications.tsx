@@ -10,7 +10,7 @@ import {
   markAllNotificationsRead,
 } from "../src/api/communityApi";
 import { useNotifications } from "../src/NotificationContext";
-import { radii, shadows, fonts } from "../constants/tokens";
+import { radii, fonts } from "../constants/tokens";
 import { useTheme } from "../src/ThemeContext";
 import { Theme } from "../constants/themes";
 
@@ -212,7 +212,8 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     marginBottom: 10,
     flexDirection: "row",
     alignItems: "center",
-    ...shadows.sm,
+    borderWidth: 1,
+    borderColor: t.border,
   },
   cardUnread: {
     borderLeftWidth: 3,
@@ -233,7 +234,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     marginBottom: 3,
   },
   titleUnread: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
   },
   body: {
@@ -254,7 +255,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   },
   markAllText: {
     fontSize: 13,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.accent,
   },
   empty: {

@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { fonts } from "../../constants/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useState , useMemo } from "react";
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useMemo } from "react";
+
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { getVisitorList } from "../../src/api/visitorApi";
@@ -137,7 +137,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  title: { fontSize: 22, fontFamily: fonts.bold, color: t.text },
+  title: { fontSize: 22, fontFamily: fonts.displayBold, color: t.text },
   toggle: {
     flexDirection: "row",
     backgroundColor: t.surfaceAlt,
@@ -146,7 +146,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   },
   toggleBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 6 },
   toggleBtnActive: { backgroundColor: t.accent },
-  toggleText: { fontSize: 13, fontFamily: fonts.semibold, color: t.textSecondary },
+  toggleText: { fontSize: 13, fontFamily: fonts.displaySemibold, color: t.textSecondary },
   toggleTextActive: { color: "#fff" },
   card: {
     backgroundColor: t.card,
@@ -158,7 +158,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     justifyContent: "space-between",
   },
   cardLeft: { flex: 1, marginRight: 8 },
-  name: { fontSize: 15, fontFamily: fonts.semibold, color: t.text, marginBottom: 2 },
+  name: { fontSize: 15, fontFamily: fonts.displaySemibold, color: t.text, marginBottom: 2 },
   meta: { fontSize: 13, color: t.textSecondary },
   emptyBox: { alignItems: "center", marginTop: 60, gap: 12 },
   empty: { textAlign: "center", color: t.textSecondary, fontSize: 15 },

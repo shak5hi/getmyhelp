@@ -3,7 +3,7 @@ import { apiGet, apiPost, apiRequest } from "./client";
 // Build a multipart body for forum content (+ optional images / parent reply).
 const forumForm = (
   content: string,
-  images: Array<{ uri: string; fileName?: string; mimeType?: string }> = [],
+  images: { uri: string; fileName?: string; mimeType?: string }[] = [],
   parentReplyId?: string
 ) => {
   const formData = new FormData();
@@ -42,7 +42,7 @@ export const getForumPostDetail = async (id: string | number) =>
 
 export const createForumPost = async (
   content: string,
-  images: Array<{ uri: string; fileName?: string; mimeType?: string }> = []
+  images: { uri: string; fileName?: string; mimeType?: string }[] = []
 ) =>
   apiRequest(`/customer/forum/posts`, {
     method: "POST",
@@ -65,7 +65,7 @@ export const votePoll = async (
 export const createReply = async (
   postId: string,
   content: string,
-  images: Array<{ uri: string; fileName?: string; mimeType?: string }> = [],
+  images: { uri: string; fileName?: string; mimeType?: string }[] = [],
   parentReplyId?: string
 ) =>
   apiRequest(`/customer/forum/posts/${postId}/replies`, {

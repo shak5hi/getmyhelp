@@ -1,12 +1,12 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fonts } from "../../constants/tokens";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import { Alert, StyleSheet, TouchableOpacity, View, ActivityIndicator } from "react-native";
+import { useEffect, useState , useMemo } from "react";
+import { Alert, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
-import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import ConfirmDialog, { DialogActions, DialogMessage, DialogTitle } from "../../components/ui/ConfirmDialog";
+import PrimaryButton from "../../components/PrimaryButton";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useMemo } from "react";
+
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { clearSession, apiGet, apiDelete } from "../../src/api/client";
@@ -93,35 +93,23 @@ export default function GuardProfileScreen() {
 
       {/* DELETE ACCOUNT DIALOG */}
       <ConfirmDialog visible={deleteModalVisible} onClose={() => setDeleteModalVisible(false)}>
-        <Text style={{ fontSize: 18, fontWeight: "600", color: theme.text, marginBottom: 12 }}>Delete Account</Text>
-        <Text style={{ fontSize: 14, color: theme.textSecondary, marginBottom: 20, lineHeight: 20 }}>
+        <DialogTitle>Delete account</DialogTitle>
+        <DialogMessage>
           This action is permanent. All your personal data will be deleted. Visitor logs are retained as society records.
           Type &quot;DELETE&quot; to confirm.
-        </Text>
+        </DialogMessage>
         <TextInput
-          style={{ borderWidth: 1, borderColor: theme.border, borderRadius: 8, padding: 12, color: theme.text, marginBottom: 20 }}
+          style={{ borderWidth: 1, borderColor: theme.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: theme.text, backgroundColor: theme.bg, marginBottom: 16 }}
           placeholder="DELETE"
           placeholderTextColor={theme.textTertiary}
           onChangeText={setDeleteConfirmText}
           value={deleteConfirmText}
           autoCapitalize="characters"
         />
-        <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 12 }}>
-          <TouchableOpacity onPress={() => setDeleteModalVisible(false)} style={{ padding: 12 }}>
-            <Text style={{ color: theme.textSecondary, fontWeight: "500" }}>Cancel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={handleDeleteAccount}
-            disabled={deleting}
-            style={{ padding: 12, backgroundColor: theme.danger, borderRadius: 8, marginLeft: 8 }}
-          >
-            {deleting ? (
-              <ActivityIndicator size="small" color="#FFF" />
-            ) : (
-              <Text style={{ color: "#FFF", fontWeight: "600" }}>Delete</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+        <DialogActions>
+          <PrimaryButton title="Cancel" variant="ghost" size="md" onPress={() => setDeleteModalVisible(false)} />
+          <PrimaryButton title="Delete" variant="danger" size="md" onPress={handleDeleteAccount} loading={deleting} />
+        </DialogActions>
       </ConfirmDialog>
     </SafeAreaView>
   );
@@ -129,7 +117,7 @@ export default function GuardProfileScreen() {
 
 const makeStyles = (t: Theme) => StyleSheet.create({
   container: { flex: 1, backgroundColor: t.bg, padding: 20 },
-  title: { fontSize: 22, fontFamily: fonts.bold, color: t.text, marginBottom: 24 },
+  title: { fontSize: 22, fontFamily: fonts.displayBold, color: t.text, marginBottom: 24 },
   card: {
     backgroundColor: t.card,
     borderRadius: 12,
@@ -137,7 +125,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     alignItems: "center",
     marginBottom: 32,
   },
-  name: { fontSize: 18, fontFamily: fonts.bold, color: t.text, marginBottom: 4 },
+  name: { fontSize: 18, fontFamily: fonts.displayBold, color: t.text, marginBottom: 4 },
   info: { fontSize: 14, color: t.textSecondary, marginBottom: 8 },
   roleTag: {
     backgroundColor: t.accentTint,
@@ -146,7 +134,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 4,
     fontSize: 13,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
   },
   logoutBtn: {
     backgroundColor: t.danger,
@@ -154,5 +142,5 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     paddingVertical: 14,
     alignItems: "center",
   },
-  logoutText: { color: "#fff", fontFamily: fonts.bold, fontSize: 16 },
+  logoutText: { color: "#fff", fontFamily: fonts.displayBold, fontSize: 16 },
 });

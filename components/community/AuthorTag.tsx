@@ -60,11 +60,11 @@ const makeStyles = (t: Theme) =>
     avatarText: {
       color: t.onAccent,
       fontSize: 13,
-      fontFamily: fonts.bold,
+      fontFamily: fonts.displayBold,
     },
     name: {
       fontSize: 14,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
       color: t.text,
     },
     time: {

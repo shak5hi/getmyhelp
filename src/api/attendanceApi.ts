@@ -36,6 +36,12 @@ export interface TodayProvider {
   // 0=Sun … 6=Sat — same indexing as JS Date.getDay(). (The comment here used to
   // say 0=Mon; it was wrong, and verified against live data.)
   days_of_week: number[];
+  // Time of day. start_time ("HH:MM:SS", society-local) and duration_minutes
+  // are both set or both null. When set, they are the truth. Otherwise fall back
+  // to the 30-min grid slots. Format with formatSchedule (src/schedule.ts).
+  start_time?: string | null;
+  duration_minutes?: number | null;
+  assigned_time_slots?: string[] | null;
   // Assignment validity window (ISO strings; either may be null = open-ended).
   // A lapsed assignment must not appear today even if the server still lists it
   // — see isScheduledToday.

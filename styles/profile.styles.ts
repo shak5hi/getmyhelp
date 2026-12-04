@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { radii, spacing, shadows, fonts } from "../constants/tokens";
+import { radii, spacing, fonts, type as typeScale } from "../constants/tokens";
 import { Theme } from "../constants/themes";
 
 export const makeStyles = (t: Theme) => StyleSheet.create({
@@ -23,32 +23,10 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     paddingBottom: 120,
   },
 
-  /* ===== CLEAN WHITE HEADER ===== */
-  header: {
-    backgroundColor: t.bg,
-    paddingHorizontal: spacing.xl,
-    paddingBottom: 12,
-  },
-  headerTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 22,
-  },
-  headerKicker: {
-    fontFamily: fonts.semibold,
-    fontSize: 12,
-    color: t.textTertiary,
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-  },
-  headerBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
-    backgroundColor: t.surfaceAlt,
-    alignItems: "center",
-    justifyContent: "center",
+  /* ===== IDENTITY CARD ===== */
+  profileCard: {
+    marginHorizontal: spacing.xl,
+    marginTop: spacing.xs,
   },
   profileRow: {
     flexDirection: "row",
@@ -58,47 +36,40 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     flex: 1,
     marginLeft: 14,
   },
+  // Same treatment as the dashboard avatar, so the user's mark looks the same everywhere.
   avatar: {
     width: 56,
     height: 56,
-    borderRadius: 19,
-    backgroundColor: t.surfaceAlt,
+    borderRadius: 18,
+    backgroundColor: t.accentTint,
     justifyContent: "center",
     alignItems: "center",
     overflow: "hidden",
   },
   avatarText: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     fontSize: 22,
-    color: t.text,
+    color: t.accent,
   },
-  userName: {
-    fontFamily: fonts.extrabold,
-    fontSize: 20,
-    color: t.text,
-    letterSpacing: -0.4,
-  },
+  userName: { ...typeScale.title, color: t.text },
   userPhone: {
-    fontFamily: fonts.medium,
-    fontSize: 13,
+    ...typeScale.callout,
     color: t.textSecondary,
     marginTop: 2,
   },
-  addressBadge: {
+  addressRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: t.accentTint,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: radii.full,
-    alignSelf: "flex-start",
-    marginTop: 8,
-    gap: 4,
+    gap: 6,
+    marginTop: spacing.lg,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: t.divider,
   },
   userAddress: {
-    fontFamily: fonts.bold,
-    fontSize: 11.5,
-    color: t.accent,
+    ...typeScale.callout,
+    color: t.textSecondary,
+    flexShrink: 1,
   },
 
   /* ===== SECTION CARDS ===== */
@@ -106,25 +77,24 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     marginBottom: spacing.xxl,
   },
   sectionTitle: {
-    fontFamily: fonts.bold,
-    fontSize: 12,
+    ...typeScale.overline,
     color: t.textTertiary,
     marginBottom: 10,
     marginLeft: 4,
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
   },
   card: {
-    backgroundColor: t.card,
-    borderRadius: radii.xl,
+    backgroundColor: t.surface,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: t.border,
     overflow: "hidden",
-    ...shadows.sm,
   },
   menuItem: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 15,
+    minHeight: 60,
+    paddingVertical: 12,
     paddingHorizontal: 16,
   },
   menuItemLeft: {
@@ -133,9 +103,9 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     flex: 1,
   },
   iconContainer: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
+    width: 36,
+    height: 36,
+    borderRadius: 11,
     backgroundColor: t.surfaceAlt,
     justifyContent: "center",
     alignItems: "center",
@@ -145,48 +115,61 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     backgroundColor: t.dangerTint,
   },
   menuItemTitle: {
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     fontSize: 15,
+    letterSpacing: -0.2,
     color: t.text,
   },
   menuItemTitleDanger: {
     color: t.danger,
   },
+  // Inset to line up with the row titles, past the icon chip.
   divider: {
     height: 1,
     backgroundColor: t.divider,
-    marginLeft: 72,
+    marginLeft: 66,
   },
 
   /* ===== PREFERENCE ROWS (toggle / value / language) ===== */
   prefValue: {
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     fontSize: 14,
     color: t.textSecondary,
   },
   langPills: {
     flexDirection: "row",
-    gap: 8,
+    gap: 6,
   },
   langPill: {
+    minHeight: 34,
+    justifyContent: "center",
     paddingHorizontal: 14,
-    paddingVertical: 7,
     borderRadius: radii.full,
     backgroundColor: t.surfaceAlt,
-    borderWidth: 1,
-    borderColor: t.border,
   },
   langPillActive: {
     backgroundColor: t.accent,
-    borderColor: t.accent,
   },
   langPillText: {
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     fontSize: 13,
     color: t.textSecondary,
   },
   langPillTextActive: {
     color: t.onAccent,
+  },
+
+  /* ===== DELETE DIALOG ===== */
+  dialogInput: {
+    borderWidth: 1,
+    borderColor: t.border,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: t.text,
+    backgroundColor: t.bg,
+    marginBottom: spacing.lg,
   },
 
   bottomPadding: {

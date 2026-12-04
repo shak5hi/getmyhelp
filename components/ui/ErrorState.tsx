@@ -1,8 +1,9 @@
 import React, { useMemo } from "react";
-import { View, TouchableOpacity, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import PrimaryButton from "../PrimaryButton";
 import { Text } from "./Text";
 import { Ionicons } from "@expo/vector-icons";
-import { fonts, radii, spacing } from "../../constants/tokens";
+import { fonts, radii, spacing, type as typeScale } from "../../constants/tokens";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 
@@ -34,10 +35,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
       {onRetry && (
-        <TouchableOpacity style={styles.button} onPress={onRetry} activeOpacity={0.85}>
-          <Ionicons name="refresh" size={16} color={theme.onAccent} />
-          <Text style={styles.buttonText}>{retryText}</Text>
-        </TouchableOpacity>
+        <PrimaryButton title={retryText} icon="refresh" onPress={onRetry} size="md" variant="secondary" style={styles.button} />
       )}
     </View>
   );
@@ -55,7 +53,7 @@ const makeStyles = (t: Theme) =>
       justifyContent: "center",
       marginBottom: spacing.lg,
     },
-    title: { fontFamily: fonts.bold, fontSize: 17, color: t.text, textAlign: "center" },
+    title: { ...typeScale.headline, fontSize: 17, color: t.text, textAlign: "center" },
     message: {
       fontFamily: fonts.regular,
       fontSize: 13.5,
@@ -64,15 +62,5 @@ const makeStyles = (t: Theme) =>
       textAlign: "center",
       marginTop: 6,
     },
-    button: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 7,
-      marginTop: spacing.xl,
-      height: 44,
-      paddingHorizontal: 22,
-      borderRadius: radii.full,
-      backgroundColor: t.accent,
-    },
-    buttonText: { fontFamily: fonts.semibold, fontSize: 14, color: t.onAccent },
+    button: { marginTop: spacing.xl },
   });

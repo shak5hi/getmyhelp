@@ -4,10 +4,11 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Image, ScrollView, StyleSheet, View, Pressable } from "react-native";
 import { Text } from "../components/ui/Text";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTheme } from "../src/ThemeContext";
 import { Theme } from "../constants/themes";
 import { apiGet } from "../src/api/client";
+import { formatSchedule } from "../src/schedule";
+import { mediaUrl } from "../src/config";
 
 const DAYS_MAP = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -59,11 +60,18 @@ export default function AssignmentDetailsScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* Provider Info Header */}
       <View style={styles.profileSection}>
-        <Image
-          source={{ uri: provider.profile_image || "https://i.pravatar.cc/150?img=47" }}
-          style={styles.avatar}
-        />
-        <Text style={styles.name}>{provider.first_name} {provider.last_name}</Text>
+        {/* No stock-photo fallback: a random face standing in for the helper
+            is the wrong thing to show in an app about who is at your door. */}
+        {mediaUrl(provider.profile_image) ? (
+          <Image source={{ uri: mediaUrl(provider.profile_image)! }} style={styles.avatar} />
+        ) : (
+          <View style={[styles.avatar, styles.avatarFallback]}>
+            <Text style={styles.avatarInitials}>
+              {`${provider.first_name?.[0] ?? ""}${provider.last_name?.[0] ?? ""}`.toUpperCase() || "?"}
+            </Text>
+          </View>
+        )}
+        <Text style={styles.name}>{provider.first_name} {provider.last_name || ""}</Text>
         <Text style={styles.role}>{assignment.assigned_services?.join(" • ")}</Text>
         
         <View style={styles.ratingBadge}>
@@ -112,9 +120,9 @@ export default function AssignmentDetailsScreen() {
         <View style={styles.scheduleRow}>
           <Ionicons name="time-outline" size={20} color={theme.textSecondary} />
           <View style={styles.scheduleContent}>
-            <Text style={styles.infoLabel}>Time Slots</Text>
+            <Text style={styles.infoLabel}>Time</Text>
             <Text style={styles.infoValue}>
-              {assignment.assigned_time_slots?.join(", ")}
+              {formatSchedule(assignment) ?? "Time not set"}
             </Text>
           </View>
         </View>
@@ -171,7 +179,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   errorText: {
     color: t.danger,
     fontSize: 16,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
   },
   profileSection: {
     alignItems: "center",
@@ -189,9 +197,19 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 8,
   },
+  avatarFallback: {
+    backgroundColor: t.accentTint,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarInitials: {
+    fontFamily: fonts.displayExtrabold,
+    fontSize: 32,
+    color: t.accent,
+  },
   name: {
     fontSize: 24,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.text,
     marginBottom: 4,
   },
@@ -204,16 +222,16 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   ratingBadge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: t.card,
+    backgroundColor: t.surface,
     paddingVertical: 6,
     paddingHorizontal: 12,
-    borderRadius: 20,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: t.border,
   },
   ratingText: {
     fontSize: 14,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
     marginLeft: 4,
   },
@@ -227,11 +245,11 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   experienceText: {
     fontSize: 13,
     color: t.textSecondary,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
   },
   statusCard: {
-    backgroundColor: t.card,
-    borderRadius: 20,
+    backgroundColor: t.surface,
+    borderRadius: 18,
     padding: 20,
     flexDirection: "row",
     alignItems: "center",
@@ -252,7 +270,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     fontSize: 12,
     color: t.textTertiary,
     textTransform: "uppercase",
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     letterSpacing: 0.5,
     marginBottom: 8,
   },
@@ -269,12 +287,12 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 11,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.success,
   },
   statusValue: {
     fontSize: 14,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
   },
   sectionHeader: {
@@ -282,13 +300,13 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.text,
     letterSpacing: -0.2,
   },
   infoCard: {
-    backgroundColor: t.card,
-    borderRadius: 20,
+    backgroundColor: t.surface,
+    borderRadius: 18,
     padding: 20,
     marginBottom: 24,
     borderWidth: 1,
@@ -311,13 +329,13 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   infoLabel: {
     fontSize: 13,
     color: t.textSecondary,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     marginBottom: 4,
   },
   infoValue: {
     fontSize: 15,
     color: t.text,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     lineHeight: 22,
   },
   servicesGrid: {
@@ -338,16 +356,16 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   },
   serviceText: {
     fontSize: 14,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     color: t.accent,
     marginLeft: 6,
   },
   contactCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: t.card,
+    backgroundColor: t.surface,
     padding: 16,
-    borderRadius: 20,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: t.border,
   },
@@ -363,11 +381,11 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   contactLabel: {
     fontSize: 12,
     color: t.textSecondary,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
   },
   contactValue: {
     fontSize: 16,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.text,
   },
 });

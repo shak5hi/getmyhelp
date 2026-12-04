@@ -1,11 +1,11 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { fonts } from "../../constants/tokens";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useState , useMemo } from "react";
 import { Alert, ActivityIndicator, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useMemo } from "react";
+
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { errorMessage } from "../../src/api/client";
@@ -78,11 +78,11 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, backgroundColor: t.bg },
   permText: { fontSize: 16, color: t.text, textAlign: "center", marginBottom: 16 },
   permBtn: { backgroundColor: t.accent, borderRadius: 8, paddingHorizontal: 20, paddingVertical: 10 },
-  permBtnText: { color: "#fff", fontFamily: fonts.semibold },
+  permBtnText: { color: "#fff", fontFamily: fonts.displaySemibold },
   headerText: {
     color: "#fff",
     fontSize: 18,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     textAlign: "center",
     paddingVertical: 14,
     backgroundColor: "rgba(0,0,0,0.6)",
@@ -103,5 +103,5 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 12,
   },
-  rescanBtnText: { color: "#fff", fontFamily: fonts.semibold, fontSize: 15 },
+  rescanBtnText: { color: "#fff", fontFamily: fonts.displaySemibold, fontSize: 15 },
 });

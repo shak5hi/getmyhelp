@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { fonts } from "../../constants/tokens";
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState , useMemo } from "react";
 import { ActivityIndicator, Alert, Share, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useMemo } from "react";
+
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { getOTPInvites, revokeOTPInvite } from "../../src/api/visitorApi";
@@ -145,8 +145,8 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     marginBottom: 16,
   },
   otpCardInactive: { backgroundColor: t.card },
-  otpHint: { fontSize: 13, fontFamily: fonts.semibold, color: "rgba(255,255,255,0.8)", marginBottom: 8, letterSpacing: 1 },
-  otpCode: { fontSize: 52, fontFamily: fonts.extrabold, color: "#fff", letterSpacing: 10 },
+  otpHint: { fontSize: 13, fontFamily: fonts.displaySemibold, color: "rgba(255,255,255,0.8)", marginBottom: 8, letterSpacing: 1 },
+  otpCode: { fontSize: 52, fontFamily: fonts.displayExtrabold, color: "#fff", letterSpacing: 10 },
   otpCodeInactive: { color: t.textSecondary },
   statusBadge: {
     marginTop: 12,
@@ -156,7 +156,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     color: "#166534",
     borderRadius: 20,
     fontSize: 12,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     overflow: "hidden",
   },
   validUntil: { marginTop: 8, fontSize: 13, color: "rgba(255,255,255,0.9)" },
@@ -171,10 +171,10 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     paddingVertical: 10,
     marginBottom: 16,
   },
-  shareBtnText: { color: t.accent, fontFamily: fonts.bold, fontSize: 15 },
+  shareBtnText: { color: t.accent, fontFamily: fonts.displayBold, fontSize: 15 },
   card: { backgroundColor: t.card, borderRadius: 12, padding: 16, marginBottom: 24 },
-  name: { fontSize: 18, fontFamily: fonts.bold, color: t.text, marginBottom: 4 },
+  name: { fontSize: 18, fontFamily: fonts.displayBold, color: t.text, marginBottom: 4 },
   info: { fontSize: 14, color: t.textSecondary, marginBottom: 2 },
   revokeBtn: { backgroundColor: t.danger, borderRadius: 10, paddingVertical: 14, alignItems: "center" },
-  revokeBtnText: { color: "#fff", fontFamily: fonts.bold, fontSize: 16 },
+  revokeBtnText: { color: "#fff", fontFamily: fonts.displayBold, fontSize: 16 },
 });

@@ -12,6 +12,7 @@ import {
   getPolls,
   votePoll,
 } from "../../src/api/communityApi";
+import { useBlockedAuthors } from "../../src/blockedUsers";
 import { useAnnouncementSocket } from "../../hooks/useAnnouncementSocket";
 import { useForumSocket } from "../../hooks/useForumSocket";
 import { makeStyles } from "../../styles/community.styles";
@@ -20,6 +21,7 @@ import { useTheme } from "../../src/ThemeContext";
 import { useFeatureGuard } from "../../src/useFeatureGuard";
 import { MODULES } from "../../src/featureRegistry";
 import { Skeleton } from "../../components/ui/Skeleton";
+import { ScreenHeader } from "../../components/ui/ScreenHeader";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { CategoryBadge } from "../../components/community/CategoryBadge";
@@ -68,6 +70,7 @@ export default function CommunityScreen() {
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [forumPosts, setForumPosts] = useState<any[]>([]);
+  const { isBlocked } = useBlockedAuthors();
   const [forumLoading, setForumLoading] = useState(false);
   const [forumRefreshing, setForumRefreshing] = useState(false);
   const [forumError, setForumError] = useState(false);
@@ -359,7 +362,7 @@ export default function CommunityScreen() {
             </View>
           )}
           <View style={{ marginLeft: "auto" }}>
-            <Text style={[styles.forumAuthorTime, { color: theme.accent, fontFamily: fonts.semibold }]}>
+            <Text style={[styles.forumAuthorTime, { color: theme.accent, fontFamily: fonts.displaySemibold }]}>
               Open thread
             </Text>
           </View>
@@ -486,7 +489,7 @@ export default function CommunityScreen() {
     activeTab === "announcements"
       ? announcements
       : activeTab === "forum"
-      ? forumPosts
+      ? forumPosts.filter((p) => !isBlocked(p))
       : polls;
 
   const isError =
@@ -549,7 +552,7 @@ export default function CommunityScreen() {
 
   const ListHeader = (
     <>
-      <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24 }}>
+      <View style={{ paddingTop: 4, paddingBottom: 20 }}>
         <SegmentedControl
           segments={["Notices", "Forum", "Polls"]}
           value={TABS.indexOf(activeTab)}
@@ -594,11 +597,7 @@ export default function CommunityScreen() {
   return (
     <SafeAreaView edges={["top", "bottom"]} style={[styles.container, { backgroundColor: theme.bg }]}>
       {/* Header */}
-      <View style={{ paddingHorizontal: 20, paddingTop: 26, paddingBottom: 8, backgroundColor: theme.bg }}>
-        <Text style={{ fontSize: 26, fontFamily: fonts.extrabold, color: theme.text, letterSpacing: -0.5 }}>
-          Community
-        </Text>
-      </View>
+      <ScreenHeader title="Community" subtitle={SUBTITLE[activeTab]} />
 
       <FlatList
         initialNumToRender={10}

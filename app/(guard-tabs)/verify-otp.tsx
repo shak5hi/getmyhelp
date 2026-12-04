@@ -1,12 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { fonts } from "../../constants/tokens";
 import { useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { useRef, useState , useMemo } from "react";
 import { ActivityIndicator, Alert, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text"
 import type { TextInputHandle } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useMemo } from "react";
+
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { verifyOTP } from "../../src/api/visitorApi";
@@ -140,7 +140,7 @@ export default function VerifyOTPScreen() {
 const makeStyles = (t: Theme) => StyleSheet.create({
   container: { flex: 1, backgroundColor: t.bg },
   content: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32 },
-  title: { fontSize: 22, fontFamily: fonts.bold, color: t.text, marginBottom: 8, textAlign: "center" },
+  title: { fontSize: 22, fontFamily: fonts.displayBold, color: t.text, marginBottom: 8, textAlign: "center" },
   subtitle: { fontSize: 14, color: t.textSecondary, textAlign: "center", marginBottom: 36, lineHeight: 20 },
   otpRow: { flexDirection: "row", gap: 10, marginBottom: 40 },
   otpBox: {
@@ -150,7 +150,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     borderColor: t.border,
     borderRadius: 10,
     fontSize: 24,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
     backgroundColor: t.card,
   },
@@ -163,7 +163,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     alignItems: "center",
   },
   verifyBtnDisabled: { opacity: 0.45 },
-  verifyBtnText: { color: "#fff", fontSize: 16, fontFamily: fonts.bold },
+  verifyBtnText: { color: "#fff", fontSize: 16, fontFamily: fonts.displayBold },
   // success state
   successCard: {
     margin: 24,
@@ -173,8 +173,8 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     alignItems: "center",
   },
   successIcon: { marginBottom: 12 },
-  successTitle: { fontSize: 22, fontFamily: fonts.extrabold, color: "#16a34a", marginBottom: 16 },
-  successName: { fontSize: 20, fontFamily: fonts.bold, color: t.text, marginBottom: 4 },
+  successTitle: { fontSize: 22, fontFamily: fonts.displayExtrabold, color: "#16a34a", marginBottom: 16 },
+  successName: { fontSize: 20, fontFamily: fonts.displayBold, color: t.text, marginBottom: 4 },
   successSub: { fontSize: 14, color: t.textSecondary, marginBottom: 2, textAlign: "center" },
   checkedInBadge: {
     marginTop: 16,
@@ -183,7 +183,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 6,
   },
-  checkedInText: { fontSize: 13, fontFamily: fonts.bold, color: "#166534" },
+  checkedInText: { fontSize: 13, fontFamily: fonts.displayBold, color: "#166534" },
   actionBtn: {
     marginHorizontal: 24,
     marginBottom: 12,
@@ -193,5 +193,5 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     alignItems: "center",
   },
   exitBtn: { backgroundColor: t.card, borderWidth: 1, borderColor: t.border },
-  actionBtnText: { color: "#fff", fontSize: 15, fontFamily: fonts.bold },
+  actionBtnText: { color: "#fff", fontSize: 15, fontFamily: fonts.displayBold },
 });

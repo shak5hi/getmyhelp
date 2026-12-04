@@ -1,14 +1,14 @@
 import * as Sharing from "expo-sharing";
 import { fonts } from "../../constants/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState , useMemo } from "react";
 import { ActivityIndicator, Alert, Share, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import QRCode from "react-native-qrcode-svg";
 import ViewShot, { captureRef } from "react-native-view-shot";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useMemo } from "react";
+
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { getQRInviteDetail, revokeQRInvite } from "../../src/api/visitorApi";
@@ -174,7 +174,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     borderRadius: 16,
     marginBottom: 12,
   },
-  qrLabel: { marginTop: 12, fontSize: 15, fontFamily: fonts.bold, color: "#1a1a1a" },
+  qrLabel: { marginTop: 12, fontSize: 15, fontFamily: fonts.displayBold, color: "#1a1a1a" },
   qrSub: { marginTop: 2, fontSize: 12, color: "#666", textTransform: "capitalize" },
   revokedOverlay: {
     width: 200,
@@ -184,7 +184,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     backgroundColor: "#fee2e2",
     borderRadius: 12,
   },
-  revokedText: { fontSize: 24, fontFamily: fonts.extrabold, color: t.danger },
+  revokedText: { fontSize: 24, fontFamily: fonts.displayExtrabold, color: t.danger },
   shareBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -196,10 +196,10 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     paddingVertical: 10,
     marginBottom: 16,
   },
-  shareBtnText: { color: t.accent, fontFamily: fonts.bold, fontSize: 15 },
+  shareBtnText: { color: t.accent, fontFamily: fonts.displayBold, fontSize: 15 },
   card: { backgroundColor: t.card, borderRadius: 12, padding: 16, marginBottom: 24 },
-  name: { fontSize: 18, fontFamily: fonts.bold, color: t.text, marginBottom: 4 },
+  name: { fontSize: 18, fontFamily: fonts.displayBold, color: t.text, marginBottom: 4 },
   info: { fontSize: 14, color: t.textSecondary, marginBottom: 2 },
   revokeBtn: { backgroundColor: t.danger, borderRadius: 10, paddingVertical: 14, alignItems: "center" },
-  revokeBtnText: { color: "#fff", fontFamily: fonts.bold, fontSize: 16 },
+  revokeBtnText: { color: "#fff", fontFamily: fonts.displayBold, fontSize: 16 },
 });

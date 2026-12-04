@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     padding: 32,
   },
   title: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     fontSize: 22,
     marginTop: 24,
     marginBottom: 12,

@@ -8,8 +8,10 @@ export function useRoleGuard(allowedRole: string, fallback: string) {
 
   useEffect(() => {
     AsyncStorage.getItem("user_role").then((role) => {
-      // If role is null, we assume they are customer by default or the phone flow will catch them
-      const currentRole = role || "customer";
+      // Same split as the rest of the app (index, FeatureContext, push): "guard"
+      // or a resident. Any other value (null, "resident", ...) is a customer, so
+      // the two layout guards can never bounce a user back and forth.
+      const currentRole = role === "guard" ? "guard" : "customer";
       if (currentRole !== allowedRole) {
         setRoleOk(false);
         router.replace(fallback as any);

@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 10,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     letterSpacing: 0.2,
   },
 });

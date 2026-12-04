@@ -14,7 +14,7 @@ export const makePhoneStyles = (t: Theme) =>
     appName: {
       textAlign: "center",
       fontSize: 16,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
       marginBottom: 40,
       color: t.text,
     },
@@ -67,7 +67,7 @@ export const makePhoneStyles = (t: Theme) =>
     buttonText: {
       color: t.onAccent,
       fontSize: 16,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
     },
     buttonDisabled: {
       backgroundColor: t.surfaceAlt,

@@ -240,7 +240,7 @@ export default function InviteScreen() {
 const makeStyles = (t: Theme) => StyleSheet.create({
   container: { flex: 1, backgroundColor: t.bg },
   content: { padding: 20, paddingBottom: 40 },
-  title: { fontSize: 22, fontFamily: fonts.bold, color: t.text, marginBottom: 6 },
+  title: { fontSize: 22, fontFamily: fonts.displayBold, color: t.text, marginBottom: 6 },
   subtitle: { fontSize: 13, color: t.textSecondary, marginBottom: 20, lineHeight: 19 },
   methodRow: { flexDirection: "row", gap: 12, marginBottom: 4 },
   methodCard: {
@@ -253,11 +253,11 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     gap: 4,
   },
   methodCardActive: { backgroundColor: t.accent, borderColor: t.accent },
-  methodLabel: { fontSize: 15, fontFamily: fonts.bold, color: t.text, marginTop: 4 },
+  methodLabel: { fontSize: 15, fontFamily: fonts.displayBold, color: t.text, marginTop: 4 },
   methodLabelActive: { color: t.onAccent },
   methodHint: { fontSize: 11.5, color: t.textSecondary },
   methodHintActive: { color: t.onAccent, opacity: 0.85 },
-  label: { fontSize: 13, fontFamily: fonts.semibold, color: t.textSecondary, marginBottom: 6, marginTop: 14 },
+  label: { fontSize: 13, fontFamily: fonts.displaySemibold, color: t.textSecondary, marginBottom: 6, marginTop: 14 },
   input: {
     borderWidth: 1, borderColor: t.border, borderRadius: 8,
     padding: 12, fontSize: 15, color: t.text, backgroundColor: t.card,
@@ -268,10 +268,10 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   toggleChip: { flex: 1, alignItems: "center" },
   chipActive: { backgroundColor: t.accent, borderColor: t.accent },
   chipText: { fontSize: 13, color: t.textSecondary },
-  chipTextActive: { color: t.onAccent, fontFamily: fonts.semibold },
+  chipTextActive: { color: t.onAccent, fontFamily: fonts.displaySemibold },
   dateBtn: { borderWidth: 1, borderColor: t.border, borderRadius: 8, padding: 12, backgroundColor: t.card },
   dateBtnText: { fontSize: 14, color: t.text },
   submitBtn: { marginTop: 28, backgroundColor: t.accent, borderRadius: 10, paddingVertical: 15, alignItems: "center" },
   submitBtnDisabled: { opacity: 0.6 },
-  submitBtnText: { color: t.onAccent, fontSize: 16, fontFamily: fonts.bold },
+  submitBtnText: { color: t.onAccent, fontSize: 16, fontFamily: fonts.displayBold },
 });

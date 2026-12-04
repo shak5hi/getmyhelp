@@ -9,6 +9,8 @@ import SideNav, { SIDE_NAV_WIDTH } from "../../components/ui/SideNav";
 import { useResponsive } from "../../src/useResponsive";
 
 export default function GuardTabLayout() {
+  // Mirror of the resident (tabs) layout: a non-guard landing here is sent home.
+  useRoleGuard("guard", "/(tabs)/dashboard");
   // All guard visitor screens hinge on the Visitor Management module.
   const visitorsHref = useFeature(MODULES.visitors) ? undefined : null;
   const { breakpoint, isWide } = useResponsive();

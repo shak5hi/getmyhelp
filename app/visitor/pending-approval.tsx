@@ -1,11 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fonts } from "../../constants/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState , useMemo } from "react";
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useMemo } from "react";
+
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { useGuardVisitorSocket } from "../../hooks/useGuardVisitorSocket";
@@ -97,20 +97,20 @@ export default function PendingApprovalScreen() {
 const makeStyles = (t: Theme) => StyleSheet.create({
   container: { flex: 1, backgroundColor: t.bg, padding: 20 },
   backBtn: { marginBottom: 16 },
-  backText: { fontSize: 14, color: t.accent, fontFamily: fonts.semibold },
+  backText: { fontSize: 14, color: t.accent, fontFamily: fonts.displaySemibold },
   card: {
     backgroundColor: t.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 24,
   },
-  visitorName: { fontSize: 18, fontFamily: fonts.bold, color: t.text, marginBottom: 4 },
+  visitorName: { fontSize: 18, fontFamily: fonts.displayBold, color: t.text, marginBottom: 4 },
   info: { fontSize: 14, color: t.textSecondary, marginBottom: 2 },
   waitBox: { alignItems: "center", marginTop: 32, gap: 12 },
   waitText: { fontSize: 16, color: t.textSecondary },
   waitHint: { fontSize: 13, color: t.textTertiary },
   resultBox: { borderRadius: 12, padding: 20, alignItems: "center", gap: 12 },
-  resultText: { fontSize: 18, fontFamily: fonts.bold },
+  resultText: { fontSize: 18, fontFamily: fonts.displayBold },
   rejectNote: { fontSize: 14, color: t.textSecondary },
   exitBtn: {
     marginTop: 8,
@@ -119,5 +119,5 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 8,
   },
-  exitBtnText: { color: "#fff", fontFamily: fonts.bold, fontSize: 14 },
+  exitBtnText: { color: "#fff", fontFamily: fonts.displayBold, fontSize: 14 },
 });

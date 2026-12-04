@@ -69,7 +69,7 @@ const makeStyles = (t: Theme) =>
       fontSize: 13.5,
     },
     labelActive: {
-      fontFamily: fonts.bold,
+      fontFamily: fonts.displayBold,
       color: t.text,
     },
     labelInactive: {

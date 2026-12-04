@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   },
   count: {
     fontSize: 12,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     color: "#6B7280",
     marginLeft: 4,
   },

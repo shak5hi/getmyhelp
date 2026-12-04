@@ -13,14 +13,15 @@ import { Theme } from "../../constants/themes";
 import TodaysHelp from "../../components/TodaysHelp";
 import ThemeToggle from "../../components/ThemeToggle";
 import { CardGrid, GridCard } from "../../components/ui/GridCard";
+import { SectionHeader } from "../../components/ui/SectionHeader";
 import ExpandableFab, { FabAction } from "../../components/ui/ExpandableFab";
-import { daysRemainingCopy } from "../../src/subscriptionCopy";
+import { daysRemainingCopy, resolveRenewalInfo } from "../../src/subscriptionCopy";
+import { getMySubscriptions } from "../../src/api/subscriptionApi";
 import { getPendingApprovals } from "../../src/api/visitorApi";
 import { getMyResidence } from "../../src/api/societyApi";
 import { useFeature, useRefreshFeatures } from "../../src/FeatureContext";
 import { useNotifications } from "../../src/NotificationContext";
 import { MODULES } from "../../src/featureRegistry";
-import { apiGet } from "../../src/api/client";
 
 /**
  * Dashboard.
@@ -98,10 +99,11 @@ export default function DashboardScreen() {
 
       if (subscriptionsEnabled) {
         try {
-          // apiGet injects auth header, 20s timeout, and 401 session guard automatically.
-          const sj = await apiGet(`/admin/customers/${user.id}/subscriptions`);
-          const active = sj?.subscriptions?.find((x: any) => x.status === "active") || sj?.subscriptions?.[0];
-          setDaysRemaining(active?.days_remaining ?? null);
+          // Customer-scoped endpoint — this screen previously read an /admin route.
+          const sj = await getMySubscriptions();
+          const subs = sj?.data?.items ?? [];
+          const active = subs.find((x: any) => x.status === "active") || subs[0];
+          setDaysRemaining(active ? resolveRenewalInfo(active).daysRemaining : null);
         } catch {}
       } else {
         setDaysRemaining(null);
@@ -217,7 +219,6 @@ export default function DashboardScreen() {
         {attendanceEnabled && (
           <Animated.View entering={FadeInDown.delay(130).duration(450)} style={s.section}>
             <SectionHeader
-              theme={theme}
               title="Today's help"
               actionLabel="History"
               onAction={() => router.push("/attendance-history")}
@@ -248,7 +249,7 @@ export default function DashboardScreen() {
             just noise. */}
         {quick.length > 0 && (
           <Animated.View entering={FadeInDown.delay(210).duration(450)} style={s.section}>
-            <SectionHeader theme={theme} title="Quick actions" />
+            <SectionHeader title="Quick actions" />
             <CardGrid>
               {quick.map((q) => (
                 <GridCard key={q.label} icon={q.icon} label={q.label} onPress={q.onPress} />
@@ -267,40 +268,6 @@ export default function DashboardScreen() {
           style={{ bottom: insets.bottom + 88 }}
           actions={fabActions}
         />
-      )}
-    </View>
-  );
-}
-
-/**
- * Section header. Title carries the weight; the optional action is a quiet text
- * link rather than a button, so it never competes with the content beneath it.
- */
-function SectionHeader({
-  theme,
-  title,
-  actionLabel,
-  onAction,
-}: {
-  theme: Theme;
-  title: string;
-  actionLabel?: string;
-  onAction?: () => void;
-}) {
-  const s = useMemo(() => makeStyles(theme), [theme]);
-  return (
-    <View style={s.sectionHeader}>
-      <Text style={s.sectionTitle}>{title}</Text>
-      {actionLabel && onAction && (
-        <TouchableOpacity
-          onPress={onAction}
-          activeOpacity={0.6}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={actionLabel}
-        >
-          <Text style={s.sectionAction}>{actionLabel}</Text>
-        </TouchableOpacity>
       )}
     </View>
   );
@@ -434,26 +401,6 @@ const makeStyles = (t: Theme) =>
 
     /* SECTIONS */
     section: { marginTop: 24 },
-    sectionHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      marginBottom: 14,
-    },
-    // No decorative bar. Weight and spacing do the work a coloured tick was
-    // doing badly.
-    sectionTitle: {
-      fontFamily: fonts.displayBold,
-      fontSize: 16,
-      color: t.text,
-      letterSpacing: -0.3,
-    },
-    sectionAction: {
-      fontFamily: fonts.displaySemibold,
-      fontSize: 13,
-      color: t.accent,
-      letterSpacing: -0.1,
-    },
 
     /* PLAN NOTICE */
     notice: {

@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   },
   alarmHeaderText: {
     fontSize: 15,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: "#EF4444",
     letterSpacing: 2.5,
   },
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
   },
   visitorName: {
     fontSize: 28,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: "#f1f5f9",
     textAlign: "center",
     marginBottom: 10,
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   purposeText: {
     color: "#EF4444",
     fontSize: 11,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     letterSpacing: 1.5,
   },
   mobile: {
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   prompt: {
     fontSize: 15,
     color: "#94a3b8",
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     marginBottom: 16,
   },
   btnRow: {
@@ -428,12 +428,12 @@ const styles = StyleSheet.create({
   btnText: {
     color: "#fff",
     fontSize: 16,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
   },
   cancelBtnText: {
     color: "#94a3b8",
     fontSize: 16,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
   },
   rejectBox: { width: "100%" },
   rejectInput: {

@@ -31,7 +31,7 @@ const makeStyles = (t: Theme) =>
     },
     text: {
       fontSize: 10,
-      fontFamily: fonts.bold,
+      fontFamily: fonts.displayBold,
       letterSpacing: 0.2,
       color: t.accent,
       textTransform: "uppercase",

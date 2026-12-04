@@ -65,7 +65,7 @@ export const makeTowerStyles = (t: Theme) =>
 
     bubbleText: {
       fontSize: 14,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
       color: t.text,
     },
 
@@ -96,7 +96,7 @@ export const makeTowerStyles = (t: Theme) =>
     buttonText: {
       color: t.onAccent,
       fontSize: 16,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
     },
 
     buttonTextDisabled: {

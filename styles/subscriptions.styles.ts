@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { radii, spacing, shadows, fonts } from "../constants/tokens";
+import { radii, spacing, fonts, type as typeScale } from "../constants/tokens";
 import { Theme } from "../constants/themes";
 
 export const makeStyles = (t: Theme) => StyleSheet.create({
@@ -8,31 +8,12 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     backgroundColor: t.bg,
   },
   content: {
-    padding: spacing.xl,
+    paddingHorizontal: spacing.xl,
     paddingBottom: 120,
   },
-  header: {
-    fontSize: 28,
-    fontFamily: fonts.extrabold,
-    color: t.text,
-    marginBottom: 6,
-    marginTop: 12,
-    letterSpacing: -0.6,
-  },
-  subHeader: {
-    fontSize: 15,
-    color: t.textSecondary,
-    marginBottom: 8,
-  },
-  sectionTitle: {
-    fontSize: 13,
-    fontFamily: fonts.extrabold,
-    color: t.textTertiary,
-    marginTop: 28,
-    marginBottom: 14,
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-  },
+  // The header lives inside the scroll view, which already carries the gutter.
+  screenHeader: { paddingHorizontal: 0 },
+  section: { marginTop: spacing.xl },
 
   /* EMPTY STATE */
   emptyState: {
@@ -40,11 +21,12 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     padding: 32,
     borderRadius: radii.xl,
     alignItems: "center",
-    ...shadows.sm,
+    borderWidth: 1,
+    borderColor: t.border,
   },
   emptyStateTitle: {
     fontSize: 17,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.text,
     marginTop: 14,
   },
@@ -56,28 +38,15 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     marginBottom: 20,
     lineHeight: 20,
   },
-  addButton: {
-    backgroundColor: t.accent,
-    paddingVertical: 13,
-    paddingHorizontal: 24,
-    borderRadius: radii.full,
-    ...shadows.accent,
-  },
-  addButtonText: {
-    color: "#FFFFFF",
-    fontFamily: fonts.bold,
-    fontSize: 15,
-  },
 
   /* ACTIVE PLAN — premium spotlight card */
   activeCard: {
-    backgroundColor: t.card,
-    borderRadius: radii.xl,
-    padding: 22,
+    backgroundColor: t.surface,
+    borderRadius: radii.lg,
+    padding: spacing.xl,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: t.border,
-    ...shadows.md,
   },
   activeCardHeader: {
     flexDirection: "row",
@@ -85,31 +54,10 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     alignItems: "center",
     marginBottom: 14,
   },
-  activeBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: t.successTint,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: radii.full,
-  },
-  activeBadgeText: {
-    fontSize: 11,
-    fontFamily: fonts.extrabold,
-    color: t.success,
-    marginLeft: 4,
-    textTransform: "uppercase",
-    letterSpacing: 0.4,
-  },
-  planName: {
-    fontSize: 24,
-    fontFamily: fonts.extrabold,
-    color: t.text,
-    letterSpacing: -0.4,
-  },
+  planName: { ...typeScale.title, color: t.text },
   planPrice: {
-    fontSize: 18,
-    fontFamily: fonts.bold,
+    fontSize: 16,
+    fontFamily: fonts.displayBold,
     color: t.accent,
     marginTop: 4,
   },
@@ -120,67 +68,28 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   actionRow: {
     flexDirection: "row",
-    gap: 12,
-    marginTop: 20,
-  },
-  updateButton: {
-    flex: 1,
-    backgroundColor: t.accent,
-    paddingVertical: 13,
-    borderRadius: radii.full,
-    alignItems: "center",
-  },
-  updateButtonText: {
-    color: "#FFFFFF",
-    fontFamily: fonts.extrabold,
-  },
-  deleteButton: {
-    flex: 1,
-    backgroundColor: t.surfaceAlt,
-    paddingVertical: 13,
-    borderRadius: radii.full,
-    alignItems: "center",
-  },
-  deleteButtonText: {
-    color: t.danger,
-    fontFamily: fonts.bold,
+    gap: 10,
+    marginTop: 18,
   },
 
   /* AVAILABLE PLAN CARDS */
   availableCard: {
-    backgroundColor: t.card,
-    borderRadius: radii.xl,
-    padding: 22,
+    backgroundColor: t.surface,
+    borderRadius: radii.lg,
+    padding: spacing.xl,
     marginBottom: 16,
-    ...shadows.sm,
+    borderWidth: 1,
+    borderColor: t.border,
   },
-  availablePlanName: {
-    fontSize: 19,
-    fontFamily: fonts.extrabold,
-    color: t.text,
-    letterSpacing: -0.3,
-  },
+  availablePlanName: { ...typeScale.headline, color: t.text },
   availablePlanPrice: {
     fontSize: 26,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.text,
     marginTop: 8,
     letterSpacing: -0.5,
   },
-  subscribeButton: {
-    flexDirection: "row",
-    backgroundColor: t.accentTint,
-    paddingVertical: 13,
-    borderRadius: radii.full,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 18,
-  },
-  subscribeButtonText: {
-    color: t.accent,
-    fontFamily: fonts.extrabold,
-    marginRight: 6,
-  },
+  subscribeButton: { marginTop: 18 },
   loadingContainer: {
     flex: 1,
     justifyContent: "center",

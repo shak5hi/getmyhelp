@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback , useMemo } from "react";
 import { View, ScrollView, ActivityIndicator } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -9,7 +9,7 @@ import {
   markAnnouncementRead,
   reactToAnnouncement,
 } from "../../src/api/communityApi";
-import { useMemo } from "react";
+
 import { makeStyles } from "../../styles/community.styles";
 import { useTheme } from "../../src/ThemeContext";
 import { EmojiReactionBar, Reaction } from "../../components/community/EmojiReactionBar";

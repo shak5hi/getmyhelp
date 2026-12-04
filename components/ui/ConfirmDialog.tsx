@@ -1,12 +1,13 @@
 import { useEffect, useMemo } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./Text";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { radii, spacing } from "../../constants/tokens";
+import { radii, spacing, fonts, type as typeScale } from "../../constants/tokens";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 
@@ -72,3 +73,38 @@ const makeStyles = (t: Theme) =>
       borderColor: t.border,
     },
   });
+
+/* Building blocks for the dialog body, so every dialog shares one title, copy
+ * and action-row treatment instead of inline-styling its own. */
+
+export function DialogTitle({ children }: { children: React.ReactNode }) {
+  const { theme } = useTheme();
+  return (
+    <Text style={[typeScale.title, { color: theme.text, marginBottom: spacing.sm }]} accessibilityRole="header">
+      {children}
+    </Text>
+  );
+}
+
+export function DialogMessage({ children, style }: { children: React.ReactNode; style?: any }) {
+  const { theme } = useTheme();
+  return (
+    <Text
+      style={[
+        { fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 21, color: theme.textSecondary, marginBottom: spacing.lg },
+        style,
+      ]}
+    >
+      {children}
+    </Text>
+  );
+}
+
+/** Right-aligned row of buttons. Put the cancel button first and the confirming one last. */
+export function DialogActions({ children }: { children: React.ReactNode }) {
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: spacing.sm, marginTop: spacing.xs }}>
+      {children}
+    </View>
+  );
+}

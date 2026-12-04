@@ -13,6 +13,7 @@ import {
   TodayProvider,
 } from "../src/api/attendanceApi";
 import { mediaUrl } from "../src/config";
+import { formatSchedule } from "../src/schedule";
 import { fonts } from "../constants/tokens";
 import { useTheme } from "../src/ThemeContext";
 import { Theme } from "../constants/themes";
@@ -238,9 +239,14 @@ export default function TodaysHelp() {
                   {provider.first_name} {provider.last_name || ""}
                 </Text>
                 <Text style={s.role} numberOfLines={1}>
-                  {item.substitute_for_name
-                    ? `Covering for ${item.substitute_for_name}`
-                    : item.assigned_services?.join(", ") || "Home help"}
+                  {[
+                    item.substitute_for_name
+                      ? `Covering for ${item.substitute_for_name}`
+                      : item.assigned_services?.join(", ") || "Home help",
+                    formatSchedule(item),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </Text>
               </View>
 

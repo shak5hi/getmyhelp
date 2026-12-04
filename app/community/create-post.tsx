@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState , useMemo } from "react";
 import { View, TouchableOpacity, ScrollView, Image, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -6,10 +6,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 
-import { useMemo } from "react";
+
 import { createForumPost } from "../../src/api/communityApi";
 import { makeStyles } from "../../styles/community.styles";
 import { useTheme } from "../../src/ThemeContext";
+import { useCommunityGuidelines } from "../../components/community/CommunityGuidelines";
 
 type PickedImage = {
   uri: string;
@@ -24,6 +25,7 @@ export default function CreatePost() {
   const [content, setContent] = useState("");
   const [images, setImages] = useState<PickedImage[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const guidelines = useCommunityGuidelines();
 
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -115,7 +117,7 @@ export default function CreatePost() {
 
           <TouchableOpacity
             style={[styles.submitBtn, !canSubmit && styles.submitBtnDisabled]}
-            onPress={handleSubmit}
+            onPress={() => guidelines.requireAccepted(handleSubmit)}
             disabled={!canSubmit}
           >
             {submitting ? (
@@ -126,6 +128,7 @@ export default function CreatePost() {
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
+      {guidelines.dialog}
     </SafeAreaView>
   );
 }

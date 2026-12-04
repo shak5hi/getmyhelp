@@ -3,7 +3,6 @@ import { View, FlatList, Pressable, ActivityIndicator, KeyboardAvoidingView, Pla
 import { Text } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { fonts, radii, spacing } from "../../constants/tokens";
 import { useTheme } from "../../src/ThemeContext";
@@ -213,7 +212,7 @@ const makeStyles = (t: Theme) =>
       justifyContent: "center",
     },
     chatHeaderTitleWrap: { flex: 1 },
-    chatHeaderTitle: { fontFamily: fonts.extrabold, fontSize: 17, color: t.text, letterSpacing: -0.3 },
+    chatHeaderTitle: { fontFamily: fonts.displayExtrabold, fontSize: 17, color: t.text, letterSpacing: -0.3 },
     chatHeaderSubtitle: {
       fontFamily: fonts.medium,
       fontSize: 12.5,
@@ -255,5 +254,5 @@ const makeStyles = (t: Theme) =>
       borderRadius: radii.lg,
       alignSelf: "flex-start",
     },
-    optionButtonText: { fontFamily: fonts.semibold, color: t.accent, fontSize: 14 },
+    optionButtonText: { fontFamily: fonts.displaySemibold, color: t.accent, fontSize: 14 },
   });

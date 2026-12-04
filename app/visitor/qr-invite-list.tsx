@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { fonts } from "../../constants/tokens";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, TouchableOpacity } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
@@ -56,8 +56,8 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     backgroundColor: t.card, borderRadius: 16, padding: 16,
     marginHorizontal: 16, marginBottom: 10,
   },
-  name: { fontSize: 14, fontFamily: fonts.semibold, color: t.text },
+  name: { fontSize: 14, fontFamily: fonts.displaySemibold, color: t.text },
   meta: { fontSize: 12, color: t.textSecondary, marginTop: 2 },
-  revoked: { fontSize: 12, color: t.danger, fontFamily: fonts.semibold, marginTop: 4 },
+  revoked: { fontSize: 12, color: t.danger, fontFamily: fonts.displaySemibold, marginTop: 4 },
   empty: { textAlign: "center", color: t.textSecondary, marginTop: 40 },
 });

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { shadows, radii, fonts } from "../constants/tokens";
+import { radii, fonts } from "../constants/tokens";
 import { Theme } from "../constants/themes";
 
 export const makeStyles = (t: Theme) => StyleSheet.create({
@@ -26,7 +26,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.text,
     letterSpacing: -0.3,
   },
@@ -63,7 +63,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   tabText: {
     fontSize: 13,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     color: t.textTertiary,
   },
   activeTabText: {
@@ -76,7 +76,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     alignItems: "center",
     backgroundColor: t.surfaceAlt,
     borderRadius: radii.md,
-    marginHorizontal: 16,
+    marginHorizontal: 0,
     marginBottom: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -93,12 +93,12 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
 
   // ── Count strip ──────────────────────────────────────────
   countStrip: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 2,
     paddingBottom: 10,
   },
   countStripText: {
     fontSize: 12,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     color: t.textTertiary,
     textTransform: "uppercase",
     letterSpacing: 0.5,
@@ -106,7 +106,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
 
   // ── List content ─────────────────────────────────────────
   listContent: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingBottom: 110,
   },
 
@@ -116,7 +116,8 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     borderRadius: radii.lg,
     padding: 16,
     marginBottom: 10,
-    ...shadows.sm,
+    borderWidth: 1,
+    borderColor: t.border,
     overflow: "hidden",
   },
   announcementUnread: {
@@ -139,7 +140,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   announcementTitle: {
     fontSize: 15,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
     marginBottom: 5,
     lineHeight: 21,
@@ -176,7 +177,8 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     borderRadius: radii.lg,
     padding: 16,
     marginBottom: 10,
-    ...shadows.sm,
+    borderWidth: 1,
+    borderColor: t.border,
   },
   forumCardTop: {
     flexDirection: "row",
@@ -193,11 +195,11 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   forumAvatarText: {
     fontSize: 13,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
   },
   forumAuthorName: {
     fontSize: 13,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
   },
   forumAuthorTime: {
@@ -207,7 +209,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   forumTitle: {
     fontSize: 15,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
     marginBottom: 12,
     lineHeight: 21,
@@ -234,7 +236,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   forumStatText: {
     fontSize: 12,
     color: t.textSecondary,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
   },
 
   // ── Poll card ────────────────────────────────────────────
@@ -243,11 +245,12 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     borderRadius: radii.lg,
     padding: 16,
     marginBottom: 10,
-    ...shadows.sm,
+    borderWidth: 1,
+    borderColor: t.border,
   },
   pollTitle: {
     fontSize: 15,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
     marginBottom: 4,
     lineHeight: 21,
@@ -268,7 +271,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   pollClosedBadgeText: {
     fontSize: 11,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.danger,
     textTransform: "uppercase",
     letterSpacing: 0.4,
@@ -296,7 +299,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   pollOptionTextSelected: {
     color: t.text,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
   },
   pollCircle: {
     width: 20,
@@ -338,7 +341,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   pollSubmitText: {
     color: t.card,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     fontSize: 14,
     letterSpacing: 0.2,
   },
@@ -367,7 +370,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   barLabelPct: {
     fontSize: 13,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
   },
   barBg: {
@@ -387,7 +390,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   pollClosed: {
     fontSize: 12,
     color: t.danger,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     marginTop: 10,
     textAlign: "center",
   },
@@ -421,7 +424,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   detailTitle: {
     fontSize: 20,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.text,
     marginBottom: 12,
     lineHeight: 28,
@@ -501,7 +504,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   bubbleAvatarText: {
     color: t.onAccent,
     fontSize: 10,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
   },
   bubble: {
     borderRadius: 18,
@@ -517,11 +520,10 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     borderBottomLeftRadius: 4,
     borderWidth: 1,
     borderColor: t.border,
-    ...shadows.sm,
   },
   bubbleAuthor: {
     fontSize: 11,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.accent,
     marginBottom: 2,
   },
@@ -569,7 +571,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   quotedAuthor: {
     fontSize: 11,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.accent,
     marginBottom: 1,
   },
@@ -590,7 +592,8 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     borderRadius: radii.md,
     padding: 12,
     marginBottom: 8,
-    ...shadows.sm,
+    borderWidth: 1,
+    borderColor: t.border,
   },
   replyText: {
     fontSize: 14,
@@ -664,7 +667,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   submitBtnText: {
     color: t.card,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     fontSize: 15,
     letterSpacing: 0.2,
   },
@@ -680,7 +683,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   sectionLabel: {
     fontSize: 12,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.textSecondary,
     textTransform: "uppercase",
     letterSpacing: 0.5,

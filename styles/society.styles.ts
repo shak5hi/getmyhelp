@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { shadows, radii, fonts } from "../constants/tokens";
+import { radii, fonts } from "../constants/tokens";
 import { Theme } from "../constants/themes";
 
 export const makeStyles = (t: Theme) => StyleSheet.create({
@@ -26,7 +26,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.text,
     letterSpacing: -0.3,
   },
@@ -63,7 +63,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   tabText: {
     fontSize: 14,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     color: t.textTertiary,
   },
   activeTabText: {
@@ -72,11 +72,11 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
 
   // ── List content container ─────────────────────────────
   financeList: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingBottom: 100,
   },
   ticketList: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingBottom: 100,
   },
 
@@ -84,7 +84,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   summaryRow: {
     flexDirection: "row",
     gap: 12,
-    marginHorizontal: 16,
+    marginHorizontal: 0,
     marginBottom: 14,
   },
   summaryCard: {
@@ -94,7 +94,6 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     padding: 12,
     borderWidth: 1,
     borderColor: t.border,
-    ...shadows.sm,
   },
   summaryIconWrap: {
     width: 32,
@@ -106,7 +105,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   summaryLabel: {
     fontSize: 11,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     color: t.textTertiary,
     textTransform: "uppercase",
     letterSpacing: 0.4,
@@ -114,7 +113,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   summaryValue: {
     fontSize: 17,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.text,
   },
   summaryValueIncome: {
@@ -126,7 +125,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
 
   // ── Segment caption (money vs. issues framing) ────────
   tabCaption: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 2,
     paddingBottom: 18,
     fontSize: 13,
     color: t.textSecondary,
@@ -135,12 +134,12 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
 
   // ── Count strip ───────────────────────────────────────
   countStrip: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 2,
     paddingBottom: 10,
   },
   countStripText: {
     fontSize: 12,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     color: t.textTertiary,
     textTransform: "uppercase",
     letterSpacing: 0.5,
@@ -148,18 +147,19 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
 
   // ── Transaction card ───────────────────────────────────
   transactionCard: {
-    backgroundColor: t.card,
+    backgroundColor: t.surface,
     borderRadius: radii.lg,
     padding: 16,
     marginBottom: 10,
     flexDirection: "row",
     alignItems: "center",
-    ...shadows.sm,
+    borderWidth: 1,
+    borderColor: t.border,
   },
   iconContainer: {
-    width: 42,
-    height: 42,
-    borderRadius: 10,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 14,
@@ -175,7 +175,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   transactionCategory: {
     fontSize: 15,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
     marginBottom: 2,
   },
@@ -189,22 +189,23 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   transactionAmount: {
     fontSize: 16,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
   },
   incomeAmount: {
     color: t.success,
   },
   expenseAmount: {
-    color: t.danger,
+    color: t.text,
   },
 
   // ── Ticket card (no left border) ──────────────────────
   ticketCard: {
-    backgroundColor: t.card,
+    backgroundColor: t.surface,
     borderRadius: radii.lg,
     padding: 16,
     marginBottom: 10,
-    ...shadows.sm,
+    borderWidth: 1,
+    borderColor: t.border,
   },
   ticketHeader: {
     flexDirection: "row",
@@ -214,7 +215,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   ticketTitle: {
     fontSize: 15,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
     flex: 1,
     marginRight: 10,
@@ -227,7 +228,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   statusText: {
     fontSize: 10,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     textTransform: "uppercase",
     letterSpacing: 0.3,
   },
@@ -257,24 +258,6 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     fontFamily: fonts.medium,
   },
 
-  // ── FAB (Floating Action Button) ───────────────────────
-  fab: {
-    position: "absolute",
-    right: 20,
-    bottom: 28,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: t.accent,
-    justifyContent: "center",
-    alignItems: "center",
-    shadowColor: t.accent,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-
   // ── Create Ticket form ─────────────────────────────────
   formContainer: {
     flex: 1,
@@ -286,7 +269,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     color: t.textSecondary,
     marginBottom: 8,
     marginLeft: 2,
@@ -299,7 +282,6 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     padding: 14,
     fontSize: 15,
     color: t.text,
-    ...shadows.sm,
   },
   textArea: {
     height: 120,
@@ -322,7 +304,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   submitButtonText: {
     color: t.card,
     fontSize: 16,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     letterSpacing: 0.3,
   },
 
@@ -343,7 +325,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   typeButtonText: {
     fontSize: 14,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.textTertiary,
     marginTop: 4,
   },
@@ -396,7 +378,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   attachmentPickerText: {
     fontSize: 14,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
     color: t.textSecondary,
   },
 
@@ -426,12 +408,13 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 12,
     borderRadius: radii.lg,
-    ...shadows.sm,
+    borderWidth: 1,
+    borderColor: t.border,
     marginBottom: 4,
   },
   detailTitle: {
     fontSize: 20,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.text,
     marginBottom: 12,
   },
@@ -463,7 +446,8 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     alignSelf: "flex-start",
     backgroundColor: t.card,
     borderBottomLeftRadius: 4,
-    ...shadows.sm,
+    borderWidth: 1,
+    borderColor: t.border,
   },
   commentText: {
     fontSize: 14,
@@ -531,7 +515,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 18,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.text,
     marginTop: 16,
     textAlign: "center",
@@ -572,7 +556,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   modalTitle: {
     fontSize: 20,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.displayExtrabold,
     color: t.text,
   },
   modalSection: {
@@ -580,7 +564,7 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
   },
   modalLabel: {
     fontSize: 12,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: t.textTertiary,
     textTransform: "uppercase",
     letterSpacing: 0.6,
@@ -611,19 +595,5 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     color: t.textSecondary,
     marginLeft: 10,
     fontFamily: fonts.medium,
-  },
-  closeButton: {
-    backgroundColor: t.surfaceAlt,
-    padding: 16,
-    borderRadius: 14,
-    alignItems: "center",
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: t.border,
-  },
-  closeButtonText: {
-    fontSize: 16,
-    fontFamily: fonts.bold,
-    color: t.textSecondary,
   },
 });

@@ -78,7 +78,7 @@ export const makeLocationStyles = (t: Theme) =>
     buttonText: {
       color: t.onAccent,
       fontSize: 16,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
     },
 
     buttonTextDisabled: {
@@ -131,7 +131,7 @@ export const makeLocationStyles = (t: Theme) =>
 
     headerTitle: {
       fontSize: 16,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
       color: t.text,
     },
 
@@ -165,7 +165,7 @@ export const makeLocationStyles = (t: Theme) =>
 
     centerTitle: {
       fontSize: 22,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
       marginBottom: 24,
       color: t.text,
       textAlign: "center",
@@ -198,7 +198,7 @@ export const makeLocationStyles = (t: Theme) =>
     primaryButtonText: {
       color: t.onAccent,
       fontSize: 15,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
     },
 
     errorContainer: {

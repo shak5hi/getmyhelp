@@ -1,10 +1,13 @@
+// Side-effect import: registers the FCM background/killed-state handler. It must
+// run at module load, before any component mounts.
+import "../src/pushBackground";
 import { Ionicons } from "@expo/vector-icons";
 import { fonts } from "../constants/tokens";
 import { useFonts } from "expo-font";
 import { Stack, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
-import { Text, TextInput } from "../components/ui/Text";
+import { Text } from "../components/ui/Text";
 import { setUnauthorizedHandler } from "../src/api/client";
 import { initPushListeners, registerForPush } from "../src/push";
 import { usePushNotifications } from "../hooks/usePushNotifications";
@@ -50,13 +53,15 @@ function NotificationBell() {
   const { unreadCount } = useNotifications();
   return (
     <TouchableOpacity
-      style={[styles.headerBubble, { marginRight: 16 }]}
+      style={[styles.headerBubble, { marginRight: 16, borderColor: theme.border, backgroundColor: theme.surface }]}
       onPress={() => router.push("/notifications")}
       activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
     >
-      <Ionicons name="notifications-outline" size={20} color={theme.text} />
+      <Ionicons name="notifications-outline" size={19} color={theme.textSecondary} />
       {unreadCount > 0 && (
-        <View style={[styles.badge, { backgroundColor: theme.danger }]}>
+        <View style={[styles.badge, { backgroundColor: theme.danger, borderColor: theme.bg }]}>
           <Text style={styles.badgeText}>
             {unreadCount > 99 ? "99+" : unreadCount}
           </Text>
@@ -94,23 +99,28 @@ function RootNavigator() {
         headerShadowVisible: false,
         headerTitleAlign: "center",
 
-        headerStyle: { backgroundColor: theme.surface },
+        // The bar matches the page so a pushed screen reads as one surface,
+        // not a white strip on lilac paper.
+        headerStyle: { backgroundColor: theme.bg },
         headerTintColor: theme.text,
-        headerTitleStyle: { color: theme.text },
+        headerTitleStyle: { color: theme.text, fontFamily: fonts.displayBold, fontSize: 16 },
+        contentStyle: { backgroundColor: theme.bg },
 
         headerTitle: "GetMyHelp",
         headerBackVisible: false,
 
+        // The whole 40pt bubble is the target. It used to be just the icon glyph.
         headerLeft: () => (
-          <View style={[styles.headerBubble, { marginLeft: 16 }]}>
-            <Ionicons
-              name="chevron-back"
-              size={20}
-              color={theme.text}
-              onPress={() => router.back()}
-              style={{ marginLeft: -2 }}
-            />
-          </View>
+          <TouchableOpacity
+            style={[styles.headerBubble, { marginLeft: 16, borderColor: theme.border, backgroundColor: theme.surface }]}
+            onPress={() => router.back()}
+            activeOpacity={0.7}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
+            <Ionicons name="chevron-back" size={19} color={theme.text} style={{ marginLeft: -2 }} />
+          </TouchableOpacity>
         ),
 
         headerRight: () => <NotificationBell />,
@@ -184,7 +194,11 @@ function RootLayout() {
           <NotificationProvider>
             <ThemedStatusBar />
             <VisitorApprovalModal />
-            <RootNavigator />
+            {/* Blocks the app behind an "Update now" screen when GET /app/version
+                reports this build is below the minimum. Fails open. */}
+            <ForceUpdate>
+              <RootNavigator />
+            </ForceUpdate>
             <OfflineBanner />
             {!splashDone && <VideoSplash onDone={() => setSplashDone(true)} />}
           </NotificationProvider>
@@ -201,18 +215,20 @@ function RootLayout() {
 export default wrapRoot(RootLayout);
 
 const styles = StyleSheet.create({
+  // Same shape as the dashboard's icon buttons.
   headerBubble: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "rgba(255,255,255,0)",
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },
   badge: {
     position: "absolute",
-    top: -2,
-    right: -4,
+    top: -3,
+    right: -3,
+    borderWidth: 2,
     borderRadius: 8,
     minWidth: 16,
     height: 16,
@@ -222,7 +238,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 9,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.displayBold,
     color: "#fff",
   },
 });

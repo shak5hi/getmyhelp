@@ -185,7 +185,7 @@ export default function HomeScreen() {
           <PrimaryButton
             title={i18n.t("getStarted")}
             onPress={() => router.push("/phone")}
-            style={styles.cta}
+            contentStyle={styles.cta}
           />
 
           <Text style={styles.terms}>

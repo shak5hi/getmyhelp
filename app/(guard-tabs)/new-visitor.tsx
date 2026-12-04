@@ -2,11 +2,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fonts } from "../../constants/tokens";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState , useMemo } from "react";
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useMemo } from "react";
+
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { createVisitor } from "../../src/api/visitorApi";
@@ -218,8 +218,8 @@ export default function NewVisitorScreen() {
 const makeStyles = (t: Theme) => StyleSheet.create({
   container: { flex: 1, backgroundColor: t.bg },
   content: { padding: 20, paddingBottom: 40 },
-  title: { fontSize: 20, fontFamily: fonts.bold, color: t.text, marginBottom: 20 },
-  label: { fontSize: 13, fontFamily: fonts.semibold, color: t.textSecondary, marginBottom: 6, marginTop: 14 },
+  title: { fontSize: 20, fontFamily: fonts.displayBold, color: t.text, marginBottom: 20 },
+  label: { fontSize: 13, fontFamily: fonts.displaySemibold, color: t.textSecondary, marginBottom: 6, marginTop: 14 },
   input: {
     borderWidth: 1,
     borderColor: t.border,
@@ -240,7 +240,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   },
   purposeChipActive: { backgroundColor: t.accent, borderColor: t.accent },
   purposeChipText: { fontSize: 13, color: t.textSecondary },
-  purposeChipTextActive: { color: "#fff", fontFamily: fonts.semibold },
+  purposeChipTextActive: { color: "#fff", fontFamily: fonts.displaySemibold },
   towerRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   towerChip: {
     borderWidth: 1,
@@ -252,7 +252,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   },
   towerChipActive: { backgroundColor: t.accent, borderColor: t.accent },
   towerChipText: { fontSize: 14, color: t.textSecondary, fontFamily: fonts.medium },
-  towerChipTextActive: { color: "#fff", fontFamily: fonts.bold },
+  towerChipTextActive: { color: "#fff", fontFamily: fonts.displayBold },
   selfieBox: {
     width: 120,
     height: 120,
@@ -274,5 +274,5 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     alignItems: "center",
   },
   submitBtnDisabled: { opacity: 0.6 },
-  submitBtnText: { color: "#fff", fontSize: 16, fontFamily: fonts.bold },
+  submitBtnText: { color: "#fff", fontSize: 16, fontFamily: fonts.displayBold },
 });

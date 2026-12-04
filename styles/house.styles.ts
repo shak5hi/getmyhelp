@@ -62,7 +62,7 @@ export const houseStyles = {
   buttonText: {
     color: "#FFFFFF",
     fontSize: 16,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.displaySemibold,
   },
 
   buttonTextDisabled: {

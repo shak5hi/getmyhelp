@@ -5,7 +5,6 @@ import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { Text } from "../components/ui/Text";
-import config from "../src/config";
 import { makeLocationStyles } from "../styles/location.styles";
 import { useTheme } from "../src/ThemeContext";
 import { getToken } from "../src/api/tokenStore";

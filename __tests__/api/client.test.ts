@@ -1,4 +1,4 @@
-import { apiRequest, setUnauthorizedHandler, NetworkError, ApiError, clearSession } from "../../src/api/client";
+import { apiRequest, setUnauthorizedHandler, NetworkError, ApiError } from "../../src/api/client";
 import { setToken } from "../../src/api/tokenStore";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 

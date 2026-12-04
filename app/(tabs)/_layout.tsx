@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { fonts } from "../../constants/tokens";
 import { Tabs } from "expo-router";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import TabBar from "../../components/ui/TabBar";

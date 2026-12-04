@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { View, ScrollView, TouchableOpacity, ActivityIndicator, Switch, Alert } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
-import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import ConfirmDialog, { DialogActions, DialogMessage, DialogTitle } from "../../components/ui/ConfirmDialog";
+import { ScreenHeader } from "../../components/ui/ScreenHeader";
+import { Card } from "../../components/ui/Card";
+import PrimaryButton from "../../components/PrimaryButton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
-import config from "../../src/config";
 import { makeStyles } from "../../styles/profile.styles";
 import { useTheme } from "../../src/ThemeContext";
 import { useLanguage } from "../../src/LanguageContext";
@@ -39,28 +41,29 @@ const ProfileHeader = ({ user }: { user: UserData | null }) => {
   const initial = user?.name?.charAt(0)?.toUpperCase() || "U";
 
   return (
-    <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-      <View style={styles.headerTopRow}>
-        <Text style={styles.headerKicker}>Account</Text>
-      </View>
+    <View style={{ paddingTop: insets.top }}>
+      <ScreenHeader title="Profile" />
 
-      <View style={styles.profileRow}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initial}</Text>
+      {/* Identity as a card, like the account row at the top of iOS Settings. */}
+      <Card style={styles.profileCard}>
+        <View style={styles.profileRow}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initial}</Text>
+          </View>
+          <View style={styles.profileInfo}>
+            <Text style={styles.userName} numberOfLines={1}>{user?.name || "Guest User"}</Text>
+            <Text style={styles.userPhone}>{user?.phone || "Please log in"}</Text>
+          </View>
         </View>
-        <View style={styles.profileInfo}>
-          <Text style={styles.userName} numberOfLines={1}>{user?.name || "Guest User"}</Text>
-          <Text style={styles.userPhone}>{user?.phone || "Please log in"}</Text>
-          {!!(user?.society || user?.tower) && (
-            <View style={styles.addressBadge}>
-              <Ionicons name="location-sharp" size={11} color={theme.accent} />
-              <Text style={styles.userAddress} numberOfLines={1}>
-                {[user.society, user.tower].filter(Boolean).join("  ·  ")}
-              </Text>
-            </View>
-          )}
-        </View>
-      </View>
+        {!!(user?.society || user?.tower) && (
+          <View style={styles.addressRow}>
+            <Ionicons name="location" size={13} color={theme.textTertiary} />
+            <Text style={styles.userAddress} numberOfLines={1}>
+              {[user.society, user.tower].filter(Boolean).join("  ·  ")}
+            </Text>
+          </View>
+        )}
+      </Card>
     </View>
   );
 };
@@ -294,7 +297,7 @@ export default function ProfileScreen() {
             title="Push Notifications"
             right={
               <Switch
-                trackColor={{ false: theme.surfaceAlt, true: theme.success }}
+                trackColor={{ false: theme.surfaceAlt, true: theme.accent }}
                 thumbColor="#FFFFFF"
                 onValueChange={togglePush}
                 value={pushEnabled}
@@ -340,10 +343,9 @@ export default function ProfileScreen() {
         <SectionCard>
           <MenuItem
             icon="log-out-outline"
-            title="Logout"
+            title="Log out"
             danger
             showChevron={false}
-            isLast
             onPress={handleLogout}
           />
           <MenuItem
@@ -364,35 +366,23 @@ export default function ProfileScreen() {
 
       {/* DELETE ACCOUNT DIALOG */}
       <ConfirmDialog visible={deleteModalVisible} onClose={() => setDeleteModalVisible(false)}>
-        <Text style={{ fontSize: 18, fontWeight: "600", color: theme.text, marginBottom: 12 }}>Delete Account</Text>
-        <Text style={{ fontSize: 14, color: theme.textSecondary, marginBottom: 20, lineHeight: 20 }}>
+        <DialogTitle>Delete account</DialogTitle>
+        <DialogMessage>
           This action is permanent. All your personal data will be deleted. Visitor logs are retained as society records.
           Type &quot;DELETE&quot; to confirm.
-        </Text>
+        </DialogMessage>
         <TextInput
-          style={{ borderWidth: 1, borderColor: theme.border, borderRadius: 8, padding: 12, color: theme.text, marginBottom: 20 }}
+          style={styles.dialogInput}
           placeholder="DELETE"
           placeholderTextColor={theme.textTertiary}
           onChangeText={setDeleteConfirmText}
           value={deleteConfirmText}
           autoCapitalize="characters"
         />
-        <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 12 }}>
-          <TouchableOpacity onPress={() => setDeleteModalVisible(false)} style={{ padding: 12 }}>
-            <Text style={{ color: theme.textSecondary, fontWeight: "500" }}>Cancel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={handleDeleteAccount}
-            disabled={deleting}
-            style={{ padding: 12, backgroundColor: theme.danger, borderRadius: 8, marginLeft: 8 }}
-          >
-            {deleting ? (
-              <ActivityIndicator size="small" color="#FFF" />
-            ) : (
-              <Text style={{ color: "#FFF", fontWeight: "600" }}>Delete</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+        <DialogActions>
+          <PrimaryButton title="Cancel" variant="ghost" size="md" onPress={() => setDeleteModalVisible(false)} />
+          <PrimaryButton title="Delete" variant="danger" size="md" onPress={handleDeleteAccount} loading={deleting} />
+        </DialogActions>
       </ConfirmDialog>
 
     </View>

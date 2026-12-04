@@ -17,6 +17,9 @@ import SegmentedControl from "../../components/ui/SegmentedControl";
 import { TransactionCard } from "../../components/society/TransactionCard";
 import { TicketCard } from "../../components/society/TicketCard";
 import { Skeleton } from "../../components/ui/Skeleton";
+import { ScreenHeader } from "../../components/ui/ScreenHeader";
+import ExpandableFab, { FabAction } from "../../components/ui/ExpandableFab";
+import PrimaryButton from "../../components/PrimaryButton";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { useFeature } from "../../src/FeatureContext";
@@ -220,7 +223,7 @@ export default function SocietyScreen() {
     return (
       <>
         {tabs.length > 1 && (
-          <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }}>
+          <View style={{ paddingTop: 4, paddingBottom: 8 }}>
             <SegmentedControl
               segments={tabs.map((t) => t.label)}
               value={tabs.findIndex((t) => t.key === activeTab)}
@@ -273,7 +276,7 @@ export default function SocietyScreen() {
   };
 
   const renderLoading = () => (
-    <View style={{ padding: 20 }}>
+    <View style={{ paddingTop: 4 }}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Skeleton key={i} height={80} style={{ marginBottom: 12, borderRadius: 16 }} />
       ))}
@@ -309,11 +312,7 @@ export default function SocietyScreen() {
   return (
     <SafeAreaView edges={["top", "bottom"]} style={[styles.container, { backgroundColor: theme.bg }]}>
       {/* Fixed top header */}
-      <View style={{ paddingHorizontal: 20, paddingTop: 26, paddingBottom: 8, backgroundColor: theme.bg }}>
-        <Text style={{ fontSize: 26, fontFamily: fonts.extrabold, color: theme.text, letterSpacing: -0.5 }}>
-          Society
-        </Text>
-      </View>
+      <ScreenHeader title="Society" />
 
       <FlatList
         data={loading ? [] : data}
@@ -372,14 +371,14 @@ export default function SocietyScreen() {
         }
       />
 
+      {/* Same FAB as the Community forum, so "create" looks the same on every tab. */}
       {activeTab === "tickets" && ticketsEnabled && !loading && (
-        <TouchableOpacity
-          style={styles.fab}
-          onPress={() => router.push("/society/create-ticket")}
-          activeOpacity={0.85}
-        >
-          <Ionicons name="add" size={32} color={theme.onAccent} />
-        </TouchableOpacity>
+        <ExpandableFab
+          style={{ bottom: 28 }}
+          actions={[
+            { key: "new-ticket", icon: "add", label: "New ticket", onPress: () => router.push("/society/create-ticket") },
+          ] as FabAction[]}
+        />
       )}
 
       {/* Transaction Detail Sheet */}
@@ -389,7 +388,12 @@ export default function SocietyScreen() {
       >
         <View style={styles.modalHeader}>
           <Text style={styles.modalTitle}>Transaction Details</Text>
-          <TouchableOpacity onPress={() => setSelectedTransaction(null)}>
+          <TouchableOpacity
+            onPress={() => setSelectedTransaction(null)}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+          >
             <Ionicons name="close" size={24} color={theme.textTertiary} />
           </TouchableOpacity>
         </View>
@@ -404,7 +408,7 @@ export default function SocietyScreen() {
             <Text style={styles.modalLabel}>Amount</Text>
             <Text style={[
               styles.modalValue,
-              { fontFamily: fonts.bold, fontSize: 24 },
+              { fontFamily: fonts.displayBold, fontSize: 24 },
               selectedTransaction?.type === "income" ? styles.incomeAmount : styles.expenseAmount
             ]}>
               {selectedTransaction?.type === "income" ? "+" : "-"} ₹{Math.abs(selectedTransaction?.amount || 0).toLocaleString()}
@@ -456,12 +460,12 @@ export default function SocietyScreen() {
             </View>
           )}
 
-          <TouchableOpacity
-            style={styles.closeButton}
+          <PrimaryButton
+            title="Close"
+            variant="ghost"
             onPress={() => setSelectedTransaction(null)}
-          >
-            <Text style={styles.closeButtonText}>Close</Text>
-          </TouchableOpacity>
+            style={{ marginTop: 8 }}
+          />
         </ScrollView>
       </BottomSheet>
     </SafeAreaView>

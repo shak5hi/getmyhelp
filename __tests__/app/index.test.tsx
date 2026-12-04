@@ -4,7 +4,6 @@ import HomeScreen from "../../app/index";
 import { getToken } from "../../src/api/tokenStore";
 import { apiGet } from "../../src/api/client";
 import { useRouter } from "expo-router";
-import { lightTheme } from "../../constants/themes";
 
 jest.mock("expo-router", () => ({
   useRouter: jest.fn(),

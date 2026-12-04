@@ -35,7 +35,7 @@ export const makeSocietyDetectedStyles = (t: Theme) =>
 
     title: {
       fontSize: 24,
-      fontFamily: fonts.bold,
+      fontFamily: fonts.displayBold,
       color: t.text,
       marginBottom: 8,
     },
@@ -70,7 +70,7 @@ export const makeSocietyDetectedStyles = (t: Theme) =>
     retryButtonText: {
       color: t.onAccent,
       fontSize: 14,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
     },
 
     scrollView: { flex: 1 },
@@ -103,7 +103,7 @@ export const makeSocietyDetectedStyles = (t: Theme) =>
 
     societyName: {
       fontSize: 16,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
       color: t.text,
       marginBottom: 6,
     },
@@ -146,7 +146,7 @@ export const makeSocietyDetectedStyles = (t: Theme) =>
     continueButtonText: {
       color: t.onAccent,
       fontSize: 16,
-      fontFamily: fonts.semibold,
+      fontFamily: fonts.displaySemibold,
     },
 
     continueButtonTextDisabled: { color: t.textTertiary },

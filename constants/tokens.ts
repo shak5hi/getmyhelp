@@ -1,76 +1,6 @@
 import { TextStyle } from "react-native";
 
 /**
- * Brand palette (source colors).
- *   Raunak        primary actions, buttons, links, active states
- *   Bougainvillea highlights, badges, promotions
- *   Dhoop         warnings, notifications, warm accents
- *   Phatak        secondary actions, info states
- *   Deewar        text / on-dark foreground
- *   Syahi         deep background base
- */
-export const palette = {
-  raunak: "#9D5CFF", // brightened purple that glows on a dark canvas
-  raunakDeep: "#7B2FD1",
-  bougainvillea: "#F25CAE",
-  dhoop: "#FFD43B",
-  phatak: "#22C0D4",
-  deewar: "#FFFFFF",
-  syahi: "#1A0E1F",
-};
-
-/**
- * DARK THEME. Background is near-black with a faint purple cast (Syahi-derived);
- * cards are a lifted dark surface. Accent is a vibrant purple. Each role is solid.
- */
-export const colors = {
-  /* Brand — primary (mirrors dark theme in constants/themes.ts) */
-  accent: "#6E56F7",
-  accentLight: "#1C1830",
-  accentMid: "#3C2A5C",
-
-  /* Highlight */
-  highlight: palette.bougainvillea,
-  highlightLight: "#2E1726",
-
-  /* Secondary — info */
-  secondary: palette.phatak,
-  secondaryLight: "#0F2A2E",
-
-  /* Warm accent */
-  warning: palette.dhoop,
-  warningLight: "#2C2410",
-  warningText: palette.dhoop,
-
-  /* Surfaces */
-  background: "#0D0D0D",
-  surface: "#202020",
-  surfaceAlt: "#2A2A2A",
-
-  /* Text */
-  textPrimary: "#FFFFFF",
-  textSecondary: "#A1A1AA",
-  textTertiary: "#6E6E76",
-  textInverse: "#0D0D0D",
-
-  /* Lines */
-  border: "#2A2A2A",
-  divider: "#232323",
-
-  /* Functional (palette-aligned) */
-  success: palette.phatak,
-  successLight: "#0F2A2E",
-  danger: palette.bougainvillea,
-  dangerLight: "#2E1726",
-  info: palette.phatak,
-  infoLight: "#0F2A2E",
-
-  /* Legacy keys (kept solid; no gradients used anywhere) */
-  gradientStart: palette.raunak,
-  gradientEnd: palette.raunak,
-};
-
-/**
  * Typeface families (loaded in app/_layout).
  *   Inter      — UI / body: minimal, neutral, legible at small sizes.
  *   Newsreader — editorial serif for big greetings & display moments.
@@ -147,7 +77,7 @@ export const shadows = {
     elevation: 8,
   },
   accent: {
-    shadowColor: palette.raunak,
+    shadowColor: "#7C3AED",
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.4,
     shadowRadius: 20,
@@ -155,14 +85,30 @@ export const shadows = {
   },
 };
 
-/** Typography system — Plus Jakarta Sans, deliberate scale + weight contrast. */
-export const typography: Record<string, TextStyle> = {
-  display: { fontFamily: fonts.extrabold, fontSize: 32, letterSpacing: -0.8, color: colors.textPrimary },
-  h1: { fontFamily: fonts.extrabold, fontSize: 26, letterSpacing: -0.6, color: colors.textPrimary },
-  h2: { fontFamily: fonts.bold, fontSize: 20, letterSpacing: -0.3, color: colors.textPrimary },
-  title: { fontFamily: fonts.bold, fontSize: 16, letterSpacing: -0.1, color: colors.textPrimary },
-  bodyStrong: { fontFamily: fonts.semibold, fontSize: 14, color: colors.textPrimary },
-  body: { fontFamily: fonts.medium, fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
-  label: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 0.6, color: colors.textTertiary },
-  caption: { fontFamily: fonts.medium, fontSize: 12, color: colors.textTertiary },
+/**
+ * Type scale. One set of sizes for the whole app, in Plus Jakarta Sans (the
+ * display face the dashboard established), with Inter kept for long body copy.
+ * Colour-free on purpose: pair with a theme colour at the call site, so every
+ * style here works in light and dark.
+ *
+ *   largeTitle  screen titles (tab roots)
+ *   title       card / sheet / dialog titles, profile name
+ *   headline    section headers, list-row titles
+ *   body        default reading text
+ *   callout     secondary row text, subtitles
+ *   caption     metadata, timestamps
+ *   overline    small uppercase labels ("TODAY · MONDAY")
+ */
+export const type: Record<
+  "largeTitle" | "title" | "headline" | "body" | "callout" | "caption" | "overline" | "button",
+  TextStyle
+> = {
+  largeTitle: { fontFamily: fonts.displayExtrabold, fontSize: 28, lineHeight: 34, letterSpacing: -0.8 },
+  title: { fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 26, letterSpacing: -0.4 },
+  headline: { fontFamily: fonts.displayBold, fontSize: 16, lineHeight: 22, letterSpacing: -0.3 },
+  body: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 22 },
+  callout: { fontFamily: fonts.displayMedium, fontSize: 13, lineHeight: 18, letterSpacing: -0.1 },
+  caption: { fontFamily: fonts.displayMedium, fontSize: 12, lineHeight: 16 },
+  overline: { fontFamily: fonts.displaySemibold, fontSize: 11, lineHeight: 14, letterSpacing: 1.1, textTransform: "uppercase" },
+  button: { fontFamily: fonts.displayBold, fontSize: 15, letterSpacing: -0.2 },
 };

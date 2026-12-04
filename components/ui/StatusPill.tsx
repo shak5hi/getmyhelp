@@ -86,5 +86,5 @@ const makeStyles = (_t: Theme) =>
       paddingVertical: 4,
       alignSelf: "flex-start",
     },
-    label: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 0.1 },
+    label: { fontFamily: fonts.displaySemibold, fontSize: 12, letterSpacing: 0.1 },
   });

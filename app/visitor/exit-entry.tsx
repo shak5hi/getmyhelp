@@ -1,10 +1,10 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { fonts } from "../../constants/tokens";
-import { useEffect, useState } from "react";
+import { useEffect, useState , useMemo } from "react";
 import { ActivityIndicator, Alert, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useMemo } from "react";
+
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { getVisitorDetail, markVisitorExit } from "../../src/api/visitorApi";
@@ -77,16 +77,16 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   container: { flex: 1, backgroundColor: t.bg, padding: 20 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   card: { backgroundColor: t.card, borderRadius: 12, padding: 16, marginBottom: 24 },
-  name: { fontSize: 18, fontFamily: fonts.bold, color: t.text, marginBottom: 4 },
+  name: { fontSize: 18, fontFamily: fonts.displayBold, color: t.text, marginBottom: 4 },
   info: { fontSize: 14, color: t.textSecondary, marginBottom: 2 },
-  status: { fontSize: 14, fontFamily: fonts.semibold, marginTop: 8 },
+  status: { fontSize: 14, fontFamily: fonts.displaySemibold, marginTop: 8 },
   exitBtn: {
     backgroundColor: t.accent,
     borderRadius: 10,
     paddingVertical: 14,
     alignItems: "center",
   },
-  exitBtnText: { color: "#fff", fontFamily: fonts.bold, fontSize: 16 },
+  exitBtnText: { color: "#fff", fontFamily: fonts.displayBold, fontSize: 16 },
   resultBox: { borderRadius: 12, padding: 20, alignItems: "center" },
-  resultText: { fontSize: 16, fontFamily: fonts.semibold },
+  resultText: { fontSize: 16, fontFamily: fonts.displaySemibold },
 });
