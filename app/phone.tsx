@@ -1,6 +1,6 @@
 import { getAuth, signInWithPhoneNumber } from "@react-native-firebase/auth";
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -25,6 +25,15 @@ export default function PhoneScreen() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Dev/test builds: bypass reCAPTCHA/Play Integrity so Firebase test numbers
+  // work on locally-signed APKs (SHA not registered in Firebase). Set on mount,
+  // not in the tap handler: the setter crosses to native asynchronously, and set
+  // right before signInWithPhoneNumber the first request after launch could go
+  // out without it and fail with auth/missing-client-identifier.
+  useEffect(() => {
+    if (DISABLE_APP_VERIFICATION) getAuth().settings.appVerificationDisabledForTesting = true;
+  }, []);
+
   const handlePhoneChange = (text: string) => {
     const digitsOnly = text.replace(/[^0-9]/g, "");
     setPhone(digitsOnly);
@@ -43,8 +52,7 @@ export default function PhoneScreen() {
 
       const phoneWithCode = `+91${phone}`;
 
-      // Dev/test builds: bypass reCAPTCHA/Play Integrity so Firebase test
-      // numbers work on locally-signed APKs (SHA not registered in Firebase).
+      // Re-asserted in case the screen was restored without a fresh mount.
       if (DISABLE_APP_VERIFICATION) {
         getAuth().settings.appVerificationDisabledForTesting = true;
       }
