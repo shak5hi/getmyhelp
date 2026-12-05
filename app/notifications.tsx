@@ -93,7 +93,9 @@ export default function NotificationsScreen() {
       decrement();
       try { await markNotificationRead(item.id); } catch {}
     }
-    if (item.link_type === "forum_post") {
+    if (item.link_type === "invoice" && item.link_id) {
+      router.push(`/invoices/${item.link_id}`);
+    } else if (item.link_type === "forum_post") {
       router.push(`/community/forum-thread?id=${item.link_id}`);
     } else if (item.link_type === "announcement") {
       router.push(`/community/announcement-detail?id=${item.link_id}`);

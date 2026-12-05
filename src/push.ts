@@ -192,7 +192,10 @@ export function routeFromPushData(data: Record<string, string> | undefined): voi
   const linkType = data.link_type;
   const linkId = data.link_id;
 
-  if (linkType === "announcement" && linkId) {
+  if (linkType === "invoice" && linkId) {
+    // Every billing notification (plan assigned, reminder, cancelled, paid…).
+    router.push(`/invoices/${linkId}`);
+  } else if (linkType === "announcement" && linkId) {
     router.push(`/community/announcement-detail?id=${linkId}`);
   } else if (linkType === "forum_post" && linkId) {
     router.push(`/community/forum-thread?id=${linkId}`);

@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { useFocusEffect } from "expo-router";
-import { View, ScrollView, ActivityIndicator, Alert } from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
+import { View, ScrollView, ActivityIndicator, Alert, Pressable } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import ConfirmDialog, { DialogActions, DialogMessage, DialogTitle } from "../../components/ui/ConfirmDialog";
 import { ScreenHeader } from "../../components/ui/ScreenHeader";
@@ -12,11 +12,13 @@ import { Ionicons } from "@expo/vector-icons";
 import {
   getAvailablePlans,
   getMySubscriptions,
-  selectSubscription,
   requestSubscriptionCancellation,
   requestAbsenceCredit,
 } from "../../src/api/subscriptionApi";
 import { errorMessage } from "../../src/api/client";
+import { checkoutPlan, getInvoices, payInvoice, PendingInvoice } from "../../src/api/billingApi";
+import { usePayment } from "../../src/usePayment";
+import { rupees, shortDate } from "../../src/billingCopy";
 import { makeStyles } from "../../styles/subscriptions.styles";
 import { fonts } from "../../constants/tokens";
 import { useTheme } from "../../src/ThemeContext";
@@ -31,6 +33,8 @@ export default function SubscriptionsScreen() {
   const [currentSubscriptions, setCurrentSubscriptions] = useState<any[]>([]);
   const [availablePlans, setAvailablePlans] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [unpaid, setUnpaid] = useState<{ count: number; amount: number }>({ count: 0, amount: 0 });
+  const router = useRouter();
 
   // Maid-absence credit request modal
   const [absenceSubId, setAbsenceSubId] = useState<string | null>(null);
@@ -46,9 +50,9 @@ export default function SubscriptionsScreen() {
     }, [])
   );
 
-  const fetchSubscriptionData = async () => {
+  const fetchSubscriptionData = async (quiet = false) => {
     try {
-      setLoading(true);
+      if (!quiet) setLoading(true);
 
       // 1. Fetch current subscriptions for this customer
       const subData = await getMySubscriptions();
@@ -56,6 +60,12 @@ export default function SubscriptionsScreen() {
       console.log("🔬 SUB object keys:", JSON.stringify(allSubs[0] ?? {}, null, 2));
       const activeSubs = allSubs.filter((s: any) => s.status === "active" || s.status === "pending_payment");
       setCurrentSubscriptions(activeSubs);
+
+      // Unpaid invoices, for the Invoices row's badge. Not critical: a failure
+      // here must not blank the plans.
+      getInvoices("pending", 1, 1)
+        .then((inv) => setUnpaid({ count: inv?.pending_count ?? 0, amount: inv?.pending_amount ?? 0 }))
+        .catch(() => {});
 
       // 2. Fetch available plans
       const plansData = await getAvailablePlans();
@@ -70,36 +80,34 @@ export default function SubscriptionsScreen() {
     }
   };
 
+  // After a payment, refresh in place rather than flashing the full-screen spinner.
+  const { pay, busy } = usePayment(useCallback(() => fetchSubscriptionData(true), []));
+
   const handleAddSubscription = (planId?: string, planName?: string) => {
     if (!planId) return;
 
-    // Guard against duplicate active subscriptions: the customer already has an
-    // ongoing plan, so block a second one instead of silently creating it.
-    if (currentSubscriptions.length > 0) {
+    // A live plan blocks a new one (the server answers 422). An unpaid one
+    // doesn't: picking another plan cancels its invoice and starts a new one.
+    const live = currentSubscriptions.filter((sub) => sub.status === "active");
+    if (live.length > 0) {
       Alert.alert(
         "Active Plan Exists",
         "You already have an active subscription. Please cancel it before subscribing to a new plan."
       );
       return;
     }
+    const unpaid = currentSubscriptions.find(
+      (sub) => sub.status === "pending_payment" && (sub.plan_id ?? sub.plan?.id) !== planId
+    );
 
     Alert.alert(
       "Subscribe",
-      `Are you sure you want to subscribe to ${planName || "this plan"}?`,
+      unpaid
+        ? `This replaces your unpaid ${planLabel(unpaid)}. Continue to payment for ${planName || "this plan"}?`
+        : `Continue to payment for ${planName || "this plan"}? Your plan starts as soon as it's paid.`,
       [
         { text: "Cancel", style: "cancel" },
-        { 
-          text: "Confirm", 
-          onPress: async () => {
-             try {
-               const response = await selectSubscription(planId);
-               Alert.alert("Success", response?.message ?? "Subscribed.");
-               fetchSubscriptionData(); // Refresh list
-             } catch (err) {
-               Alert.alert("Error", errorMessage(err, "Failed to subscribe"));
-             }
-          }
-        }
+        { text: "Continue", onPress: () => pay(`plan:${planId}`, () => checkoutPlan(planId)) },
       ]
     );
   };
@@ -186,17 +194,25 @@ export default function SubscriptionsScreen() {
             const renewal = resolveRenewalInfo(sub);
             const hasRenewalInfo =
               renewal.endDate != null || renewal.daysRemaining != null || renewal.autoRenew != null;
+            const awaitingPayment = sub.status === "pending_payment";
+            const owed: PendingInvoice | null = sub.pending_invoice ?? null;
 
             return (
             <View key={sub.id || index} style={styles.activeCard}>
               <View style={styles.activeCardHeader}>
                 <StatusPill
-                  tone={!sub.status || sub.status === "active" ? "success" : "neutral"}
-                  label={sub.status ? sub.status.charAt(0).toUpperCase() + sub.status.slice(1) : "Active"}
+                  tone={awaitingPayment ? "warning" : !sub.status || sub.status === "active" ? "success" : "neutral"}
+                  label={
+                    awaitingPayment
+                      ? "Awaiting payment"
+                      : sub.status
+                        ? sub.status.charAt(0).toUpperCase() + sub.status.slice(1)
+                        : "Active"
+                  }
                 />
               </View>
 
-              <Text style={styles.planName}>{sub.plan?.name || "Custom Plan"}</Text>
+              <Text style={styles.planName}>{planLabel(sub)}</Text>
               <Text style={styles.planPrice}>
                 ₹{sub.amount_paid || sub.plan?.base_price || "—"} / month
               </Text>
@@ -205,6 +221,15 @@ export default function SubscriptionsScreen() {
                   flag, show it plainly rather than leaving the plan's end date
                   a mystery. If it gives us none of them, say so instead of
                   silently showing nothing. */}
+              {/* An unpaid plan's dates are placeholders: the term starts on payment. */}
+              {awaitingPayment ? (
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10 }}>
+                  <Ionicons name="hourglass-outline" size={13} color={theme.textSecondary} />
+                  <Text style={{ fontSize: 12.5, color: theme.textSecondary, fontFamily: fonts.medium }}>
+                    Starts after payment
+                  </Text>
+                </View>
+              ) : (
               <View style={{ marginTop: 10, marginBottom: 4, gap: 4 }}>
                 {renewal.endDate && (
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -244,7 +269,31 @@ export default function SubscriptionsScreen() {
                   </Text>
                 )}
               </View>
+              )}
 
+              {/* WHAT'S OWED — a new plan, renewal or plan change waiting on payment. */}
+              {owed && (
+                <View style={[styles.owedBox, owed.is_overdue && styles.owedBoxOverdue]}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={[styles.owedTitle, owed.is_overdue && { color: theme.danger }]}>
+                      Pay {rupees(owed.total_amount)}
+                      {owed.due_date ? (owed.is_overdue ? " · overdue" : ` by ${shortDate(owed.due_date)}`) : ""}
+                    </Text>
+                    <Text style={styles.owedSub} numberOfLines={2}>
+                      {owed.description || owed.invoice_number}
+                    </Text>
+                  </View>
+                  <PrimaryButton
+                    title="Pay"
+                    size="md"
+                    onPress={() => pay(owed.id, () => payInvoice(owed.id))}
+                    loading={busy === owed.id}
+                    disabled={!!busy && busy !== owed.id}
+                  />
+                </View>
+              )}
+
+              {!awaitingPayment && (
               <View style={styles.actionRow}>
                 <PrimaryButton
                   title="Report absence"
@@ -262,10 +311,35 @@ export default function SubscriptionsScreen() {
                   style={{ flex: 1 }}
                 />
               </View>
+              )}
             </View>
             );
           })
         )}
+
+        {/* --- INVOICES --- */}
+        <Pressable
+          onPress={() => router.push("/invoices")}
+          style={({ pressed }) => [styles.invoicesRow, pressed && { opacity: 0.7 }]}
+          accessibilityRole="button"
+          accessibilityLabel={unpaid.count ? `Invoices, ${unpaid.count} unpaid` : "Invoices"}
+        >
+          <Ionicons name="receipt-outline" size={20} color={theme.text} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.invoicesTitle}>Invoices</Text>
+            <Text style={styles.invoicesSub}>
+              {unpaid.count
+                ? `${unpaid.count} unpaid · ${rupees(unpaid.amount)} due`
+                : "Payments, receipts and PDFs"}
+            </Text>
+          </View>
+          {!!unpaid.count && (
+            <View style={styles.invoicesBadge}>
+              <Text style={styles.invoicesBadgeText}>{unpaid.count}</Text>
+            </View>
+          )}
+          <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+        </Pressable>
 
         {/* --- SECTION: AVAILABLE PLANS --- */}
         <SectionHeader title="Available plans" style={styles.section} />
@@ -285,6 +359,8 @@ export default function SubscriptionsScreen() {
               <PrimaryButton
                 title="Subscribe"
                 variant="secondary"
+                loading={busy === `plan:${plan.id}`}
+                disabled={!!busy && busy !== `plan:${plan.id}`}
                 onPress={() => handleAddSubscription(plan.id, plan.name)}
                 style={styles.subscribeButton}
               />
@@ -332,3 +408,5 @@ export default function SubscriptionsScreen() {
     </SafeAreaView>
   );
 }
+
+const planLabel = (sub: any): string => sub?.plan?.name || sub?.plan_name || "Custom Plan";

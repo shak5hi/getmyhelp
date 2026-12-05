@@ -6,8 +6,9 @@ export const getAvailablePlans = async () =>
 export const getMySubscriptions = async () =>
   apiGet("/customer/subscriptions");
 
-export const selectSubscription = async (planId: string) =>
-  apiPost("/customer/select-subscription", { plan_id: planId });
+// Subscribing goes through checkout now (billingApi.checkoutPlan): the old
+// /customer/select-subscription creates an unpaid subscription and a Razorpay
+// order that nothing would ever pay.
 
 export const requestSubscriptionCancellation = async (subId: string, reason?: string) =>
   apiPost(`/customer/subscriptions/${subId}/cancel-request`, { reason: reason ?? null });
