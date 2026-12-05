@@ -10,6 +10,7 @@ import {
   markAllNotificationsRead,
 } from "../src/api/communityApi";
 import { useNotifications } from "../src/NotificationContext";
+import { isHeldBack, MODULES } from "../src/featureRegistry";
 import { radii, fonts } from "../constants/tokens";
 import { useTheme } from "../src/ThemeContext";
 import { Theme } from "../constants/themes";
@@ -95,6 +96,11 @@ export default function NotificationsScreen() {
     }
     if (item.link_type === "invoice" && item.link_id) {
       router.push(`/invoices/${item.link_id}`);
+    } else if (
+      (["forum_post", "announcement", "poll"].includes(item.link_type) && isHeldBack(MODULES.community)) ||
+      ((item.link_type === "visitor" || item.type === "visitor_approval_request") && isHeldBack(MODULES.visitors))
+    ) {
+      // Held back this release: the notification is marked read, nothing to open.
     } else if (item.link_type === "forum_post") {
       router.push(`/community/forum-thread?id=${item.link_id}`);
     } else if (item.link_type === "announcement") {

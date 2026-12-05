@@ -27,6 +27,17 @@ export const MODULES = {
 export type ModuleKey = (typeof MODULES)[keyof typeof MODULES];
 
 /**
+ * Held back from this release, whatever the server enables. These modules
+ * read as disabled everywhere (tabs, dashboard actions, guards, the visitor
+ * approval popup, notification deep links). Empty the list to bring them back.
+ */
+export const HELD_BACK_MODULES: readonly string[] = [MODULES.community, MODULES.visitors];
+export const isHeldBack = (key: string) => HELD_BACK_MODULES.includes(key);
+
+/** Resident tabs hidden this release that no module controls. */
+export const HELD_BACK_TABS: readonly string[] = ["society"];
+
+/**
  * Resident bottom-tab → required module. Tabs not listed (dashboard, society,
  * profile) are always available. A tab whose module is disabled is removed from
  * the bar (and deep-linking blocked) via `href: null`.

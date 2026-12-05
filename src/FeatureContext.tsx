@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { isHeldBack } from "./featureRegistry";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { apiGet, ENABLED_MODULES_KEY } from "./api/client";
 import { getToken } from "./api/tokenStore";
@@ -180,6 +181,7 @@ export const FeatureProvider = ({ children }: { children: React.ReactNode }) => 
  */
 export const useFeature = (key: string): boolean => {
   const { modules, ready } = useContext(FeatureContext);
+  if (isHeldBack(key)) return false;
   if (!ready) return true;
   return modules[key] ?? false;
 };

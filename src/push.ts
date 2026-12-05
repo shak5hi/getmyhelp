@@ -10,6 +10,7 @@ import {
   unregisterDeviceToken,
 } from "./api/deviceTokenApi";
 import { getPushEnabled } from "./preferences";
+import { isHeldBack, MODULES } from "./featureRegistry";
 import { getToken } from "./api/tokenStore";
 
 /**
@@ -195,6 +196,10 @@ export function routeFromPushData(data: Record<string, string> | undefined): voi
   if (linkType === "invoice" && linkId) {
     // Every billing notification (plan assigned, reminder, cancelled, paid…).
     router.push(`/invoices/${linkId}`);
+  } else if (["announcement", "forum_post", "poll"].includes(linkType) && isHeldBack(MODULES.community)) {
+    router.push("/notifications");
+  } else if (linkType === "visitor" && isHeldBack(MODULES.visitors)) {
+    router.push("/notifications");
   } else if (linkType === "announcement" && linkId) {
     router.push(`/community/announcement-detail?id=${linkId}`);
   } else if (linkType === "forum_post" && linkId) {
