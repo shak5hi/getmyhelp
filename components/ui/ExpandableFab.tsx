@@ -97,7 +97,7 @@ export default function ExpandableFab({
             <Ionicons
               name={rest.length > 0 && open ? "close" : primary.icon}
               size={rest.length > 0 ? 22 : 16}
-              color={theme.onAccent}
+              color={"#FFFFFF"}
             />
             {rest.length === 0 && <Text style={s.primaryLabel}>{primary.label}</Text>}
           </LinearGradient>
@@ -185,7 +185,7 @@ const makeStyles = (t: Theme) =>
     primaryLabel: {
       fontFamily: fonts.displayBold,
       fontSize: 14,
-      color: t.onAccent,
+      color: "#FFFFFF",
       letterSpacing: -0.2,
     },
     miniWrap: {
