@@ -31,7 +31,9 @@ export type ModuleKey = (typeof MODULES)[keyof typeof MODULES];
  * read as disabled everywhere (tabs, dashboard actions, guards, the visitor
  * approval popup, notification deep links). Empty the list to bring them back.
  */
-export const HELD_BACK_MODULES: readonly string[] = [MODULES.community, MODULES.visitors];
+// Tickets lived on the Society tab; Help & Support (app/help.tsx) says how to
+// reach the society instead.
+export const HELD_BACK_MODULES: readonly string[] = [MODULES.community, MODULES.visitors, MODULES.tickets];
 export const isHeldBack = (key: string) => HELD_BACK_MODULES.includes(key);
 
 /** Resident tabs hidden this release that no module controls. */

@@ -136,6 +136,7 @@ function RootNavigator() {
       <Stack.Screen name="assignment-details" options={{ headerTitle: "Assignment Details" }} />
       <Stack.Screen name="attendance-history" options={{ headerTitle: "Attendance History" }} />
       <Stack.Screen name="notifications" options={{ headerTitle: "Notifications" }} />
+      <Stack.Screen name="help" options={{ headerTitle: "Help & Support" }} />
       <Stack.Screen name="invoices/index" options={{ headerTitle: "Invoices" }} />
       <Stack.Screen name="invoices/[id]" options={{ headerTitle: "Invoice" }} />
       <Stack.Screen name="community/announcement-detail" options={{ headerTitle: "Announcement" }} />

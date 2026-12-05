@@ -335,7 +335,7 @@ export default function ProfileScreen() {
             icon="help-buoy-outline"
             title="Help & Support"
             isLast
-            onPress={() => router.push("/society/create-ticket")}
+            onPress={() => router.push("/help")}
           />
         </SectionCard>
 
