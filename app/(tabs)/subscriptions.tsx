@@ -18,6 +18,7 @@ import {
 import { errorMessage } from "../../src/api/client";
 import { checkoutPlan, getInvoices, payInvoice, PendingInvoice } from "../../src/api/billingApi";
 import { usePayment } from "../../src/usePayment";
+import { useForegroundRefresh } from "../../src/useForegroundRefresh";
 import { rupees, shortDate } from "../../src/billingCopy";
 import { makeStyles } from "../../styles/subscriptions.styles";
 import { fonts } from "../../constants/tokens";
@@ -81,7 +82,9 @@ export default function SubscriptionsScreen() {
   };
 
   // After a payment, refresh in place rather than flashing the full-screen spinner.
-  const { pay, busy } = usePayment(useCallback(() => fetchSubscriptionData(true), []));
+  const quietRefresh = useCallback(() => fetchSubscriptionData(true), []);
+  const { pay, busy } = usePayment(quietRefresh);
+  useForegroundRefresh(quietRefresh);
 
   const handleAddSubscription = (planId?: string, planName?: string) => {
     if (!planId) return;

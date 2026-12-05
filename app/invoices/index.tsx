@@ -7,6 +7,7 @@ import SegmentedControl from "../../components/ui/SegmentedControl";
 import { StatusPill } from "../../components/ui/StatusPill";
 import { CustomerInvoice, getInvoices, InvoiceFilter, InvoiceList } from "../../src/api/billingApi";
 import { errorMessage } from "../../src/api/client";
+import { useForegroundRefresh } from "../../src/useForegroundRefresh";
 import { invoiceStatus, longDate, rupees } from "../../src/billingCopy";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
@@ -56,6 +57,8 @@ export default function InvoicesScreen() {
     setLoading(true);
     setItems([]);
   };
+
+  useForegroundRefresh(useCallback(() => load(filter), [filter, load]));
 
   const onRefresh = async () => {
     setRefreshing(true);

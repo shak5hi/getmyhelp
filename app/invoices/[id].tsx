@@ -17,6 +17,7 @@ import {
 } from "../../src/billingCopy";
 import { shareInvoicePdf } from "../../src/payments";
 import { usePayment } from "../../src/usePayment";
+import { useForegroundRefresh } from "../../src/useForegroundRefresh";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { fonts, radii, spacing } from "../../constants/tokens";
@@ -55,6 +56,7 @@ export default function InvoiceDetailScreen() {
   );
 
   const { pay, busy } = usePayment(load);
+  useForegroundRefresh(load);
 
   const onDownload = async () => {
     if (!invoice) return;
