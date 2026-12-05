@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -12,10 +12,15 @@ import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import TodaysHelp from "../../components/TodaysHelp";
 import ThemeToggle from "../../components/ThemeToggle";
-import { CardGrid, GridCard } from "../../components/ui/GridCard";
+import { StatusPill } from "../../components/ui/StatusPill";
+import PrimaryButton from "../../components/PrimaryButton";
 import { SectionHeader } from "../../components/ui/SectionHeader";
 import ExpandableFab, { FabAction } from "../../components/ui/ExpandableFab";
-import { daysRemainingCopy, resolveRenewalInfo } from "../../src/subscriptionCopy";
+import { resolveRenewalInfo } from "../../src/subscriptionCopy";
+import { payInvoice, PendingInvoice } from "../../src/api/billingApi";
+import { usePayment } from "../../src/usePayment";
+import { useForegroundRefresh } from "../../src/useForegroundRefresh";
+import { invoiceTypeLabel, rupees, shortDate } from "../../src/billingCopy";
 import { getMySubscriptions } from "../../src/api/subscriptionApi";
 import { getPendingApprovals } from "../../src/api/visitorApi";
 import { getMyResidence } from "../../src/api/societyApi";
@@ -64,7 +69,9 @@ export default function DashboardScreen() {
   const [image, setImage] = useState<string | null>(null);
   const [location, setLocation] = useState("");
   const [pendingCount, setPendingCount] = useState(0);
-  const [daysRemaining, setDaysRemaining] = useState<number | null>(null);
+  // undefined = not loaded yet (no card flashes in), null = no plan.
+  const [plan, setPlan] = useState<any | null | undefined>(undefined);
+  const [unpaidCount, setUnpaidCount] = useState(0);
   const [month, setMonth] = useState<MonthStats | null>(null);
 
   const load = useCallback(async () => {
@@ -119,21 +126,29 @@ export default function DashboardScreen() {
 
       if (subscriptionsEnabled) {
         try {
-          // Customer-scoped endpoint — this screen previously read an /admin route.
           const sj = await getMySubscriptions();
-          const subs = sj?.data?.items ?? [];
-          const active = subs.find((x: any) => x.status === "active") || subs[0];
-          setDaysRemaining(active ? resolveRenewalInfo(active).daysRemaining : null);
+          const subs: any[] = sj?.data?.items ?? [];
+          // The plan that matters: an active one, else one waiting on payment.
+          const current =
+            subs.find((x) => x.status === "active") ?? subs.find((x) => x.status === "pending_payment") ?? null;
+          setPlan(current);
+          setUnpaidCount(subs.filter((x) => x.pending_invoice).length);
         } catch {}
       } else {
-        setDaysRemaining(null);
+        setPlan(null);
+        setUnpaidCount(0);
       }
     } catch {}
   }, [refreshFeatures, visitorsEnabled, subscriptionsEnabled, attendanceEnabled]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  // Refetch on focus too: coming back from Plans or a payment must show it.
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load])
+  );
+  useForegroundRefresh(load);
+  const { pay, busy, resultView } = usePayment(load);
 
   const greeting = () => {
     const h = new Date().getHours();
@@ -145,30 +160,23 @@ export default function DashboardScreen() {
     .toUpperCase();
   const initials = name ? name.trim().split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase() : "?";
 
-  type Quick = {
+  type Shortcut = {
     label: string;
-    hint: string;
     icon: keyof typeof Ionicons.glyphMap;
     tint: keyof Theme["tints"];
+    badge?: number;
     onPress: () => void;
   };
-  const quick: Quick[] = [
-    visitorsEnabled && { label: "Invite guest", hint: "Pre-approve entry", icon: "person-add-outline", tint: "lilac", onPress: () => router.push("/visitor/invite") },
-    ticketsEnabled && { label: "Raise ticket", hint: "Report an issue", icon: "construct-outline", tint: "peach", onPress: () => router.push("/society/create-ticket") },
-    communityEnabled && { label: "Community", hint: "Notices & posts", icon: "chatbubbles-outline", tint: "sage", onPress: () => router.push("/(tabs)/community") },
-    attendanceEnabled && { label: "Attendance", hint: "Monthly record", icon: "calendar-outline", tint: "marigold", onPress: () => router.push("/attendance-history") },
-  ].filter(Boolean) as Quick[];
-
-  // Month tally drawn as segments: one per day of the month so far, grouped
-  // present → late → absent → not yet marked. It counts rather than fills.
-  const dayOfMonth = new Date().getDate();
-  const marked = month ? month.present + month.late + month.absent : 0;
-  const segTotal = Math.min(31, Math.max(dayOfMonth, marked));
-  const segments = month
-    ? Array.from({ length: segTotal }, (_, i) =>
-        i < month.present ? "present" : i < month.present + month.late ? "late" : i < marked ? "absent" : "empty"
-      )
-    : [];
+  // At most four, so they fit one row. Held-back modules drop out on their own.
+  const shortcuts: Shortcut[] = [
+    subscriptionsEnabled && { label: "Plans", icon: "card-outline", tint: "lilac", onPress: () => router.push("/(tabs)/subscriptions") },
+    subscriptionsEnabled && { label: "Invoices", icon: "receipt-outline", tint: "marigold", badge: unpaidCount, onPress: () => router.push("/invoices") },
+    attendanceEnabled && { label: "Attendance", icon: "calendar-outline", tint: "sage", onPress: () => router.push("/attendance-history") },
+    visitorsEnabled && { label: "Invite guest", icon: "person-add-outline", tint: "peach", onPress: () => router.push("/visitor/invite") },
+    ticketsEnabled && { label: "Raise ticket", icon: "construct-outline", tint: "peach", onPress: () => router.push("/society/create-ticket") },
+    communityEnabled && { label: "Community", icon: "chatbubbles-outline", tint: "sage", onPress: () => router.push("/(tabs)/community") },
+    { label: "Help", icon: "help-buoy-outline", tint: "peach", onPress: () => router.push("/help") },
+  ].filter(Boolean).slice(0, 4) as Shortcut[];
 
   const fabActions: FabAction[] = [
     { key: "ask-ai", icon: "sparkles", label: "Ask AI", onPress: () => router.push("/(tabs)/chatbot") },
@@ -261,60 +269,40 @@ export default function DashboardScreen() {
           </Animated.View>
         )}
 
-        {/* THIS MONTH — the attendance tally at a glance. */}
-        {attendanceEnabled && month && (
-          <Animated.View entering={FadeInDown.delay(110).duration(450)}>
-            <TouchableOpacity
-              style={s.stat}
-              activeOpacity={0.85}
-              onPress={() => router.push("/attendance-history")}
-              accessibilityRole="button"
-              accessibilityLabel={`This month: ${month.present} days present, ${month.absent} absent. Open attendance history.`}
-            >
-              <View style={s.statHead}>
-                <View style={s.statTitleRow}>
-                  <View style={s.statIcon}>
-                    <Ionicons name="calendar-clear-outline" size={15} color={theme.text} />
-                  </View>
-                  <Text style={s.statTitle}>This month</Text>
+        {/* YOUR PLAN — this release's core: what you have, when it renews,
+            and anything to pay, with Pay right here. */}
+        {subscriptionsEnabled && plan !== undefined && (
+          <Animated.View entering={FadeInDown.delay(110).duration(450)} style={s.sectionTight}>
+            {plan ? (
+              <PlanCard
+                plan={plan}
+                s={s}
+                theme={theme}
+                busy={busy}
+                onManage={() => router.push("/(tabs)/subscriptions")}
+                onPay={(inv) => pay(inv.id, () => payInvoice(inv.id))}
+              />
+            ) : (
+              <TouchableOpacity
+                style={s.emptyPlan}
+                activeOpacity={0.85}
+                onPress={() => router.push("/(tabs)/subscriptions")}
+                accessibilityRole="button"
+              >
+                <View style={[s.chip, { backgroundColor: theme.tints.lilac }]}>
+                  <Ionicons name="sparkles-outline" size={18} color={theme.accent} />
                 </View>
-                {marked > 0 && (
-                  <View style={s.statChip}>
-                    <Text style={s.statChipText}>{month.pct}% present</Text>
-                  </View>
-                )}
-              </View>
-
-              <View style={s.statFigure}>
-                <Text style={s.statValue}>{month.present}</Text>
-                <Text style={s.statOf}>/ {segTotal} days</Text>
-              </View>
-
-              <View style={s.segments}>
-                {segments.map((k, i) => (
-                  <View
-                    key={i}
-                    style={[
-                      s.segment,
-                      k === "present" && { backgroundColor: theme.accent },
-                      k === "late" && { backgroundColor: theme.highlight },
-                      k === "absent" && { backgroundColor: theme.dangerTint },
-                      k === "empty" && s.segmentEmpty,
-                    ]}
-                  />
-                ))}
-              </View>
-
-              <View style={s.legend}>
-                <Legend color={theme.accent} label={`Present ${month.present}`} s={s} />
-                {month.late > 0 && <Legend color={theme.highlight} label={`Late ${month.late}`} s={s} />}
-                <Legend color={theme.dangerTint} label={`Absent ${month.absent}`} s={s} />
-              </View>
-            </TouchableOpacity>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={s.emptyPlanTitle}>Get help at home</Text>
+                  <Text style={s.emptyPlanSub}>Pick a plan and your society assigns a helper.</Text>
+                </View>
+                <Text style={s.link}>See plans ›</Text>
+              </TouchableOpacity>
+            )}
           </Animated.View>
         )}
 
-        {/* TODAY'S HELP — the daily core. */}
+        {/* TODAY'S HELP — the daily core, with the month's tally under it. */}
         {attendanceEnabled && (
           <Animated.View entering={FadeInDown.delay(150).duration(450)} style={s.section}>
             <SectionHeader
@@ -323,49 +311,43 @@ export default function DashboardScreen() {
               onAction={() => router.push("/attendance-history")}
             />
             <TodaysHelp />
+            {month && <MonthStrip month={month} s={s} theme={theme} onPress={() => router.push("/attendance-history")} />}
           </Animated.View>
         )}
 
-        {/* PLAN — a quiet inline notice, not a card. Only when it matters. */}
-        {daysRemaining != null && daysRemaining <= 7 && (
-          <Animated.View entering={FadeInDown.delay(170).duration(400)}>
-            <TouchableOpacity
-              style={s.notice}
-              activeOpacity={0.7}
-              onPress={() => router.push("/(tabs)/subscriptions")}
-              accessibilityRole="button"
-              accessibilityLabel={`${daysRemainingCopy(daysRemaining)}. Manage subscription.`}
-            >
-              <View style={s.noticeDot} />
-              <Text style={s.noticeText}>{daysRemainingCopy(daysRemaining)}</Text>
-              <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
-            </TouchableOpacity>
-          </Animated.View>
-        )}
+        {/* SHORTCUTS — one row, icon over label. */}
+        <Animated.View entering={FadeInDown.delay(190).duration(450)} style={s.section}>
+          <SectionHeader title="Shortcuts" />
+          <View style={s.shortcuts}>
+            {shortcuts.map((q) => (
+              <TouchableOpacity
+                key={q.label}
+                style={s.shortcut}
+                activeOpacity={0.7}
+                onPress={q.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={q.badge ? `${q.label}, ${q.badge} unpaid` : q.label}
+              >
+                <View style={[s.shortcutIcon, { backgroundColor: theme.tints[q.tint] }]}>
+                  <Ionicons name={q.icon} size={20} color={theme.text} />
+                  {!!q.badge && (
+                    <View style={s.shortcutBadge}>
+                      <Text style={s.badgeText}>{q.badge}</Text>
+                    </View>
+                  )}
+                </View>
+                <Text style={s.shortcutLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                  {q.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Animated.View>
 
-        {/* QUICK ACTIONS — a 2-up grid; each tile gets one quiet tint so the
-            grid is scannable by colour without anything shouting. */}
-        {quick.length > 0 && (
-          <Animated.View entering={FadeInDown.delay(210).duration(450)} style={s.section}>
-            <SectionHeader title="Quick actions" />
-            <CardGrid>
-              {quick.map((q) => (
-                <GridCard
-                  key={q.label}
-                  icon={q.icon}
-                  label={q.label}
-                  hint={q.hint}
-                  tint={theme.tints[q.tint]}
-                  onPress={q.onPress}
-                />
-              ))}
-            </CardGrid>
-          </Animated.View>
-        )}
-
-        {/* Clearance for the floating tab bar + FAB. */}
-        <View style={{ height: 120 }} />
+        {/* Clearance for the floating tab bar + the Ask AI button above it. */}
+        <View style={{ height: chatbotEnabled ? 180 : 120 }} />
       </ScrollView>
+      {resultView}
 
       {/* AI ASSISTANT — only when the chatbot module is on. */}
       {chatbotEnabled && (
@@ -378,10 +360,174 @@ export default function DashboardScreen() {
   );
 }
 
-function Legend({ color, label, s }: { color: string; label: string; s: ReturnType<typeof makeStyles> }) {
+type S = ReturnType<typeof makeStyles>;
+
+const daysLeftCopy = (days: number) =>
+  days < 0 ? "ended" : days === 0 ? "last day" : days === 1 ? "1 day left" : `${days} days left`;
+
+/**
+ * The resident's current plan: status, how far through the term they are,
+ * and what's owed (with Pay inline). Pending-payment plans have placeholder
+ * dates, so they get "Starts once paid" instead of a term.
+ */
+function PlanCard({
+  plan,
+  s,
+  theme,
+  busy,
+  onManage,
+  onPay,
+}: {
+  plan: any;
+  s: S;
+  theme: Theme;
+  busy: string | null;
+  onManage: () => void;
+  onPay: (invoice: PendingInvoice) => void;
+}) {
+  const owed: PendingInvoice | null = plan.pending_invoice ?? null;
+  const awaiting = plan.status === "pending_payment";
+  const cancelling = (plan.open_requests ?? []).some((r: any) => r.request_type === "cancellation");
+  const { endDate, daysRemaining, autoRenew } = resolveRenewalInfo(plan);
+  const termDays = Number(plan.plan_duration_days) || null;
+  // Time left in the term, as a gauge that empties toward renewal.
+  const remaining =
+    !awaiting && daysRemaining != null && termDays
+      ? Math.min(1, Math.max(0.03, daysRemaining / termDays))
+      : null;
+  // Admin-made plan names are often slugs ("3BHK_1465_Monthly_Basic").
+  const name = (plan.plan?.name || plan.plan_name || "Your plan").replace(/_/g, " ");
+  const endLabel = endDate
+    ? endDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+    : null;
+
+  const pill = awaiting
+    ? { tone: "warning" as const, label: "Awaiting payment" }
+    : cancelling
+      ? { tone: "neutral" as const, label: "Cancellation requested" }
+      : { tone: "success" as const, label: "Active" };
+
+  return (
+    <View style={s.planCard}>
+      <View style={s.planHead}>
+        <Text style={s.overline}>YOUR PLAN</Text>
+        <StatusPill tone={pill.tone} label={pill.label} />
+      </View>
+      <Text style={s.planName} numberOfLines={2}>{name}</Text>
+
+      {awaiting ? (
+        <Text style={s.planMeta}>Starts once it&apos;s paid</Text>
+      ) : (
+        <>
+          {remaining != null && (
+            <View style={s.track} accessibilityElementsHidden>
+              <View
+                style={[
+                  s.trackFill,
+                  { width: `${remaining * 100}%` },
+                  daysRemaining != null && daysRemaining <= 5 && { backgroundColor: theme.highlight },
+                ]}
+              />
+            </View>
+          )}
+          {(endLabel || daysRemaining != null) && (
+            <Text style={s.planMeta}>
+              {endLabel ? `${cancelling || autoRenew === false ? "Ends" : "Renews"} ${endLabel}` : ""}
+              {endLabel && daysRemaining != null ? "  ·  " : ""}
+              {daysRemaining != null ? daysLeftCopy(daysRemaining) : ""}
+            </Text>
+          )}
+        </>
+      )}
+
+      {owed && (
+        <View style={[s.owed, owed.is_overdue && s.owedOverdue]}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[s.owedTitle, owed.is_overdue && { color: theme.danger }]}>
+              {rupees(owed.total_amount)}
+              {owed.is_overdue ? " · overdue" : owed.due_date ? ` · due ${shortDate(owed.due_date)}` : ""}
+            </Text>
+            <Text style={s.owedSub} numberOfLines={1}>
+              {owed.description || `${invoiceTypeLabel(owed.invoice_type)} · ${owed.invoice_number}`}
+            </Text>
+          </View>
+          <PrimaryButton
+            title="Pay"
+            size="md"
+            onPress={() => onPay(owed)}
+            loading={busy === owed.id}
+            disabled={!!busy && busy !== owed.id}
+          />
+        </View>
+      )}
+
+      <TouchableOpacity
+        style={s.planFooter}
+        onPress={onManage}
+        activeOpacity={0.6}
+        accessibilityRole="button"
+        accessibilityLabel="Manage your plan"
+      >
+        <Text style={s.link}>Manage plan</Text>
+        <Ionicons name="chevron-forward" size={15} color={theme.accent} />
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+/** This month's attendance as one stacked bar; a plain line until anything is marked. */
+function MonthStrip({
+  month,
+  s,
+  theme,
+  onPress,
+}: {
+  month: MonthStats;
+  s: S;
+  theme: Theme;
+  onPress: () => void;
+}) {
+  const marked = month.present + month.late + month.absent;
+  return (
+    <TouchableOpacity
+      style={s.month}
+      activeOpacity={0.8}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={
+        marked
+          ? `This month: ${month.present} present, ${month.late} late, ${month.absent} absent. Open attendance history.`
+          : "This month: nothing marked yet. Open attendance history."
+      }
+    >
+      <View style={s.monthHead}>
+        <Text style={s.monthTitle}>This month</Text>
+        {marked > 0 && <Text style={s.monthPct}>{month.pct}% present</Text>}
+      </View>
+      {marked === 0 ? (
+        <Text style={s.monthEmpty}>Nothing marked yet. Days fill in here as your help visits.</Text>
+      ) : (
+        <>
+          <View style={s.bar}>
+            {month.present > 0 && <View style={{ flex: month.present, backgroundColor: theme.accent }} />}
+            {month.late > 0 && <View style={{ flex: month.late, backgroundColor: theme.highlight }} />}
+            {month.absent > 0 && <View style={{ flex: month.absent, backgroundColor: theme.danger, opacity: 0.55 }} />}
+          </View>
+          <View style={s.legend}>
+            <Legend s={s} color={theme.accent} label={`Present ${month.present}`} />
+            {month.late > 0 && <Legend s={s} color={theme.highlight} label={`Late ${month.late}`} />}
+            <Legend s={s} color={theme.danger} label={`Absent ${month.absent}`} faded />
+          </View>
+        </>
+      )}
+    </TouchableOpacity>
+  );
+}
+
+function Legend({ color, label, s, faded }: { color: string; label: string; s: S; faded?: boolean }) {
   return (
     <View style={s.legendItem}>
-      <View style={[s.legendDot, { backgroundColor: color }]} />
+      <View style={[s.legendDot, { backgroundColor: color }, faded && { opacity: 0.55 }]} />
       <Text style={s.legendText}>{label}</Text>
     </View>
   );
@@ -529,75 +675,113 @@ const makeStyles = (t: Theme) =>
     },
     alertCtaText: { fontFamily: fonts.bold, fontSize: 12.5, color: t.inverse },
 
-    /* THIS MONTH */
-    stat: {
-      marginTop: 24,
+    /* SECTIONS */
+    section: { marginTop: 28 },
+    sectionTight: { marginTop: 16 },
+    overline: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.1, color: t.textTertiary },
+    link: { fontFamily: fonts.semibold, fontSize: 13.5, color: t.accent },
+    chip: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+
+    /* YOUR PLAN */
+    planCard: {
       backgroundColor: t.surface,
-      borderRadius: 12,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: t.border,
+      padding: 16,
+      paddingBottom: 6,
+    },
+    planHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+    planName: {
+      fontFamily: fonts.bold,
+      fontSize: 21,
+      lineHeight: 26,
+      letterSpacing: -0.5,
+      color: t.text,
+      marginTop: 10,
+    },
+    track: { height: 6, borderRadius: 3, backgroundColor: t.surfaceAlt, marginTop: 14, overflow: "hidden" },
+    trackFill: { height: "100%", borderRadius: 3, backgroundColor: t.accent },
+    planMeta: { fontFamily: fonts.medium, fontSize: 13, color: t.textSecondary, marginTop: 10 },
+    owed: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      marginTop: 14,
+      padding: 12,
+      borderRadius: 10,
+      backgroundColor: t.highlightTint,
+    },
+    owedOverdue: { backgroundColor: t.dangerTint },
+    owedTitle: { fontFamily: fonts.bold, fontSize: 15, color: t.text },
+    owedSub: { fontFamily: fonts.medium, fontSize: 12.5, color: t.textSecondary },
+    planFooter: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 2,
+      alignSelf: "flex-start",
+      paddingVertical: 12,
+      marginTop: 2,
+    },
+    emptyPlan: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      backgroundColor: t.surface,
+      borderRadius: 14,
       borderWidth: 1,
       borderColor: t.border,
       padding: 16,
     },
-    statHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-    statTitleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-    statIcon: {
-      width: 30,
-      height: 30,
-      borderRadius: 8,
+    emptyPlanTitle: { fontFamily: fonts.bold, fontSize: 15.5, color: t.text, letterSpacing: -0.2 },
+    emptyPlanSub: { fontFamily: fonts.medium, fontSize: 12.5, color: t.textSecondary, lineHeight: 17 },
+
+    /* THIS MONTH */
+    month: {
+      marginTop: 12,
+      backgroundColor: t.surface,
+      borderRadius: 12,
       borderWidth: 1,
       borderColor: t.border,
-      alignItems: "center",
-      justifyContent: "center",
+      padding: 14,
+      gap: 10,
     },
-    statTitle: { fontFamily: fonts.semibold, fontSize: 15, color: t.text, letterSpacing: -0.2 },
-    statChip: {
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 6,
-      backgroundColor: t.inverse,
-    },
-    statChipText: { fontFamily: fonts.semibold, fontSize: 11, color: t.onInverse },
-    statFigure: { flexDirection: "row", alignItems: "baseline", gap: 6, marginTop: 14 },
-    statValue: {
-      fontFamily: fonts.semibold,
-      fontSize: 44,
-      lineHeight: 50,
-      letterSpacing: -1.8,
-      color: t.text,
-    },
-    statOf: { fontFamily: fonts.medium, fontSize: 13.5, color: t.textTertiary },
-    segments: { flexDirection: "row", gap: 3, marginTop: 12 },
-    segment: { flex: 1, height: 26, borderRadius: 3 },
-    segmentEmpty: { borderWidth: 1, borderStyle: "dashed", borderColor: t.border },
-    legend: { flexDirection: "row", gap: 14, marginTop: 12 },
+    monthHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+    monthTitle: { fontFamily: fonts.semibold, fontSize: 14.5, color: t.text },
+    monthPct: { fontFamily: fonts.semibold, fontSize: 12.5, color: t.textSecondary },
+    monthEmpty: { fontFamily: fonts.medium, fontSize: 13, color: t.textTertiary, lineHeight: 18 },
+    bar: { flexDirection: "row", height: 8, borderRadius: 4, overflow: "hidden", gap: 2 },
+    legend: { flexDirection: "row", gap: 14 },
     legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
     legendDot: { width: 7, height: 7, borderRadius: 2 },
     legendText: { fontFamily: fonts.medium, fontSize: 12, color: t.textSecondary },
 
-    /* SECTIONS */
-    section: { marginTop: 28 },
-
-    /* PLAN NOTICE */
-    notice: {
-      flexDirection: "row",
+    /* SHORTCUTS */
+    shortcuts: { flexDirection: "row", gap: 10 },
+    shortcut: {
+      flex: 1,
       alignItems: "center",
       gap: 8,
-      marginTop: 16,
-      paddingVertical: 12,
-      paddingHorizontal: 14,
-      borderRadius: 10,
-      backgroundColor: t.warningTint,
+      paddingVertical: 14,
+      backgroundColor: t.surface,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: t.border,
     },
-    noticeDot: {
-      width: 6,
-      height: 6,
-      borderRadius: 1.5,
-      backgroundColor: t.warning,
+    shortcutIcon: { width: 42, height: 42, borderRadius: 11, alignItems: "center", justifyContent: "center" },
+    shortcutBadge: {
+      position: "absolute",
+      top: -5,
+      right: -7,
+      minWidth: 18,
+      height: 18,
+      borderRadius: 6,
+      paddingHorizontal: 4,
+      backgroundColor: t.highlight,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 2,
+      borderColor: t.surface,
     },
-    noticeText: {
-      flex: 1,
-      fontFamily: fonts.medium,
-      fontSize: 13,
-      color: t.warning,
-    },
+    shortcutLabel: { fontFamily: fonts.semibold, fontSize: 12.5, color: t.text, paddingHorizontal: 4 },
   });
