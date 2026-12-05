@@ -29,3 +29,10 @@ test("payment method labels, with Online as the fallback", () => {
   expect(paymentMethodLabel("emandate")).toBe("Online");
   expect(paymentMethodLabel(null)).toBe("Online");
 });
+
+test("fromUtc marks naive backend datetimes as UTC and leaves zoned ones alone", () => {
+  const { fromUtc } = require("../../src/billingCopy");
+  expect(fromUtc("2026-12-05T20:00:00")).toBe("2026-12-05T20:00:00Z");
+  expect(fromUtc("2026-12-05T20:00:00Z")).toBe("2026-12-05T20:00:00Z");
+  expect(fromUtc("2026-12-05T20:00:00+05:30")).toBe("2026-12-05T20:00:00+05:30");
+});

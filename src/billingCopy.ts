@@ -18,6 +18,9 @@ const toDate = (s: string) => {
   return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(s);
 };
 
+/** The backend's naive datetimes are UTC; mark them so they convert to local time. */
+export const fromUtc = (s: string) => (/(Z|[+-]\d\d:?\d\d)$/.test(s) ? s : `${s}Z`);
+
 /** "8 Dec" */
 export const shortDate = (s?: string | null) =>
   s ? toDate(s).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "";

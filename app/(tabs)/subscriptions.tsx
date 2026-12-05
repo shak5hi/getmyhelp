@@ -19,13 +19,22 @@ import { errorMessage } from "../../src/api/client";
 import { checkoutPlan, getInvoices, payInvoice, PendingInvoice } from "../../src/api/billingApi";
 import { usePayment } from "../../src/usePayment";
 import { useForegroundRefresh } from "../../src/useForegroundRefresh";
-import { rupees, shortDate } from "../../src/billingCopy";
+import { fromUtc, rupees, shortDate } from "../../src/billingCopy";
 import { makeStyles } from "../../styles/subscriptions.styles";
 import { fonts } from "../../constants/tokens";
 import { useTheme } from "../../src/ThemeContext";
 import { useFeatureGuard } from "../../src/useFeatureGuard";
 import { MODULES } from "../../src/featureRegistry";
 import { resolveRenewalInfo, daysRemainingCopy } from "../../src/subscriptionCopy";
+
+/** A request on a subscription the society admin hasn't decided yet. */
+type OpenRequest = {
+  id: string;
+  request_type: "cancellation" | "absence_credit";
+  reason: string | null;
+  absence_days: number | null;
+  created_at: string;
+};
 
 export default function SubscriptionsScreen() {
   useFeatureGuard(MODULES.subscriptions);
@@ -42,6 +51,11 @@ export default function SubscriptionsScreen() {
   const [absenceDays, setAbsenceDays] = useState("");
   const [absenceReason, setAbsenceReason] = useState("");
   const [submittingAbsence, setSubmittingAbsence] = useState(false);
+
+  // Cancellation requests sent this session. Only used while the server
+  // doesn't return `open_requests` yet; once it does, the server wins (so an
+  // approved or rejected request disappears on the next fetch).
+  const [sentCancel, setSentCancel] = useState<Set<string>>(() => new Set());
 
   // Refetch every time the tab gains focus (tab screens stay mounted, so a
   // mount-only effect would keep showing stale data after a backend change).
@@ -127,6 +141,7 @@ export default function SubscriptionsScreen() {
           onPress: async () => {
             try {
               const response = await requestSubscriptionCancellation(subscriptionId);
+              setSentCancel((prev) => new Set(prev).add(subscriptionId));
               Alert.alert("Request Sent", response?.message ?? "Cancellation requested.");
               fetchSubscriptionData(); // Refresh list
             } catch (err) {
@@ -199,6 +214,11 @@ export default function SubscriptionsScreen() {
               renewal.endDate != null || renewal.daysRemaining != null || renewal.autoRenew != null;
             const awaitingPayment = sub.status === "pending_payment";
             const owed: PendingInvoice | null = sub.pending_invoice ?? null;
+            const openRequests: OpenRequest[] = sub.open_requests ?? [];
+            const cancelRequest: Partial<OpenRequest> | null =
+              openRequests.find((r) => r.request_type === "cancellation") ??
+              (sub.open_requests === undefined && sentCancel.has(sub.id) ? {} : null);
+            const absenceRequest = openRequests.find((r) => r.request_type === "absence_credit") ?? null;
 
             return (
             <View key={sub.id || index} style={styles.activeCard}>
@@ -296,6 +316,41 @@ export default function SubscriptionsScreen() {
                 </View>
               )}
 
+              {/* OPEN REQUESTS — sent, waiting on the society admin. */}
+              {cancelRequest && (
+                <View style={styles.requestBox} accessibilityRole="text">
+                  <Ionicons name="time-outline" size={18} color={theme.warning} style={{ marginTop: 1 }} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.requestTitle}>Cancellation requested</Text>
+                    <Text style={styles.requestSub}>
+                      {cancelRequest.created_at ? `Sent ${shortDate(fromUtc(cancelRequest.created_at))} · ` : ""}
+                      Waiting for your society to confirm. Your plan stays active until then.
+                    </Text>
+                    {!!cancelRequest.reason && (
+                      <Text style={styles.requestReason} numberOfLines={2}>
+                        &ldquo;{cancelRequest.reason}&rdquo;
+                      </Text>
+                    )}
+                  </View>
+                </View>
+              )}
+              {absenceRequest && (
+                <View style={styles.requestBox} accessibilityRole="text">
+                  <Ionicons name="calendar-outline" size={18} color={theme.warning} style={{ marginTop: 1 }} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.requestTitle}>
+                      Absence reported
+                      {absenceRequest.absence_days
+                        ? ` · ${absenceRequest.absence_days} ${absenceRequest.absence_days === 1 ? "day" : "days"}`
+                        : ""}
+                    </Text>
+                    <Text style={styles.requestSub}>
+                      Sent {shortDate(fromUtc(absenceRequest.created_at))} · Waiting for your society to approve the extra days.
+                    </Text>
+                  </View>
+                </View>
+              )}
+
               {!awaitingPayment && (
               <View style={styles.actionRow}>
                 <PrimaryButton
@@ -306,13 +361,15 @@ export default function SubscriptionsScreen() {
                   onPress={() => setAbsenceSubId(sub.id)}
                   style={{ flex: 1 }}
                 />
-                <PrimaryButton
-                  title="Cancel plan"
-                  variant="ghost"
-                  size="md"
-                  onPress={() => handleCancelRequest(sub.id)}
-                  style={{ flex: 1 }}
-                />
+                {!cancelRequest && (
+                  <PrimaryButton
+                    title="Cancel plan"
+                    variant="ghost"
+                    size="md"
+                    onPress={() => handleCancelRequest(sub.id)}
+                    style={{ flex: 1 }}
+                  />
+                )}
               </View>
               )}
             </View>

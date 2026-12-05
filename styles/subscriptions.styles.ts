@@ -76,6 +76,18 @@ export const makeStyles = (t: Theme) => StyleSheet.create({
     backgroundColor: t.highlightTint,
   },
   owedBoxOverdue: { backgroundColor: t.dangerTint },
+  requestBox: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    marginTop: 14,
+    padding: 12,
+    borderRadius: radii.md,
+    backgroundColor: t.warningTint,
+  },
+  requestTitle: { fontFamily: fonts.bold, fontSize: 14.5, color: t.text },
+  requestSub: { fontFamily: fonts.medium, fontSize: 12.5, color: t.textSecondary, lineHeight: 17 },
+  requestReason: { fontFamily: fonts.medium, fontSize: 12.5, color: t.textTertiary, fontStyle: "italic", marginTop: 2 },
   owedTitle: { fontFamily: fonts.bold, fontSize: 15, color: t.text },
   owedSub: { fontFamily: fonts.medium, fontSize: 12.5, color: t.textSecondary },
   invoicesRow: {
