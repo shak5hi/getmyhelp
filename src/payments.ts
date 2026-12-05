@@ -3,16 +3,17 @@ import * as Sharing from "expo-sharing";
 import { File, Paths } from "expo-file-system";
 import config from "./config";
 import { getToken } from "./api/client";
-import { CheckoutResponse, invoicePdfPath, verifyPayment } from "./api/billingApi";
+import { CheckoutResponse, invoicePdfPath, PaidSubscription, verifyPayment } from "./api/billingApi";
 
 /**
  * Pay an order from checkout or invoice-pay with Razorpay, then verify it.
  *
  *   free       nothing was payable; the plan is already active
- *   paid       Checkout succeeded and the server verified it
+ *   paid       Checkout succeeded and the server verified it; carries the
+ *              refreshed subscription verify returns
  *   cancelled  the resident closed Checkout
  *   failed     Checkout reported a failure (shown in invoice detail as an attempt)
- *   unverified Checkout succeeded but verify failed: Razorpay's webhook still
+ *   unverified Checkout succeeded but verify failed or timed out: Razorpay's webhook still
  *              settles it on the server, so refresh rather than ask them to pay again
  *
  * Nothing is sent to the server for a failed or cancelled Checkout: the invoice
@@ -20,7 +21,7 @@ import { CheckoutResponse, invoicePdfPath, verifyPayment } from "./api/billingAp
  */
 export type PayOutcome =
   | { kind: "free" }
-  | { kind: "paid" }
+  | { kind: "paid"; subscription: PaidSubscription | null }
   | { kind: "cancelled" }
   | { kind: "failed"; message: string }
   | { kind: "unverified" };
@@ -49,15 +50,30 @@ export async function payWithRazorpay(order: CheckoutResponse): Promise<PayOutco
   }
 
   try {
-    await verifyPayment({
-      razorpay_order_id: result.razorpay_order_id ?? order.razorpay_order_id,
-      razorpay_payment_id: result.razorpay_payment_id,
-      razorpay_signature: result.razorpay_signature,
-    });
-    return { kind: "paid" };
+    const subscription = await withTimeout(
+      verifyPayment({
+        razorpay_order_id: result.razorpay_order_id ?? order.razorpay_order_id,
+        razorpay_payment_id: result.razorpay_payment_id,
+        razorpay_signature: result.razorpay_signature,
+      }),
+      VERIFY_TIMEOUT_MS
+    );
+    return { kind: "paid", subscription: subscription ?? null };
   } catch {
     return { kind: "unverified" };
   }
+}
+
+const VERIFY_TIMEOUT_MS = 15000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), ms);
+    promise.then(
+      (v) => { clearTimeout(timer); resolve(v); },
+      (e) => { clearTimeout(timer); reject(e); }
+    );
+  });
 }
 
 // Razorpay's error `description` is sometimes plain text and sometimes a JSON

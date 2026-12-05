@@ -83,7 +83,7 @@ export default function SubscriptionsScreen() {
 
   // After a payment, refresh in place rather than flashing the full-screen spinner.
   const quietRefresh = useCallback(() => fetchSubscriptionData(true), []);
-  const { pay, busy } = usePayment(quietRefresh);
+  const { pay, busy, resultView } = usePayment(quietRefresh);
   useForegroundRefresh(quietRefresh);
 
   const handleAddSubscription = (planId?: string, planName?: string) => {
@@ -408,6 +408,7 @@ export default function SubscriptionsScreen() {
           <PrimaryButton title="Submit" size="md" onPress={submitAbsenceCredit} loading={submittingAbsence} />
         </DialogActions>
       </ConfirmDialog>
+      {resultView}
     </SafeAreaView>
   );
 }

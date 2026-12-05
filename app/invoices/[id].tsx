@@ -55,7 +55,7 @@ export default function InvoiceDetailScreen() {
     }, [load])
   );
 
-  const { pay, busy } = usePayment(load);
+  const { pay, busy, resultView } = usePayment(load, { leaveTo: "/(tabs)/subscriptions" });
   useForegroundRefresh(load);
 
   const onDownload = async () => {
@@ -188,6 +188,7 @@ export default function InvoiceDetailScreen() {
         onPress={onDownload}
         loading={downloading}
       />
+      {resultView}
     </ScrollView>
   );
 }

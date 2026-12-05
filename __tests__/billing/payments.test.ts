@@ -39,8 +39,9 @@ test("nothing payable skips Checkout", async () => {
 
 test("passes the order to Checkout and verifies the three values", async () => {
   open.mockResolvedValue({ razorpay_payment_id: "pay_1", razorpay_order_id: "order_1", razorpay_signature: "sig" });
-  verify.mockResolvedValue({});
-  expect(await payWithRazorpay(order())).toEqual({ kind: "paid" });
+  const sub = { id: "s1", status: "active", plan_name: "Monthly Help", end_date: "2027-01-05" };
+  verify.mockResolvedValue(sub);
+  expect(await payWithRazorpay(order())).toEqual({ kind: "paid", subscription: sub });
   expect(open).toHaveBeenCalledWith(
     expect.objectContaining({ key: "rzp_test_x", order_id: "order_1", amount: 99900, description: "INV-2026-00001" })
   );

@@ -103,6 +103,15 @@ export interface InvoiceList {
 
 export type InvoiceFilter = "all" | "pending" | "paid" | "refunds";
 
+/** The fields of SubscriptionResponse the payment screens read. */
+export interface PaidSubscription {
+  id: string;
+  status: string;
+  plan_name: string | null;
+  end_date: string | null;
+  pending_invoice?: PendingInvoice | null;
+}
+
 type Envelope<T> = { message?: string; data: T };
 
 /** Start paying for a plan the resident picked. Safe to retry for the same plan. */
@@ -118,7 +127,7 @@ export const verifyPayment = async (body: {
   razorpay_order_id: string;
   razorpay_payment_id: string;
   razorpay_signature: string;
-}) => (await apiPost<Envelope<any>>("/customer/payments/verify", body)).data;
+}) => (await apiPost<Envelope<PaidSubscription>>("/customer/payments/verify", body)).data;
 
 export const getInvoices = async (status: InvoiceFilter = "all", page = 1, pageSize = 20) =>
   (await apiGet<Envelope<InvoiceList>>(
