@@ -19,8 +19,16 @@ const REMOTE = {
   fileBaseUrl: "https://admin.getmyhelp.in",
 };
 
+// The dev environment (Razorpay Test Mode, getmyhelp_dev_env database). There is
+// no api-dev host: the API is the admin domain plus /api; paths are unchanged.
+const DEV_SERVER = {
+  apiUrl: "https://dev-admin.getmyhelp.in/api",
+  fileBaseUrl: "https://dev-admin.getmyhelp.in",
+};
+
 const ENV = {
   dev: LOCAL_DEV,
+  devServer: DEV_SERVER,
   staging: REMOTE,
   prod: REMOTE,
 };
@@ -35,7 +43,9 @@ const ENV = {
 export const DISABLE_APP_VERIFICATION = __DEV__;
 
 const getEnvVars = () => {
-  if (Constants.expoConfig?.extra?.environment === 'staging') return ENV.staging;
+  const env = Constants.expoConfig?.extra?.environment;
+  if (env === 'dev-server') return ENV.devServer;
+  if (env === 'staging') return ENV.staging;
   return ENV.prod;
 };
 
