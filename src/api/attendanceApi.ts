@@ -30,7 +30,16 @@ export interface TodayProvider {
     last_name?: string | null;
     phone?: string | null;
     profile_image?: string | null;
+    /** Server-derived: required documents verified by an admin. */
+    is_verified?: boolean;
+    /** Average resident rating, null until rated. */
+    rating?: number | null;
+    rating_count?: number;
+    years_experience?: number | null;
+    languages_known?: string[] | null;
   };
+  /** My rating of this assignment (1–5), null until I rate it. */
+  my_rating?: number | null;
   assignment_id: string;
   assigned_services: string[];
   // 0=Sun … 6=Sat — same indexing as JS Date.getDay(). (The comment here used to

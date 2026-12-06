@@ -4,6 +4,7 @@ import { View, Image, TouchableOpacity, ActivityIndicator, StyleSheet } from "re
 import { Text } from "./ui/Text";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
+import ProviderProfileSheet from "./ProviderProfileSheet";
 import {
   getTodaysProviders,
   markAttendance,
@@ -85,6 +86,12 @@ const capturePhoto = async (): Promise<AttendancePhoto | null> => {
 export default function TodaysHelp() {
   const { theme } = useTheme();
   const s = useMemo(() => makeStyles(theme), [theme]);
+  // Profile + rating sheet for whoever the resident taps.
+  const [sheet, setSheet] = useState<{
+    providerId: string;
+    assignmentId: string | null;
+    coveringFor: string | null;
+  } | null>(null);
   const statusColor = (status: AttendanceStatus) =>
     status === "absent" ? theme.danger : status === "late" ? theme.warning : theme.success;
   const statusTint = (status: AttendanceStatus) =>
@@ -226,7 +233,21 @@ export default function TodaysHelp() {
           <View key={item.assignment_id ?? `${provider.id}-${index}`} style={s.card}>
             {/* A maid who isn't coming is dimmed — present on the card so the
                 resident knows who is off, but visibly not today's business. */}
-            <View style={[s.row, onLeave && s.dimmed]}>
+            {/* Tapping the person opens who they are: photo, verification,
+                rating — and lets the resident rate them. */}
+            <TouchableOpacity
+              style={[s.row, onLeave && s.dimmed]}
+              activeOpacity={0.7}
+              onPress={() =>
+                setSheet({
+                  providerId: provider.id,
+                  assignmentId: item.assignment_id ?? null,
+                  coveringFor: item.substitute_for_name ?? null,
+                })
+              }
+              accessibilityRole="button"
+              accessibilityLabel={`View ${provider.first_name}'s profile`}
+            >
               {img ? (
                 <Image source={{ uri: img }} style={s.avatar} />
               ) : (
@@ -248,6 +269,22 @@ export default function TodaysHelp() {
                     .filter(Boolean)
                     .join(" · ")}
                 </Text>
+                <View style={s.trust}>
+                  {provider.is_verified ? (
+                    <View style={s.trustItem}>
+                      <Ionicons name="shield-checkmark" size={12} color={theme.success} />
+                      <Text style={[s.trustText, { color: theme.success }]}>Verified</Text>
+                    </View>
+                  ) : null}
+                  <View style={s.trustItem}>
+                    <Ionicons name="star" size={11} color={theme.warning} />
+                    <Text style={s.trustText}>
+                      {provider.rating_count && provider.rating != null
+                        ? `${provider.rating.toFixed(1)} (${provider.rating_count})`
+                        : "New"}
+                    </Text>
+                  </View>
+                </View>
               </View>
 
               {/* Leave outranks the attendance badge in the corner slot: "not
@@ -268,7 +305,7 @@ export default function TodaysHelp() {
               ) : (
                 <Text style={s.scheduled}>Scheduled</Text>
               )}
-            </View>
+            </TouchableOpacity>
 
             {/* Approved time-off, set by an admin. Terminal: no Mark Present, and
                 no tap-to-change — a resident must not be able to record
@@ -315,9 +352,43 @@ export default function TodaysHelp() {
                 </TouchableOpacity>
               </View>
             )}
+
+            {/* Once they have turned up, ask how it went — especially for a
+                substitute the resident has never met. Disappears once rated. */}
+            {!onLeave && item.status === "present" && !item.my_rating ? (
+              <TouchableOpacity
+                style={s.ratePrompt}
+                activeOpacity={0.75}
+                onPress={() =>
+                  setSheet({
+                    providerId: provider.id,
+                    assignmentId: item.assignment_id ?? null,
+                    coveringFor: item.substitute_for_name ?? null,
+                  })
+                }
+              >
+                <Ionicons name="star-outline" size={15} color={theme.accent} />
+                <Text style={[s.ratePromptText, { color: theme.accent }]}>
+                  Rate {provider.first_name}
+                  {item.substitute_for_name ? " — how was the cover today?" : ""}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
         );
       })}
+
+      <ProviderProfileSheet
+        providerId={sheet?.providerId ?? null}
+        assignmentId={sheet?.assignmentId}
+        coveringFor={sheet?.coveringFor}
+        onClose={() => setSheet(null)}
+        onRated={(assignmentId, rating) =>
+          setItems((prev) =>
+            prev.map((x) => (x.assignment_id === assignmentId ? { ...x, my_rating: rating } : x))
+          )
+        }
+      />
     </View>
   );
 }
@@ -409,4 +480,20 @@ const makeStyles = (t: Theme) =>
 
     amendRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 14 },
     amendText: { fontFamily: fonts.displayMedium, fontSize: 12.5, color: t.textTertiary },
+
+    /* TRUST — verified + rating under the name */
+    trust: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 4 },
+    trustItem: { flexDirection: "row", alignItems: "center", gap: 3 },
+    trustText: { fontFamily: fonts.displaySemibold, fontSize: 11.5, color: t.textSecondary },
+
+    ratePrompt: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      marginTop: 12,
+      paddingTop: 12,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: t.border,
+    },
+    ratePromptText: { fontFamily: fonts.displaySemibold, fontSize: 12.5 },
   });
