@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { listNotifications } from "./api/communityApi";
 import { approveVisitor, rejectVisitor, getResidentVisitorDetail } from "./api/visitorApi";
@@ -32,6 +32,12 @@ interface NotificationContextType {
   dismissApproval: () => void;
   approveVisitor: (visitorId: string) => Promise<void>;
   rejectVisitor: (visitorId: string, note: string) => Promise<void>;
+  /**
+   * Bumps whenever the server tells us something changed for this resident
+   * (an approval, a substitute, time off...). Screens watch it through
+   * useForegroundRefresh to reload without a pull or an app restart.
+   */
+  dataVersion: number;
 }
 
 const NotificationContext = createContext<NotificationContextType>({
@@ -43,6 +49,7 @@ const NotificationContext = createContext<NotificationContextType>({
   dismissApproval: () => {},
   approveVisitor: async () => {},
   rejectVisitor: async () => {},
+  dataVersion: 0,
 });
 
 export const useNotifications = () => useContext(NotificationContext);
@@ -55,6 +62,17 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
   const [isGuard, setIsGuard] = useState<boolean | null>(null);
   const [pendingApproval, setPendingApproval] = useState<VisitorApprovalRequest | null>(null);
   const visitorsEnabled = useFeature(MODULES.visitors);
+  const [dataVersion, setDataVersion] = useState(0);
+  // Approvals often arrive in a burst (e.g. a substitute for each day of a
+  // leave); coalesce them so screens reload once, not once per message.
+  const bumpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bumpData = () => {
+    if (bumpTimer.current) clearTimeout(bumpTimer.current);
+    bumpTimer.current = setTimeout(() => setDataVersion((v) => v + 1), 600);
+  };
+  useEffect(() => () => {
+    if (bumpTimer.current) clearTimeout(bumpTimer.current);
+  }, []);
 
   const refresh = async () => {
     try {
@@ -92,6 +110,10 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
     if (ev === "ping" || ev === "pong" || ev === "heartbeat") return;
 
     setUnreadCount((c) => c + 1);
+    // Every notification the backend sends a resident follows a change on its
+    // side, so treat any of them as "your data moved". A spare reload is cheap;
+    // a stale "Pending approval" is not.
+    bumpData();
 
     // Ignore visitor-approval events entirely when the module is disabled.
     if (ev === "new_notification" && msg.data?.type === "visitor_approval_request" && visitorsEnabled) {
@@ -135,6 +157,7 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
         dismissApproval,
         approveVisitor: handleApproveVisitor,
         rejectVisitor: handleRejectVisitor,
+        dataVersion,
       }}
     >
       {children}

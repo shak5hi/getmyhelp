@@ -17,6 +17,7 @@ import { mediaUrl } from "../src/config";
 import { formatSchedule } from "../src/schedule";
 import { fonts } from "../constants/tokens";
 import { useTheme } from "../src/ThemeContext";
+import { useForegroundRefresh } from "../src/useForegroundRefresh";
 import { Theme } from "../constants/themes";
 
 // The API's days_of_week is 0=Sun…6=Sat — the same indexing as JS getDay().
@@ -103,8 +104,8 @@ export default function TodaysHelp() {
   const [loading, setLoading] = useState(true);
   const [markingId, setMarkingId] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (quiet = false) => {
+    if (!quiet) setLoading(true);
     try {
       const res = await getTodaysProviders();
       const all: TodayProvider[] = Array.isArray(res?.data) ? res.data : [];
@@ -148,6 +149,9 @@ export default function TodaysHelp() {
       load();
     }, [load])
   );
+  // ...and in place when an approval lands (e.g. a substitute is assigned) or
+  // the app comes back to the foreground.
+  useForegroundRefresh(useCallback(() => load(true), [load]));
 
   const mark = async (item: TodayProvider, status: AttendanceStatus) => {
     const providerId = item.provider.id;
@@ -327,7 +331,14 @@ export default function TodaysHelp() {
               >
                 <Ionicons name="checkmark-circle" size={16} color={statusColor(item.status)} />
                 <Text style={s.amendText}>
-                  {item.status === "present" && fmtTime ? `Arrived at ${fmtTime}` : "Tap to change"}
+                  {item.status === "present" && fmtTime
+                    ? `Arrived at ${fmtTime}`
+                    : item.status === "absent"
+                      ? // Marking absent *is* the substitute request: it lands on the
+                        // society's Substitute Requests list. Once a stand-in is
+                        // assigned, the onLeave branch above names them instead.
+                        "Substitute requested · Society will assign cover"
+                      : "Tap to change"}
                 </Text>
               </TouchableOpacity>
             ) : busy ? (

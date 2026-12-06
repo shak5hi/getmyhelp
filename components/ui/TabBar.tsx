@@ -187,7 +187,7 @@ function TabItem({
 /** Fixed in both themes — the bar is ink on paper, lifted plum on night. */
 const BAR = {
   bg: "#1B1525",
-  bgDark: "#2A1C42",
+  bgDark: "#2A2632",
   pill: "#F7F4EE",
   activeInk: "#1B1525",
   idle: "rgba(247,244,238,0.58)",

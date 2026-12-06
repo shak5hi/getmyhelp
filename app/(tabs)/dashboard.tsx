@@ -54,6 +54,9 @@ const LAVENDER = SKYLINE.lavender;
 const MARIGOLD = SKYLINE.marigold;
 const PAPER = SKYLINE.paper;
 const HERO_GRADIENT: [string, string, string] = ["#6A35B8", "#3E1E78", "#24123F"];
+// On the dusk background the full-strength gradient shouts; ease it down.
+const HERO_GRADIENT_DARK: [string, string, string] = ["#4E3488", "#33255A", "#221B33"];
+const useHeroGradient = () => (useTheme().theme.mode === "dark" ? HERO_GRADIENT_DARK : HERO_GRADIENT);
 
 export default function DashboardScreen() {
   const router = useRouter();
@@ -373,9 +376,10 @@ function PlanHero({
     ? endDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
     : null;
   const status = awaiting ? "Awaiting payment" : cancelling ? "Cancellation requested" : "Active";
+  const gradient = useHeroGradient();
 
   return (
-    <LinearGradient colors={HERO_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
+    <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
       <View style={s.glow} pointerEvents="none" />
       <View style={s.heroTop}>
         <LocationChip s={s} location={location} />
@@ -455,8 +459,9 @@ function PlanHero({
 
 /** No plan yet (or plans are off): the skyline, a welcome, and the way in. */
 function WelcomeHero({ s, location, onPlans }: { s: S; location: string; onPlans?: () => void }) {
+  const gradient = useHeroGradient();
   return (
-    <LinearGradient colors={HERO_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.hero, { minHeight: 200 }]}>
+    <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.hero, { minHeight: 200 }]}>
       <View style={s.heroSkyline} pointerEvents="none">
         <SocietySkyline muted highlight={42} />
       </View>
