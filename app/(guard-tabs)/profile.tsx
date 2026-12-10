@@ -9,7 +9,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
-import { clearSession, apiGet, apiDelete } from "../../src/api/client";
+import { clearSession, apiGet, apiDelete, errorMessage } from "../../src/api/client";
 import { unregisterForPush } from "../../src/push";
 import { appAlert } from "../../src/appAlert";
 
@@ -61,7 +61,7 @@ export default function GuardProfileScreen() {
       router.replace("/");
     } catch (error) {
       console.error("Error deleting account:", error);
-      appAlert("Error", "Failed to delete account. Please try again.");
+      appAlert("Couldn't delete your account", errorMessage(error, "Please try again."));
     } finally {
       setDeleting(false);
       setDeleteModalVisible(false);
@@ -106,7 +106,7 @@ export default function GuardProfileScreen() {
       <ConfirmDialog visible={deleteModalVisible} onClose={() => setDeleteModalVisible(false)}>
         <DialogTitle>Delete account</DialogTitle>
         <DialogMessage>
-          This action is permanent. All your personal data will be deleted. Visitor logs are retained as society records.
+          This can{"'"}t be undone. Your name, number and flat details are deleted. Community posts, tickets, invoices and visitor logs are kept without your name.
           Type &quot;DELETE&quot; to confirm.
         </DialogMessage>
         <TextInput

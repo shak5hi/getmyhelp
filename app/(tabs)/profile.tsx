@@ -12,7 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { makeStyles } from "../../styles/profile.styles";
 import { useTheme } from "../../src/ThemeContext";
 import { useLanguage } from "../../src/LanguageContext";
-import { clearSession, apiDelete } from "../../src/api/client";
+import { clearSession, apiDelete, ApiError, errorMessage } from "../../src/api/client";
 import { registerForPush, unregisterForPush } from "../../src/push";
 import { getMyResidence } from "../../src/api/societyApi";
 import { getPushEnabled, setPushEnabled } from "../../src/preferences";
@@ -170,7 +170,15 @@ export default function ProfileScreen() {
       router.replace("/");
     } catch (error) {
       console.error("Error deleting account:", error);
-      appAlert("Error", "Failed to delete account. Please try again.");
+      if (error instanceof ApiError && error.status === 422) {
+        // The server refuses while a plan is live: say so, and offer the way out.
+        appAlert("Cancel your plan first", error.message, [
+          { text: "Not now", style: "cancel" },
+          { text: "Go to plans", onPress: () => router.push("/(tabs)/subscriptions") },
+        ]);
+      } else {
+        appAlert("Couldn't delete your account", errorMessage(error, "Please try again."));
+      }
     } finally {
       setDeleting(false);
       setDeleteModalVisible(false);
@@ -386,7 +394,7 @@ export default function ProfileScreen() {
       <ConfirmDialog visible={deleteModalVisible} onClose={() => setDeleteModalVisible(false)}>
         <DialogTitle>Delete account</DialogTitle>
         <DialogMessage>
-          This action is permanent. All your personal data will be deleted. Visitor logs are retained as society records.
+          This can{"'"}t be undone. Your name, number and flat details are deleted. Community posts, tickets, invoices and visitor logs are kept without your name.
           Type &quot;DELETE&quot; to confirm.
         </DialogMessage>
         <TextInput

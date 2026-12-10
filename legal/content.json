@@ -24,7 +24,7 @@
         "h": "3. Your account",
         "p": [
           "You sign in with your mobile number and a one-time password (OTP). Keep your phone and OTPs to yourself; you are responsible for activity on your account. Tell us at once at support@getmyhelp.in if you think someone else has used it.",
-          "You can delete your account at any time from Account → Delete my account."
+          "You can delete your account at any time: open the Account tab and tap Delete my account at the bottom. If you have an active plan, cancel it first. What is deleted and what is kept is explained in our Privacy Policy."
         ]
       },
       {
@@ -145,7 +145,10 @@
       {
         "h": "5. How long we keep it",
         "p": [
-          "We keep your data while your account is active. When you delete your account, we delete your personal data, except: visitor entry logs, which stay with your society as its security records; and invoices and payment records, which we keep for as long as tax law requires."
+          "We keep your data while your account is active.",
+          "When you delete your account, we delete: your name, mobile number, email and flat details; your link to your society; your profile photo; your notifications and notification settings; your help's attendance records; and your assignments to service providers end. You can no longer sign in to the account.",
+          "Some records are kept but are no longer linked to your name or number: community posts and replies (they stay in the discussion, shown without your name); support tickets with their comments and attachments; ratings and feedback you gave a provider; bookings and plan requests; invoices and payment records, which tax law requires us to keep; and visitor entry logs, which stay with your society as its security records.",
+          "Plans must be cancelled before an account can be deleted, so that billing can be closed properly."
         ]
       },
       {
@@ -158,7 +161,7 @@
         "h": "7. Your choices and rights",
         "p": [
           "You can see most of your data in the app. You can ask us to correct or update it, ask for a summary of the data we hold about you, or withdraw consent, by writing to support@getmyhelp.in.",
-          "You can delete your account and personal data at any time from Account → Delete my account, or by emailing support@getmyhelp.in.",
+          "You can delete your account from the Account tab (Delete my account, at the bottom), after cancelling any active plan, or by emailing support@getmyhelp.in. Section 5 lists what is deleted and what is kept.",
           "You can turn off notifications in Account or your phone's settings, deny location (and choose your society manually instead) and deny camera access (attendance is then marked without a photo). You can remove the Ask AI model from the Ask AI menu.",
           "You may also nominate someone to exercise these rights for you, and complain to the Data Protection Board of India if you aren't satisfied with our response."
         ]
