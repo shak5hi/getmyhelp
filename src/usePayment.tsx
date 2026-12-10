@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Alert } from "react-native";
+
 import { Href, usePathname, useRouter } from "expo-router";
 import { ApiError, errorMessage } from "./api/client";
 import { getInvoice, type CheckoutResponse, type PaidSubscription } from "./api/billingApi";
@@ -7,6 +7,7 @@ import { getMySubscriptions } from "./api/subscriptionApi";
 import { payWithRazorpay } from "./payments";
 import { longDate } from "./billingCopy";
 import { PaymentResult, PaymentResultState } from "../components/PaymentResult";
+import { appAlert } from "./appAlert";
 
 const POLL_EVERY_MS = 3000;
 const POLL_FOR_MS = 30000;
@@ -89,12 +90,12 @@ export function usePayment(refresh: () => void, options: { leaveTo?: Href } = {}
         } catch (err) {
           const msg = errorMessage(err, "Couldn't start the payment. Please try again.");
           if (err instanceof ApiError && /^incomplete (profile|location)/i.test(msg)) {
-            Alert.alert("Finish your profile", msg, [
+            appAlert("Finish your profile", msg, [
               { text: "Not now", style: "cancel" },
               { text: "Open profile", onPress: () => router.push("/(tabs)/profile") },
             ]);
           } else {
-            Alert.alert("Couldn't start the payment", msg);
+            appAlert("Couldn't start the payment", msg);
             // "Invoice is paid" / "is cancelled": the screen is out of date.
             if (err instanceof ApiError && err.status === 422) refresh();
           }
@@ -105,7 +106,7 @@ export function usePayment(refresh: () => void, options: { leaveTo?: Href } = {}
         const outcome = await payWithRazorpay(order);
         switch (outcome.kind) {
           case "free":
-            Alert.alert("You're all set", "Your plan is active.");
+            appAlert("You're all set", "Your plan is active.");
             refresh();
             break;
           case "paid":

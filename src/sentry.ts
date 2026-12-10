@@ -41,6 +41,21 @@ export function reportError(
   Sentry.captureException(error, context ? { extra: context } : undefined);
 }
 
+/**
+ * A resident flagged an Ask AI answer as wrong or offensive (Play's AI-generated
+ * content policy asks for in-app reporting). Sends only that question and
+ * answer, as user feedback, after the resident confirmed. A no-op in dev.
+ */
+export function reportAiAnswer(question: string, answer: string, reason: string): void {
+  if (!sentryEnabled) return;
+  Sentry.captureFeedback(
+    { message: `[Ask AI report: ${reason}]
+Q: ${question}
+A: ${answer}`.slice(0, 4000) },
+    { captureContext: { tags: { feature: "ask-ai", report: reason } } }
+  );
+}
+
 /** Wrap the root component so native crashes and unhandled JS errors are caught.
  *  A passthrough when reporting is off. */
 export const wrapRoot: typeof Sentry.wrap = sentryEnabled

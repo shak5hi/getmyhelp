@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
-import { View, ScrollView, ActivityIndicator, Alert, Pressable } from "react-native";
+import { View, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import ConfirmDialog, { DialogActions, DialogMessage, DialogTitle } from "../../components/ui/ConfirmDialog";
 import { ScreenHeader } from "../../components/ui/ScreenHeader";
@@ -26,6 +26,7 @@ import { useTheme } from "../../src/ThemeContext";
 import { useFeatureGuard } from "../../src/useFeatureGuard";
 import { MODULES } from "../../src/featureRegistry";
 import { resolveRenewalInfo, daysRemainingCopy } from "../../src/subscriptionCopy";
+import { appAlert } from "../../src/appAlert";
 
 /** A request on a subscription the society admin hasn't decided yet. */
 type OpenRequest = {
@@ -107,7 +108,7 @@ export default function SubscriptionsScreen() {
     // doesn't: picking another plan cancels its invoice and starts a new one.
     const live = currentSubscriptions.filter((sub) => sub.status === "active");
     if (live.length > 0) {
-      Alert.alert(
+      appAlert(
         "Active Plan Exists",
         "You already have an active subscription. Please cancel it before subscribing to a new plan."
       );
@@ -117,7 +118,7 @@ export default function SubscriptionsScreen() {
       (sub) => sub.status === "pending_payment" && (sub.plan_id ?? sub.plan?.id) !== planId
     );
 
-    Alert.alert(
+    appAlert(
       "Subscribe",
       unpaid
         ? `This replaces your unpaid ${planLabel(unpaid)}. Continue to payment for ${planName || "this plan"}?`
@@ -130,7 +131,7 @@ export default function SubscriptionsScreen() {
   };
 
   const handleCancelRequest = (subscriptionId: string) => {
-    Alert.alert(
+    appAlert(
       "Request Cancellation",
       "Our team will process your cancellation request. Do you want to proceed?",
       [
@@ -142,10 +143,10 @@ export default function SubscriptionsScreen() {
             try {
               const response = await requestSubscriptionCancellation(subscriptionId);
               setSentCancel((prev) => new Set(prev).add(subscriptionId));
-              Alert.alert("Request Sent", response?.message ?? "Cancellation requested.");
+              appAlert("Request Sent", response?.message ?? "Cancellation requested.");
               fetchSubscriptionData(); // Refresh list
             } catch (err) {
-              Alert.alert("Error", errorMessage(err, "Failed to request cancellation"));
+              appAlert("Error", errorMessage(err, "Failed to request cancellation"));
             }
           }
         }
@@ -162,17 +163,17 @@ export default function SubscriptionsScreen() {
   const submitAbsenceCredit = async () => {
     const days = parseInt(absenceDays, 10);
     if (!days || days < 1) {
-      Alert.alert("Invalid days", "Please enter how many days the maid was absent.");
+      appAlert("Invalid days", "Please enter how many days the maid was absent.");
       return;
     }
     setSubmittingAbsence(true);
     try {
       const response = await requestAbsenceCredit(absenceSubId!, days, absenceReason);
       closeAbsenceModal();
-      Alert.alert("Request Sent", response?.message ?? "Request submitted.");
+      appAlert("Request Sent", response?.message ?? "Request submitted.");
       fetchSubscriptionData();
     } catch (err) {
-      Alert.alert("Error", errorMessage(err, "Failed to submit request"));
+      appAlert("Error", errorMessage(err, "Failed to submit request"));
     } finally {
       setSubmittingAbsence(false);
     }
@@ -409,7 +410,13 @@ export default function SubscriptionsScreen() {
             No standard plans loaded.
           </Text>
         ) : (
-          availablePlans.map((plan, index) => (
+          availablePlans.map((plan, index) => {
+            // The plan they're already on: nothing to buy, so say so instead of
+            // offering a Subscribe that can only refuse.
+            const isCurrent = currentSubscriptions.some(
+              (sub) => sub.status === "active" && (sub.plan_id ?? sub.plan?.id) === plan.id
+            );
+            return (
             <View key={plan.id || index} style={styles.availableCard}>
               <Text style={styles.availablePlanName}>{plan.name || "Plan"}</Text>
               <Text style={styles.availablePlanPrice}>
@@ -417,15 +424,16 @@ export default function SubscriptionsScreen() {
               </Text>
 
               <PrimaryButton
-                title="Subscribe"
+                title={isCurrent ? "Your current plan" : "Subscribe"}
                 variant="secondary"
                 loading={busy === `plan:${plan.id}`}
-                disabled={!!busy && busy !== `plan:${plan.id}`}
+                disabled={isCurrent || (!!busy && busy !== `plan:${plan.id}`)}
                 onPress={() => handleAddSubscription(plan.id, plan.name)}
                 style={styles.subscribeButton}
               />
             </View>
-          ))
+            );
+          })
         )}
       </ScrollView>
 

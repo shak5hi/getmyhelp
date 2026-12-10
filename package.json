@@ -9,7 +9,8 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "jest"
+    "test": "jest",
+    "legal": "node scripts/build-legal.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/hanken-grotesk": "^0.4.3",
@@ -51,6 +52,7 @@
     "expo-video": "~3.0.16",
     "expo-web-browser": "~15.0.11",
     "i18n-js": "^4.5.1",
+    "llama.rn": "0.12.9",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-native": "0.81.5",
@@ -80,5 +82,8 @@
     "test-renderer": "^1.2.0",
     "typescript": "~5.9.2"
   },
-  "private": true
+  "private": true,
+  "allowScripts": {
+    "llama.rn@0.12.9": true
+  }
 }

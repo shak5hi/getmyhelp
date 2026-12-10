@@ -1,5 +1,5 @@
 import React, { useState , useMemo } from "react";
-import { View, TouchableOpacity, ScrollView, Image, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
+import { View, TouchableOpacity, ScrollView, Image, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -11,6 +11,7 @@ import { createForumPost } from "../../src/api/communityApi";
 import { makeStyles } from "../../styles/community.styles";
 import { useTheme } from "../../src/ThemeContext";
 import { useCommunityGuidelines } from "../../components/community/CommunityGuidelines";
+import { appAlert } from "../../src/appAlert";
 
 type PickedImage = {
   uri: string;
@@ -30,7 +31,7 @@ export default function CreatePost() {
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("Permission required", "Please allow access to your photo library.");
+      appAlert("Permission required", "Please allow access to your photo library.");
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -54,7 +55,7 @@ export default function CreatePost() {
 
   const handleSubmit = async () => {
     if (!content.trim()) {
-      Alert.alert("Required", "Please write something before posting.");
+      appAlert("Required", "Please write something before posting.");
       return;
     }
     setSubmitting(true);
@@ -63,7 +64,7 @@ export default function CreatePost() {
       router.back();
     } catch (e) {
       console.error("create post:", e);
-      Alert.alert("Error", "Could not create post. Please try again.");
+      appAlert("Error", "Could not create post. Please try again.");
     } finally {
       setSubmitting(false);
     }

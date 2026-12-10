@@ -29,6 +29,7 @@ import VisitorApprovalModal from "../components/visitor/VisitorApprovalModal";
 import BrandSplash from "../components/BrandSplash";
 import ErrorBoundary from "../components/ErrorBoundary";
 import OfflineBanner from "../components/OfflineBanner";
+import AppAlertHost from "../components/ui/AppAlertHost";
 import { initSentry, reportError, wrapRoot } from "../src/sentry";
 import { ForceUpdate } from "../components/ui/ForceUpdate";
 import * as SplashScreen from "expo-splash-screen";
@@ -137,6 +138,8 @@ function RootNavigator() {
       <Stack.Screen name="attendance-history" options={{ headerTitle: "Attendance History" }} />
       <Stack.Screen name="notifications" options={{ headerTitle: "Notifications" }} />
       <Stack.Screen name="help" options={{ headerTitle: "Help & Support" }} />
+      {/* Terms / Privacy: also opened signed out, so no notification bell. */}
+      <Stack.Screen name="legal" options={{ headerTitle: "Terms", headerRight: () => null }} />
       <Stack.Screen name="invoices/index" options={{ headerTitle: "Invoices" }} />
       <Stack.Screen name="invoices/[id]" options={{ headerTitle: "Invoice" }} />
       <Stack.Screen name="community/announcement-detail" options={{ headerTitle: "Announcement" }} />
@@ -201,6 +204,8 @@ function RootLayout() {
               <RootNavigator />
             </ForceUpdate>
             <OfflineBanner />
+            {/* In-app dialogs for appAlert(): above every screen and modal. */}
+            <AppAlertHost />
             {!splashDone && <BrandSplash onDone={() => setSplashDone(true)} />}
           </NotificationProvider>
         </FeatureProvider>

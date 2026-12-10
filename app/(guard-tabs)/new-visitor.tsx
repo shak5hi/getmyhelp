@@ -3,7 +3,7 @@ import { fonts } from "../../constants/tokens";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useEffect, useState , useMemo } from "react";
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -11,6 +11,7 @@ import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { createVisitor } from "../../src/api/visitorApi";
 import { apiGet } from "../../src/api/client";
+import { appAlert } from "../../src/appAlert";
 
 const PURPOSES = ["delivery", "guest", "domestic", "vendor", "interview", "other"];
 
@@ -63,7 +64,7 @@ export default function NewVisitorScreen() {
   const takeSelfie = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("Permission required", "Camera permission is needed to capture selfie");
+      appAlert("Permission required", "Camera permission is needed to capture selfie");
       return;
     }
     const result = await ImagePicker.launchCameraAsync({
@@ -78,15 +79,15 @@ export default function NewVisitorScreen() {
 
   const handleSubmit = async () => {
     if (!name.trim() || !mobile.trim()) {
-      Alert.alert("Required", "Visitor name and mobile number are required");
+      appAlert("Required", "Visitor name and mobile number are required");
       return;
     }
     if (!flatNumber.trim()) {
-      Alert.alert("Required", "Flat number is required to notify the resident");
+      appAlert("Required", "Flat number is required to notify the resident");
       return;
     }
     if (towers.length > 0 && !towerId) {
-      Alert.alert("Required", "Please select a tower");
+      appAlert("Required", "Please select a tower");
       return;
     }
     setLoading(true);
@@ -117,11 +118,11 @@ export default function NewVisitorScreen() {
       setFlatNumber("");
       setVehicleNumber("");
       setSelfieUri(null);
-      Alert.alert("Entry Submitted", "Waiting for resident approval. You can add the next visitor.", [
+      appAlert("Entry Submitted", "Waiting for resident approval. You can add the next visitor.", [
         { text: "OK", onPress: () => router.replace("/(guard-tabs)/visitor-list") },
       ]);
     } catch (e: any) {
-      Alert.alert("Error", e.message ?? "Failed to create visitor");
+      appAlert("Error", e.message ?? "Failed to create visitor");
     } finally {
       setLoading(false);
     }

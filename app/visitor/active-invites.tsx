@@ -2,7 +2,7 @@ import { useRouter , useFocusEffect } from "expo-router";
 import { fonts } from "../../constants/tokens";
 import { useCallback, useMemo, useState } from "react";
 
-import { ActivityIndicator, Alert, FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../src/ThemeContext";
@@ -13,6 +13,7 @@ import {
   revokeQRInvite,
   revokeOTPInvite,
 } from "../../src/api/visitorApi";
+import { appAlert } from "../../src/appAlert";
 
 type InviteType = "QR" | "OTP";
 interface ActiveInvite {
@@ -76,7 +77,7 @@ export default function ActiveInvitesScreen() {
   };
 
   const confirmRevoke = (item: ActiveInvite) => {
-    Alert.alert("Revoke invite", `Revoke the ${item.type} invite for ${item.name}?`, [
+    appAlert("Revoke invite", `Revoke the ${item.type} invite for ${item.name}?`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Revoke",
@@ -87,7 +88,7 @@ export default function ActiveInvitesScreen() {
             else await revokeOTPInvite(item.id);
             setInvites((prev) => prev.filter((i) => !(i.id === item.id && i.type === item.type)));
           } catch {
-            Alert.alert("Error", "Could not revoke this invite. Please try again.");
+            appAlert("Error", "Could not revoke this invite. Please try again.");
           }
         },
       },

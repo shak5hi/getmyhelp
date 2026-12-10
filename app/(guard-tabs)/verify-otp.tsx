@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { fonts } from "../../constants/tokens";
 import { useRouter } from "expo-router";
 import { useRef, useState , useMemo } from "react";
-import { ActivityIndicator, Alert, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text"
 import type { TextInputHandle } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -10,6 +10,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { verifyOTP } from "../../src/api/visitorApi";
+import { appAlert } from "../../src/appAlert";
 
 export default function VerifyOTPScreen() {
   const router = useRouter();
@@ -43,7 +44,7 @@ export default function VerifyOTPScreen() {
 
   const handleVerify = async () => {
     if (otpCode.length < 6) {
-      Alert.alert("Incomplete", "Please enter the full 6-digit OTP");
+      appAlert("Incomplete", "Please enter the full 6-digit OTP");
       return;
     }
     setLoading(true);
@@ -52,7 +53,7 @@ export default function VerifyOTPScreen() {
       const res = await verifyOTP(otpCode);
       setResult(res);
     } catch (e: any) {
-      Alert.alert("Invalid OTP", e.message ?? "OTP verification failed. Check the code and try again.");
+      appAlert("Invalid OTP", e.message ?? "OTP verification failed. Check the code and try again.");
       setOtp(["", "", "", "", "", ""]);
       refs[0].current?.focus();
     } finally {

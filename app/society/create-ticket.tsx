@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { View, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, Alert, ActivityIndicator, Image } from "react-native";
+import { View, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator, Image } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,6 +10,7 @@ import { useTheme } from "../../src/ThemeContext";
 import { useFeatureGuard } from "../../src/useFeatureGuard";
 import { MODULES } from "../../src/featureRegistry";
 import { apiPost } from "../../src/api/client";
+import { appAlert } from "../../src/appAlert";
 
 const MAX_FILES = 5;
 const MAX_FILE_SIZE_MB = 10;
@@ -45,13 +46,13 @@ export default function CreateTicketScreen() {
 
   const pickImages = async () => {
     if (attachments.length >= MAX_FILES) {
-      Alert.alert("Limit Reached", `You can attach a maximum of ${MAX_FILES} images.`);
+      appAlert("Limit Reached", `You can attach a maximum of ${MAX_FILES} images.`);
       return;
     }
 
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("Permission Required", "Please allow photo access to attach images.");
+      appAlert("Permission Required", "Please allow photo access to attach images.");
       return;
     }
 
@@ -68,14 +69,14 @@ export default function CreateTicketScreen() {
     for (const asset of result.assets) {
       const sizeBytes = asset.fileSize ?? 0;
       if (sizeBytes > MAX_FILE_SIZE_MB * 1024 * 1024) {
-        Alert.alert("File Too Large", `"${asset.fileName ?? "Image"}" exceeds ${MAX_FILE_SIZE_MB}MB and was skipped.`);
+        appAlert("File Too Large", `"${asset.fileName ?? "Image"}" exceeds ${MAX_FILE_SIZE_MB}MB and was skipped.`);
         continue;
       }
       const ext = (asset.fileName ?? "").toLowerCase();
       if (!ext.endsWith(".jpg") && !ext.endsWith(".jpeg") && !ext.endsWith(".png")) {
         const mime = asset.mimeType ?? "";
         if (!mime.includes("jpeg") && !mime.includes("png")) {
-          Alert.alert("Invalid Format", `Only JPG and PNG images are allowed.`);
+          appAlert("Invalid Format", `Only JPG and PNG images are allowed.`);
           continue;
         }
       }
@@ -91,7 +92,7 @@ export default function CreateTicketScreen() {
 
   const handleCreate = async () => {
     if (!title.trim()) {
-      Alert.alert("Required", "Please provide a title for the ticket.");
+      appAlert("Required", "Please provide a title for the ticket.");
       return;
     }
 
@@ -122,19 +123,19 @@ export default function CreateTicketScreen() {
       if (result?.detail || result?.message) {
         const detail = result.detail || result.message || "Failed to create ticket.";
         const isInvalidCategory = String(detail).toLowerCase().includes("invalid category");
-        Alert.alert(
+        appAlert(
           "Error",
           isInvalidCategory
             ? "That category isn't available yet. Please select a different category."
             : detail
         );
       } else {
-        Alert.alert("Ticket Created", "Your support ticket has been raised successfully.", [
+        appAlert("Ticket Created", "Your support ticket has been raised successfully.", [
           { text: "Done", onPress: () => router.back() },
         ]);
       }
     } catch {
-      Alert.alert("Network Error", "Please check your connection and try again.");
+      appAlert("Network Error", "Please check your connection and try again.");
     } finally {
       setLoading(false);
     }

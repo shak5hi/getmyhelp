@@ -2,7 +2,7 @@ import * as Sharing from "expo-sharing";
 import { fonts } from "../../constants/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState , useMemo } from "react";
-import { ActivityIndicator, Alert, Share, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Share, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import QRCode from "react-native-qrcode-svg";
 import ViewShot, { captureRef } from "react-native-view-shot";
@@ -12,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { getQRInviteDetail, revokeQRInvite } from "../../src/api/visitorApi";
+import { appAlert } from "../../src/appAlert";
 
 export default function QRInviteDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -33,7 +34,7 @@ export default function QRInviteDetailScreen() {
   }, [id]);
 
   const handleRevoke = () => {
-    Alert.alert("Revoke QR", "Are you sure you want to revoke this QR invite?", [
+    appAlert("Revoke QR", "Are you sure you want to revoke this QR invite?", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Revoke",
@@ -44,7 +45,7 @@ export default function QRInviteDetailScreen() {
             await revokeQRInvite(id!);
             setInvite((prev: any) => ({ ...prev, is_revoked: true }));
           } catch {
-            Alert.alert("Error", "Failed to revoke QR invite");
+            appAlert("Error", "Failed to revoke QR invite");
           } finally {
             setRevoking(false);
           }
@@ -62,10 +63,10 @@ export default function QRInviteDetailScreen() {
       if (canShare) {
         await Sharing.shareAsync(uri, { mimeType: "image/png", dialogTitle: "Share QR Invite" });
       } else {
-        Alert.alert("Sharing not available", "Your device does not support file sharing.");
+        appAlert("Sharing not available", "Your device does not support file sharing.");
       }
     } catch {
-      Alert.alert("Error", "Could not capture QR code image.");
+      appAlert("Error", "Could not capture QR code image.");
     } finally {
       setSharing(false);
     }
@@ -91,7 +92,7 @@ export default function QRInviteDetailScreen() {
   };
 
   const handleShare = () => {
-    Alert.alert("Share Invite", "How would you like to share?", [
+    appAlert("Share Invite", "How would you like to share?", [
       { text: "Share QR Image", onPress: handleShareImage },
       { text: "Share as Text", onPress: handleShareText },
       { text: "Cancel", style: "cancel" },

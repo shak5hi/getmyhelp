@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, ScrollView, TouchableOpacity, ActivityIndicator, Switch, Alert } from "react-native";
+import { View, ScrollView, TouchableOpacity, ActivityIndicator, Switch } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import ConfirmDialog, { DialogActions, DialogMessage, DialogTitle } from "../../components/ui/ConfirmDialog";
 import { ScreenHeader } from "../../components/ui/ScreenHeader";
@@ -19,6 +19,7 @@ import { getPushEnabled, setPushEnabled } from "../../src/preferences";
 
 import ThemeToggle from "../../components/ThemeToggle";
 import { getToken } from "../../src/api/tokenStore";
+import { appAlert } from "../../src/appAlert";
 
 const LANGUAGES = [
   { code: "en", label: "English" },
@@ -158,7 +159,7 @@ export default function ProfileScreen() {
 
   const handleDeleteAccount = async () => {
     if (deleteConfirmText.trim().toUpperCase() !== "DELETE") {
-      Alert.alert("Invalid input", "Please type DELETE to confirm.");
+      appAlert("Invalid input", "Please type DELETE to confirm.");
       return;
     }
     setDeleting(true);
@@ -169,7 +170,7 @@ export default function ProfileScreen() {
       router.replace("/");
     } catch (error) {
       console.error("Error deleting account:", error);
-      Alert.alert("Error", "Failed to delete account. Please try again.");
+      appAlert("Error", "Failed to delete account. Please try again.");
     } finally {
       setDeleting(false);
       setDeleteModalVisible(false);
@@ -246,6 +247,13 @@ export default function ProfileScreen() {
       setLoading(false);
     }
   };
+
+  // Signing back in needs an OTP, so a stray tap shouldn't sign you out.
+  const confirmLogout = () =>
+    appAlert("Log out?", "You'll need your phone number and an OTP to sign back in.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Log out", style: "destructive", onPress: handleLogout },
+    ]);
 
   const handleLogout = async () => {
     try {
@@ -334,8 +342,18 @@ export default function ProfileScreen() {
           <MenuItem
             icon="help-buoy-outline"
             title="Help & Support"
-            isLast
             onPress={() => router.push("/help")}
+          />
+          <MenuItem
+            icon="document-text-outline"
+            title="Terms and Conditions"
+            onPress={() => router.push("/legal?doc=terms")}
+          />
+          <MenuItem
+            icon="shield-checkmark-outline"
+            title="Privacy Policy"
+            isLast
+            onPress={() => router.push("/legal?doc=privacy")}
           />
         </SectionCard>
 
@@ -346,7 +364,7 @@ export default function ProfileScreen() {
             title="Log out"
             danger
             showChevron={false}
-            onPress={handleLogout}
+            onPress={confirmLogout}
           />
           <MenuItem
             icon="trash-outline"

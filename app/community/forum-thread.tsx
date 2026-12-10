@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Animated, FlatList, Image, KeyboardAvoidingView, Platform, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Animated, FlatList, Image, KeyboardAvoidingView, Platform, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -31,6 +31,7 @@ import { useCommunityGuidelines } from "../../components/community/CommunityGuid
 import { authorIdOf, blockAuthor, useBlockedAuthors } from "../../src/blockedUsers";
 import { useFeatureGuard } from "../../src/useFeatureGuard";
 import { MODULES } from "../../src/featureRegistry";
+import { appAlert } from "../../src/appAlert";
 
 const stripHtml = (html: string) =>
   (html ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -259,7 +260,7 @@ export default function ForumThread() {
     if (replyImages.length >= 3) return;
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("Permission required", "Allow access to your photo library.");
+      appAlert("Permission required", "Allow access to your photo library.");
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -327,7 +328,7 @@ export default function ForumThread() {
       console.error("sendReply error:", e);
       setReplies((prev) => prev.filter((r) => !(r._pending && r.content === text)));
       setReplyText(text);
-      Alert.alert("Error", "Could not send reply. Please try again.");
+      appAlert("Error", "Could not send reply. Please try again.");
     } finally {
       setSending(false);
     }
@@ -345,7 +346,7 @@ export default function ForumThread() {
   const confirmBlock = (type: "post" | "reply", item: any) => {
     const authorId = authorIdOf(item);
     if (!authorId) return;
-    Alert.alert(
+    appAlert(
       "Block user?",
       "You won't see posts or replies from this user anymore. You can also report content that breaks the community guidelines.",
       [
@@ -406,7 +407,7 @@ export default function ForumThread() {
       }
     }
     buttons.push({ text: "Cancel", style: "cancel" as const });
-    Alert.alert("", undefined, buttons);
+    appAlert("", undefined, buttons);
   };
 
   const handleActionSubmit = async () => {
@@ -432,10 +433,10 @@ export default function ForumThread() {
         } else {
           await reportReply(itemId, content);
         }
-        Alert.alert("Reported", "Thank you for your feedback.");
+        appAlert("Reported", "Thank you for your feedback.");
       }
     } catch {
-      Alert.alert("Error", "Something went wrong. Please try again.");
+      appAlert("Error", "Something went wrong. Please try again.");
     }
   };
 

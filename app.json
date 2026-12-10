@@ -93,6 +93,12 @@
           }
         }
       ],
+      [
+        "llama.rn",
+        {
+          "enableOpenCLAndHexagon": false
+        }
+      ],
       "./plugins/withDefaultNotificationChannel",
       "./plugins/withNotifeeRepo",
       [

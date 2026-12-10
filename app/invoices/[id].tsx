@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "../../components/ui/Text";
@@ -21,6 +21,7 @@ import { useForegroundRefresh } from "../../src/useForegroundRefresh";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { fonts, radii, spacing } from "../../constants/tokens";
+import { appAlert } from "../../src/appAlert";
 
 /**
  * One invoice. The target of every billing notification, so it also opens
@@ -64,7 +65,7 @@ export default function InvoiceDetailScreen() {
     try {
       await shareInvoicePdf(invoice.id, invoice.invoice_number);
     } catch {
-      Alert.alert("Couldn't download the PDF", "Check your connection and try again.");
+      appAlert("Couldn't download the PDF", "Check your connection and try again.");
     } finally {
       setDownloading(false);
     }

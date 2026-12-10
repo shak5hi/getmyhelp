@@ -2,13 +2,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { fonts } from "../../constants/tokens";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState , useMemo } from "react";
-import { ActivityIndicator, Alert, Share, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Share, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { getOTPInvites, revokeOTPInvite } from "../../src/api/visitorApi";
+import { appAlert } from "../../src/appAlert";
 
 export default function OTPInviteDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,7 +36,7 @@ export default function OTPInviteDetailScreen() {
   const isActive = invite && !invite.is_used && !invite.is_revoked && !isExpired;
 
   const handleRevoke = () => {
-    Alert.alert("Revoke OTP", "Are you sure? The guest will no longer be able to use this OTP.", [
+    appAlert("Revoke OTP", "Are you sure? The guest will no longer be able to use this OTP.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Revoke",
@@ -46,7 +47,7 @@ export default function OTPInviteDetailScreen() {
             await revokeOTPInvite(id!);
             setInvite((prev: any) => ({ ...prev, is_revoked: true }));
           } catch {
-            Alert.alert("Error", "Failed to revoke OTP invite");
+            appAlert("Error", "Failed to revoke OTP invite");
           } finally {
             setRevoking(false);
           }

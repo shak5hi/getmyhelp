@@ -13,7 +13,7 @@ import { Text } from "./ui/Text";
 import BottomSheet from "./ui/BottomSheet";
 import { getProviderProfile, rateAssignment, ProviderTrustProfile } from "../src/api/providerApi";
 import { errorMessage } from "../src/api/client";
-import { mediaUrl } from "../src/config";
+import { mediaSource } from "../src/media";
 import { fonts } from "../constants/tokens";
 import { useTheme } from "../src/ThemeContext";
 import { Theme } from "../constants/themes";
@@ -98,7 +98,7 @@ export default function ProviderProfileSheet({
   };
 
   const name = profile ? `${profile.first_name} ${profile.last_name || ""}`.trim() : "";
-  const img = mediaUrl(profile?.profile_image);
+  const img = mediaSource(profile?.profile_image);
   const required = profile?.is_driver ? [...CHECKS_EVERYONE, CHECK_DRIVER] : CHECKS_EVERYONE;
   const meta = [
     profile?.roles?.length ? profile.roles.join(", ") : null,
@@ -120,7 +120,7 @@ export default function ProviderProfileSheet({
           {/* Identity */}
           <View style={s.head}>
             {img ? (
-              <Image source={{ uri: img }} style={s.photo} />
+              <Image source={img} style={s.photo} />
             ) : (
               <View style={[s.photo, s.photoFallback]}>
                 <Ionicons name="person" size={30} color={theme.accent} />

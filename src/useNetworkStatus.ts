@@ -14,7 +14,10 @@ export function useNetworkStatus(): boolean {
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
-      setOnline(state.isConnected === true && state.isInternetReachable !== false);
+      // `null` means "not determined yet" (NetInfo's first event on a cold
+      // start often has it); only an explicit `false` counts as offline, or the
+      // banner flashes on and straight off again.
+      setOnline(state.isConnected !== false && state.isInternetReachable !== false);
     });
     return unsubscribe;
   }, []);

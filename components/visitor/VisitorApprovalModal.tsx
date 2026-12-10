@@ -1,21 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import { fonts } from "../../constants/tokens";
-import {
-  ActivityIndicator,
-  Alert,
-  Animated,
-  Image,
-  Modal,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  Vibration,
-  Platform,
-} from "react-native";
+import { ActivityIndicator, Animated, Image, Modal, StyleSheet, TouchableOpacity, View, Vibration, Platform } from "react-native";
 import { Text, TextInput } from "../ui/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { useNotifications } from "../../src/NotificationContext";
 import { useAudioPlayer } from "expo-audio";
+import { appAlert } from "../../src/appAlert";
 
 // Repeating alarm vibration: 700ms buzz, 300ms pause, repeat
 const VIBRATION_PATTERN = [0, 700, 300, 700, 300, 700];
@@ -128,7 +118,7 @@ export default function VisitorApprovalModal() {
       await approveVisitor(pendingApproval.visitorId);
       dismissApproval();
     } catch {
-      Alert.alert("Error", "Failed to approve visitor");
+      appAlert("Error", "Failed to approve visitor");
     } finally {
       setLoading(false);
     }
@@ -136,7 +126,7 @@ export default function VisitorApprovalModal() {
 
   const handleReject = async () => {
     if (!rejectNote.trim()) {
-      Alert.alert("Required", "Please provide a reason for rejection");
+      appAlert("Required", "Please provide a reason for rejection");
       return;
     }
     stopAlarm();
@@ -147,7 +137,7 @@ export default function VisitorApprovalModal() {
       setShowRejectInput(false);
       dismissApproval();
     } catch {
-      Alert.alert("Error", "Failed to reject visitor");
+      appAlert("Error", "Failed to reject visitor");
     } finally {
       setLoading(false);
     }

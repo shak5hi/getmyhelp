@@ -29,6 +29,9 @@ const i18n = new I18n({
     heroCardValue: "26",
     termsNote: "By continuing, you agree to our",
     terms: "Terms",
+    termsAnd: "and",
+    privacy: "Privacy Policy",
+    termsTail: "",
 
     // PHONE
     phoneTitle: "Enter your phone number",
@@ -117,6 +120,9 @@ const i18n = new I18n({
     heroCardValue: "26",
     termsNote: "जारी रखने पर आप हमारी",
     terms: "शर्तों",
+    termsAnd: "और",
+    privacy: "गोपनीयता नीति",
+    termsTail: "से सहमत होते हैं।",
 
     // PHONE
     phoneTitle: "मोबाइल नंबर दर्ज करें",

@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -12,6 +12,7 @@ import { createQRInvite, createOTPInvite } from "../../src/api/visitorApi";
 import { fonts } from "../../constants/tokens";
 import { useFeatureGuard } from "../../src/useFeatureGuard";
 import { MODULES } from "../../src/featureRegistry";
+import { appAlert } from "../../src/appAlert";
 
 const PURPOSES = ["delivery", "guest", "domestic", "vendor", "interview", "other"];
 type Method = "qr" | "otp";
@@ -58,7 +59,7 @@ export default function InviteScreen() {
 
   const handleSubmit = async () => {
     if (!visitorName.trim() || !visitorMobile.trim()) {
-      Alert.alert("Required", "Guest name and mobile are required");
+      appAlert("Required", "Guest name and mobile are required");
       return;
     }
 
@@ -66,7 +67,7 @@ export default function InviteScreen() {
     try {
       if (method === "qr") {
         if (validFrom >= validUntil) {
-          Alert.alert("Invalid dates", "Valid From must be before Valid Until");
+          appAlert("Invalid dates", "Valid From must be before Valid Until");
           setLoading(false);
           return;
         }
@@ -96,7 +97,7 @@ export default function InviteScreen() {
         router.replace(`/visitor/otp-invite-detail?id=${id}`);
       }
     } catch (e: any) {
-      Alert.alert("Error", e.message ?? "Failed to create invite");
+      appAlert("Error", e.message ?? "Failed to create invite");
     } finally {
       setLoading(false);
     }

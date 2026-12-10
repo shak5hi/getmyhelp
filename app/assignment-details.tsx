@@ -2,13 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { fonts } from "../constants/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Image, ScrollView, StyleSheet, View, Pressable } from "react-native";
+import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, View, Pressable } from "react-native";
 import { Text } from "../components/ui/Text";
 import { useTheme } from "../src/ThemeContext";
 import { Theme } from "../constants/themes";
 import { apiGet } from "../src/api/client";
 import { formatSchedule } from "../src/schedule";
-import { mediaUrl } from "../src/config";
+import { mediaSource } from "../src/media";
 
 const DAYS_MAP = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -62,8 +62,8 @@ export default function AssignmentDetailsScreen() {
       <View style={styles.profileSection}>
         {/* No stock-photo fallback: a random face standing in for the helper
             is the wrong thing to show in an app about who is at your door. */}
-        {mediaUrl(provider.profile_image) ? (
-          <Image source={{ uri: mediaUrl(provider.profile_image)! }} style={styles.avatar} />
+        {mediaSource(provider.profile_image) ? (
+          <Image source={mediaSource(provider.profile_image)!} style={styles.avatar} />
         ) : (
           <View style={[styles.avatar, styles.avatarFallback]}>
             <Text style={styles.avatarInitials}>
@@ -147,7 +147,12 @@ export default function AssignmentDetailsScreen() {
         <Text style={styles.sectionTitle}>Contact</Text>
       </View>
       
-      <Pressable style={styles.contactCard}>
+      <Pressable
+        style={({ pressed }) => [styles.contactCard, pressed && { opacity: 0.7 }]}
+        onPress={() => Linking.openURL(`tel:+91${digits(provider.phone)}`).catch(() => {})}
+        accessibilityRole="button"
+        accessibilityLabel={`Call +91 ${provider.phone}`}
+      >
         <View style={styles.contactIcon}>
           <Ionicons name="call" size={20} color={theme.onAccent} />
         </View>
@@ -155,13 +160,28 @@ export default function AssignmentDetailsScreen() {
           <Text style={styles.contactLabel}>Phone Number</Text>
           <Text style={styles.contactValue}>+91 {provider.phone}</Text>
         </View>
-        <Ionicons name="chatbox-ellipses-outline" size={24} color={theme.text} />
+        <Pressable
+          hitSlop={10}
+          onPress={() => {
+            const n = digits(provider.phone);
+            Linking.openURL(`whatsapp://send?phone=91${n}`).catch(() =>
+              Linking.openURL(`sms:+91${n}`).catch(() => {})
+            );
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Message on WhatsApp"
+        >
+          <Ionicons name="chatbox-ellipses-outline" size={24} color={theme.text} />
+        </Pressable>
       </Pressable>
 
       <View style={{ height: 40 }} />
     </ScrollView>
   );
 }
+
+/** Phone as bare digits, without a leading 91 / 0 (we add +91 ourselves). */
+const digits = (p?: string | null) => (p ?? "").replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
 
 const makeStyles = (t: Theme) => StyleSheet.create({
   container: {

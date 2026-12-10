@@ -192,7 +192,14 @@ export default function HomeScreen() {
 
         <Text style={styles.terms}>
           {i18n.t("termsNote")}{" "}
-          <Text style={styles.termsLink}>{i18n.t("terms")}</Text>
+          <Text style={styles.termsLink} onPress={() => router.push("/legal?doc=terms")} accessibilityRole="link">
+            {i18n.t("terms")}
+          </Text>{" "}
+          {i18n.t("termsAnd")}{" "}
+          <Text style={styles.termsLink} onPress={() => router.push("/legal?doc=privacy")} accessibilityRole="link">
+            {i18n.t("privacy")}
+          </Text>
+          {i18n.t("termsTail") ? ` ${i18n.t("termsTail")}` : ""}
         </Text>
       </Animated.View>
     </View>

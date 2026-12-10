@@ -1,13 +1,14 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { fonts } from "../../constants/tokens";
 import { useEffect, useState , useMemo } from "react";
-import { ActivityIndicator, Alert, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { getVisitorDetail, markVisitorExit } from "../../src/api/visitorApi";
+import { appAlert } from "../../src/appAlert";
 
 export default function ExitEntryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -28,9 +29,9 @@ export default function ExitEntryScreen() {
     setLoading(true);
     try {
       await markVisitorExit(id);
-      Alert.alert("Done", "Visitor checked out", [{ text: "OK", onPress: () => router.back() }]);
+      appAlert("Done", "Visitor checked out", [{ text: "OK", onPress: () => router.back() }]);
     } catch {
-      Alert.alert("Error", "Failed to mark exit");
+      appAlert("Error", "Failed to mark exit");
     } finally {
       setLoading(false);
     }

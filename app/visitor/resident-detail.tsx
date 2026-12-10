@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { fonts } from "../../constants/tokens";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState , useMemo } from "react";
-import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -15,6 +15,7 @@ import {
 } from "../../src/api/visitorApi";
 import config from "../../src/config";
 import { StatusPill, visitorStatusTone } from "../../components/ui/StatusPill";
+import { appAlert } from "../../src/appAlert";
 
 const toFullUrl = (url: string | null | undefined): string | null => {
   if (!url) return null;
@@ -56,7 +57,7 @@ export default function ResidentVisitorDetailScreen() {
       await approveVisitor(id!);
       setVisitor((v: any) => ({ ...v, status: "approved" }));
     } catch {
-      Alert.alert("Error", "Failed to approve visitor");
+      appAlert("Error", "Failed to approve visitor");
     } finally {
       setActing(false);
     }
@@ -64,7 +65,7 @@ export default function ResidentVisitorDetailScreen() {
 
   const handleReject = async () => {
     if (!rejectNote.trim()) {
-      Alert.alert("Required", "Please provide a reason");
+      appAlert("Required", "Please provide a reason");
       return;
     }
     setActing(true);
@@ -73,7 +74,7 @@ export default function ResidentVisitorDetailScreen() {
       setVisitor((v: any) => ({ ...v, status: "rejected" }));
       setShowReject(false);
     } catch {
-      Alert.alert("Error", "Failed to reject visitor");
+      appAlert("Error", "Failed to reject visitor");
     } finally {
       setActing(false);
     }

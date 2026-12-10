@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Image, ScrollView, ActivityIndicator, RefreshControl, StyleSheet } from "react-native";
+import { View, Image, ScrollView, ActivityIndicator, RefreshControl, StyleSheet, Modal, Pressable, ImageURISource } from "react-native";
 import { Text } from "../components/ui/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { getAttendanceHistory, AttendanceStatus } from "../src/api/attendanceApi";
-import { mediaUrl } from "../src/config";
+import { mediaSource } from "../src/media";
 import { radii, spacing, fonts } from "../constants/tokens";
 import { useTheme } from "../src/ThemeContext";
 import { useFeatureGuard } from "../src/useFeatureGuard";
@@ -70,6 +70,8 @@ export default function AttendanceHistoryScreen() {
     load();
   }, [load]);
 
+  const [viewing, setViewing] = useState<ImageURISource | null>(null);
+
   const onRefresh = () => {
     setRefreshing(true);
     load();
@@ -86,6 +88,7 @@ export default function AttendanceHistoryScreen() {
   const records = data?.records ?? [];
 
   return (
+    <>
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
@@ -112,11 +115,11 @@ export default function AttendanceHistoryScreen() {
         />
       ) : (
         records.map((rec, i) => {
-          const img = mediaUrl(rec.provider?.profile_image);
+          const img = mediaSource(rec.provider?.profile_image);
           return (
             <View key={`${rec.date}-${i}`} style={styles.recordRow}>
               {img ? (
-                <Image source={{ uri: img }} style={styles.avatar} />
+                <Image source={img} style={styles.avatar} />
               ) : (
                 <View style={[styles.avatar, styles.avatarFallback]}>
                   <Ionicons name="person" size={16} color={theme.accent} />
@@ -131,7 +134,14 @@ export default function AttendanceHistoryScreen() {
                 )}
               </View>
               {rec.photo_url ? (
-                <Image source={{ uri: mediaUrl(rec.photo_url)! }} style={styles.proof} />
+                <Pressable
+                  onPress={() => setViewing(mediaSource(rec.photo_url))}
+                  hitSlop={6}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={`Open the photo taken on ${formatDate(rec.date)}`}
+                >
+                  <Image source={mediaSource(rec.photo_url)!} style={styles.proof} />
+                </Pressable>
               ) : null}
               <View style={[styles.statusPill, { backgroundColor: `${statusColor(rec.status, theme)}1A` }]}>
                 <Text style={[styles.statusText, { color: statusColor(rec.status, theme) }]}>
@@ -145,6 +155,17 @@ export default function AttendanceHistoryScreen() {
 
       <View style={{ height: 32 }} />
     </ScrollView>
+
+    {/* The proof photo, full screen. Tap anywhere (or Back) to close. */}
+    <Modal visible={!!viewing} transparent animationType="fade" onRequestClose={() => setViewing(null)}>
+      <Pressable style={styles.viewer} onPress={() => setViewing(null)} accessibilityLabel="Close photo">
+        {viewing && <Image source={viewing} style={styles.viewerImg} resizeMode="contain" />}
+        <View style={styles.viewerClose}>
+          <Ionicons name="close" size={22} color="#FFFFFF" />
+        </View>
+      </Pressable>
+    </Modal>
+    </>
   );
 }
 
@@ -251,6 +272,19 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     fontSize: 12,
     color: t.textSecondary,
     marginTop: 2,
+  },
+  viewer: { flex: 1, backgroundColor: "rgba(0,0,0,0.92)", alignItems: "center", justifyContent: "center" },
+  viewerImg: { width: "92%", height: "75%" },
+  viewerClose: {
+    position: "absolute",
+    top: 56,
+    right: 20,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.15)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   proof: {
     width: 36,

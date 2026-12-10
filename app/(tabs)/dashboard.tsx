@@ -21,7 +21,6 @@ import { Theme } from "../../constants/themes";
 import TodaysHelp from "../../components/TodaysHelp";
 import ThemeToggle from "../../components/ThemeToggle";
 import { SectionHeader } from "../../components/ui/SectionHeader";
-import ExpandableFab, { FabAction } from "../../components/ui/ExpandableFab";
 import SocietySkyline, { SKYLINE } from "../../components/brand/SocietySkyline";
 import { resolveRenewalInfo } from "../../src/subscriptionCopy";
 import { payInvoice, PendingInvoice } from "../../src/api/billingApi";
@@ -31,6 +30,7 @@ import { invoiceTypeLabel, rupees, shortDate } from "../../src/billingCopy";
 import { getMySubscriptions } from "../../src/api/subscriptionApi";
 import { getPendingApprovals } from "../../src/api/visitorApi";
 import { getMyResidence } from "../../src/api/societyApi";
+import { prefetchModel } from "../../src/ai/model";
 import { getAttendanceHistory } from "../../src/api/attendanceApi";
 import { useFeature, useRefreshFeatures } from "../../src/FeatureContext";
 import { useNotifications } from "../../src/NotificationContext";
@@ -161,6 +161,12 @@ export default function DashboardScreen() {
     }, [load])
   );
   useForegroundRefresh(load);
+
+  // Get Ask AI's on-device model onto the phone ahead of time, quietly, on
+  // Wi-Fi — so it's ready the first time the resident opens Ask AI.
+  useEffect(() => {
+    if (chatbotEnabled) prefetchModel();
+  }, [chatbotEnabled]);
   const { pay, busy, resultView } = usePayment(load);
 
   const hour = new Date().getHours();
@@ -188,9 +194,6 @@ export default function DashboardScreen() {
     ].filter(Boolean) as Shortcut[]
   ).slice(0, 4);
 
-  const fabActions: FabAction[] = [
-    { key: "ask-ai", icon: "sparkles", label: "Ask AI", onPress: () => router.push("/(tabs)/chatbot") },
-  ];
 
   const showStats = (attendanceEnabled && !!month) || subscriptionsEnabled;
 
@@ -320,18 +323,53 @@ export default function DashboardScreen() {
         </Animated.View>
 
         {/* Clearance for the floating tab bar + the Ask AI button above it. */}
-        <View style={{ height: chatbotEnabled ? 180 : 120 }} />
+        <View style={{ height: chatbotEnabled ? 170 : 120 }} />
       </ScrollView>
       {/* Paper behind the status bar, so content doesn't scroll under the clock. */}
       <View style={[s.statusBarBg, { height: insets.top }]} pointerEvents="none" />
       {resultView}
 
-      {chatbotEnabled && <ExpandableFab style={{ bottom: insets.bottom + 88 }} actions={fabActions} />}
+      {chatbotEnabled && (
+        <Animated.View
+          entering={FadeInDown.delay(300).duration(450)}
+          style={[s.askFab, { bottom: Math.max(insets.bottom, 12) + 62 + 12 }]}
+        >
+          <AskAiFab s={s} onPress={() => router.push("/(tabs)/chatbot")} theme={theme} />
+        </Animated.View>
+      )}
+
     </View>
   );
 }
 
 type S = ReturnType<typeof makeStyles>;
+
+/** Floating entry to Ask AI, the on-device assistant. Compact and bright so it
+ *  reads as a button without hiding much of the page behind it. */
+const ASK_GRADIENT_LIGHT: [string, string] = ["#8E63E8", "#6A3DCB"];
+const ASK_GRADIENT_DARK: [string, string] = ["#A68BE6", "#7E5FCC"];
+
+function AskAiFab({ s, theme, onPress }: { s: S; theme: Theme; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="Ask AI. Runs privately on your phone."
+      hitSlop={6}
+      style={({ pressed }) => [s.askShadow, pressed && { transform: [{ scale: 0.95 }] }]}
+    >
+      <LinearGradient
+        colors={theme.mode === "light" ? ASK_GRADIENT_LIGHT : ASK_GRADIENT_DARK}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={s.askPill}
+      >
+        <Ionicons name="sparkles" size={16} color="#FFFFFF" />
+        <Text style={s.askTitle}>Ask AI</Text>
+      </LinearGradient>
+    </Pressable>
+  );
+}
 
 function LocationChip({ s, location }: { s: S; location: string }) {
   if (!location) return null;
@@ -792,6 +830,26 @@ const makeStyles = (t: Theme) =>
 
     /* SECTIONS */
     section: { marginTop: 28 },
+
+    /* ASK AI (floating) */
+    askFab: { position: "absolute", right: 20 },
+    askShadow: {
+      borderRadius: 999,
+      shadowColor: "#6A3DCB",
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: t.mode === "light" ? 0.3 : 0.4,
+      shadowRadius: 12,
+      elevation: 7,
+    },
+    askPill: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 7,
+      height: 44,
+      paddingHorizontal: 16,
+      borderRadius: 999,
+    },
+    askTitle: { fontFamily: fonts.displayBold, fontSize: 14, color: "#FFFFFF", letterSpacing: -0.1 },
 
     /* SHORTCUTS */
     shortcuts: { flexDirection: "row", justifyContent: "space-between" },

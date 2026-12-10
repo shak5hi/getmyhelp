@@ -68,6 +68,10 @@ export default function TabBar({ state, descriptors, navigation }: BottomTabBarP
     }
   }, [activeIndex, itemWidth, pillX]);
 
+  // Ask AI is a full-screen chat with its own back button and a composer pinned
+  // to the bottom; the floating bar would sit right on top of the text box.
+  if (state.routes[state.index]?.name === "chatbot") return null;
+
   return (
     <View
       style={[s.wrap, { bottom: Math.max(insets.bottom, 12) }]}

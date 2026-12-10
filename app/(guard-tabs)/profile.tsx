@@ -1,7 +1,7 @@
 import { fonts } from "../../constants/tokens";
 import { useRouter } from "expo-router";
 import { useEffect, useState , useMemo } from "react";
-import { Alert, StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import ConfirmDialog, { DialogActions, DialogMessage, DialogTitle } from "../../components/ui/ConfirmDialog";
 import PrimaryButton from "../../components/PrimaryButton";
@@ -11,6 +11,7 @@ import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { clearSession, apiGet, apiDelete } from "../../src/api/client";
 import { unregisterForPush } from "../../src/push";
+import { appAlert } from "../../src/appAlert";
 
 export default function GuardProfileScreen() {
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function GuardProfileScreen() {
   }, []);
 
   const handleLogout = async () => {
-    Alert.alert("Logout", "Are you sure you want to logout?", [
+    appAlert("Logout", "Are you sure you want to logout?", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Logout",
@@ -49,7 +50,7 @@ export default function GuardProfileScreen() {
 
   const handleDeleteAccount = async () => {
     if (deleteConfirmText.trim().toUpperCase() !== "DELETE") {
-      Alert.alert("Invalid input", "Please type DELETE to confirm.");
+      appAlert("Invalid input", "Please type DELETE to confirm.");
       return;
     }
     setDeleting(true);
@@ -60,7 +61,7 @@ export default function GuardProfileScreen() {
       router.replace("/");
     } catch (error) {
       console.error("Error deleting account:", error);
-      Alert.alert("Error", "Failed to delete account. Please try again.");
+      appAlert("Error", "Failed to delete account. Please try again.");
     } finally {
       setDeleting(false);
       setDeleteModalVisible(false);
@@ -90,6 +91,16 @@ export default function GuardProfileScreen() {
       >
         <Text style={[styles.logoutText, { color: theme.danger }]}>Delete my account</Text>
       </TouchableOpacity>
+
+      <View style={styles.legalRow}>
+        <Text style={styles.legalLink} onPress={() => router.push("/legal?doc=terms")} accessibilityRole="link">
+          Terms and Conditions
+        </Text>
+        <Text style={styles.legalDot}>·</Text>
+        <Text style={styles.legalLink} onPress={() => router.push("/legal?doc=privacy")} accessibilityRole="link">
+          Privacy Policy
+        </Text>
+      </View>
 
       {/* DELETE ACCOUNT DIALOG */}
       <ConfirmDialog visible={deleteModalVisible} onClose={() => setDeleteModalVisible(false)}>
@@ -143,4 +154,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     alignItems: "center",
   },
   logoutText: { color: "#fff", fontFamily: fonts.displayBold, fontSize: 16 },
+  legalRow: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 8, marginTop: 24 },
+  legalLink: { fontFamily: fonts.semibold, fontSize: 13.5, color: t.textSecondary, textDecorationLine: "underline" },
+  legalDot: { color: t.textTertiary },
 });

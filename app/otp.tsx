@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getAuth, signInWithPhoneNumber } from "@react-native-firebase/auth";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Pressable, TouchableOpacity, View, KeyboardAvoidingView, Platform } from "react-native";
+import { Pressable, TouchableOpacity, View, KeyboardAvoidingView, Platform } from "react-native";
 import { Text, TextInput } from "../components/ui/Text"
 import OnboardingShell from "../components/brand/OnboardingShell";
 import type { TextInputHandle } from "../components/ui/Text";
@@ -17,6 +17,7 @@ import { makeOtpStyles } from "../styles/otp.styles";
 import { useTheme } from "../src/ThemeContext";
 import { setToken } from "../src/api/tokenStore";
 import { apiGet } from "../src/api/client";
+import { appAlert } from "../src/appAlert";
 
 export default function OtpScreen() {
   useLanguage();
@@ -250,7 +251,7 @@ export default function OtpScreen() {
       setOtp("");
       setTimer(40);
       setResendActive(true);
-      Alert.alert("Success", "New OTP has been sent!");
+      appAlert("Success", "New OTP has been sent!");
     } catch (err: any) {
       if (err.code === "auth/too-many-requests") {
         setError("Too many attempts. Please try again later.");

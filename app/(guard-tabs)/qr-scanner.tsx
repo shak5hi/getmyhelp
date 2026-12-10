@@ -2,7 +2,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import { fonts } from "../../constants/tokens";
 import { useRouter } from "expo-router";
 import { useState , useMemo } from "react";
-import { Alert, ActivityIndicator, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -10,6 +10,7 @@ import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { errorMessage } from "../../src/api/client";
 import { scanQRCode } from "../../src/api/visitorApi";
+import { appAlert } from "../../src/appAlert";
 
 export default function QRScannerScreen() {
   const router = useRouter();
@@ -44,7 +45,7 @@ export default function QRScannerScreen() {
     } catch (err) {
       // A rejected QR now arrives as a thrown ApiError carrying the server's
       // reason ("expired", "already used") — surface it rather than a generic.
-      Alert.alert("Invalid QR", errorMessage(err, "Could not verify QR code"), [
+      appAlert("Invalid QR", errorMessage(err, "Could not verify QR code"), [
         { text: "Try Again", onPress: () => setScanning(true) },
       ]);
     } finally {

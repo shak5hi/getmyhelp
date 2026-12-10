@@ -13,12 +13,13 @@ import {
   AttendancePhoto,
   TodayProvider,
 } from "../src/api/attendanceApi";
-import { mediaUrl } from "../src/config";
+import { mediaSource } from "../src/media";
 import { formatSchedule } from "../src/schedule";
 import { fonts } from "../constants/tokens";
 import { useTheme } from "../src/ThemeContext";
 import { useForegroundRefresh } from "../src/useForegroundRefresh";
 import { Theme } from "../constants/themes";
+import { appAlert } from "../src/appAlert";
 
 // The API's days_of_week is 0=Sun…6=Sat — the same indexing as JS getDay().
 // (Confirmed against real data: a maid scheduled Saturday comes back as [6].)
@@ -55,7 +56,7 @@ const dayFrom = (iso?: string | null): Date | null => {
  * missing/unparseable date bound is simply not enforced. The server list stays
  * authoritative — this is a second line of defence.
  */
-const isScheduledToday = (item: TodayProvider): boolean => {
+export const isScheduledToday = (item: TodayProvider): boolean => {
   if (!item.assignment_id) return false;
 
   const days = item.days_of_week;
@@ -71,12 +72,18 @@ const isScheduledToday = (item: TodayProvider): boolean => {
   return true;
 };
 
-const capturePhoto = async (): Promise<AttendancePhoto | null> => {
+/**
+ * The proof photo for "present". `null` = no photo possible (no camera
+ * permission, or the camera failed), so mark without one; `"cancelled"` = the
+ * resident backed out of the camera, so don't mark at all.
+ */
+const capturePhoto = async (): Promise<AttendancePhoto | null | "cancelled"> => {
   try {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) return null;
     const res = await ImagePicker.launchCameraAsync({ quality: 0.7 });
-    const asset = res.canceled ? null : res.assets?.[0];
+    if (res.canceled) return "cancelled";
+    const asset = res.assets?.[0];
     if (!asset) return null;
     return { uri: asset.uri, name: asset.fileName ?? undefined, type: asset.mimeType ?? undefined };
   } catch {
@@ -158,6 +165,7 @@ export default function TodaysHelp() {
     setMarkingId(providerId);
     try {
       const photo = status === "present" ? await capturePhoto() : null;
+      if (photo === "cancelled") return;
       const res = await markAttendance(providerId, status, photo);
       const updated = res?.data;
       if (updated?.status) {
@@ -176,6 +184,20 @@ export default function TodaysHelp() {
     } finally {
       setMarkingId(null);
     }
+  };
+
+  // Absent isn't just a note: it asks the society for a substitute, so one
+  // stray tap shouldn't do it.
+  const confirmAbsent = (item: TodayProvider) => {
+    const name = item.provider.first_name || "your help";
+    appAlert(
+      `Mark ${name} absent today?`,
+      "Your society will be asked to send a substitute.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Mark absent", style: "destructive", onPress: () => mark(item, "absent") },
+      ]
+    );
   };
 
   // Loading: a skeleton in the shape of the card that's coming, so the layout
@@ -223,7 +245,7 @@ export default function TodaysHelp() {
     <View style={{ gap: 12 }}>
       {items.map((item, index) => {
         const { provider } = item;
-        const img = mediaUrl(provider.profile_image);
+        const img = mediaSource(provider.profile_image);
         const busy = markingId === provider.id;
         const cover = coveredBy.get(provider.id);
         // Not coming today, for either reason. Both suppress the attendance
@@ -253,7 +275,7 @@ export default function TodaysHelp() {
               accessibilityLabel={`View ${provider.first_name}'s profile`}
             >
               {img ? (
-                <Image source={{ uri: img }} style={s.avatar} />
+                <Image source={img} style={s.avatar} />
               ) : (
                 <View style={[s.avatar, s.avatarFallback]}>
                   <Ionicons name="person" size={20} color={theme.accent} />
@@ -357,7 +379,7 @@ export default function TodaysHelp() {
                 <TouchableOpacity
                   style={[s.actionBtn, s.actionGhost]}
                   activeOpacity={0.7}
-                  onPress={() => mark(item, "absent")}
+                  onPress={() => confirmAbsent(item)}
                 >
                   <Text style={[s.actionText, { color: theme.textSecondary }]}>Absent</Text>
                 </TouchableOpacity>

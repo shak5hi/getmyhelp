@@ -2,11 +2,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet } from "react-native";
 import { Text } from "./ui/Text";
-import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useNetworkStatus } from "../src/useNetworkStatus";
 
 /**
- * A slim bar that appears while the device is offline and animates away when the
+ * A slim bar that appears while the device is offline and disappears when the
  * connection returns. Rendered once, near the app root.
  *
  * It only *reports* offline state — it doesn't block interaction, because cached
@@ -22,8 +22,10 @@ export default function OfflineBanner() {
 
   return (
     <Animated.View
+      // No `exiting` animation: on Android (Fabric) a view kept alive to animate
+      // out after removal can crash the next draw ("mViewFlags on a null
+      // object" in dispatchGetDisplayList). Disappearing instantly is fine.
       entering={FadeInDown}
-      exiting={FadeOutDown}
       style={[styles.bar, { paddingBottom: insets.bottom + 10 }]}
       accessibilityRole="alert"
       accessibilityLabel="You are offline"
