@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getAuth, signInWithPhoneNumber } from "@react-native-firebase/auth";
+import { getAuth } from "@react-native-firebase/auth";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, TouchableOpacity, View, KeyboardAvoidingView, Platform } from "react-native";
@@ -243,8 +243,11 @@ export default function OtpScreen() {
       setLoading(true);
       setError("");
 
-
-      const confirmation = await signInWithPhoneNumber(getAuth(), phone);
+      // Force a new SMS. Without forceResend, Android reuses the verification
+      // still in flight and Firebase sends nothing. The modular
+      // signInWithPhoneNumber() drops that flag (it only forwards the
+      // verifier), so call the auth instance's method, which passes it on.
+      const confirmation = await getAuth().signInWithPhoneNumber(phone, true);
       setConfirmation(confirmation);
 
       setOtp("");
