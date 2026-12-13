@@ -1,0 +1,50 @@
+import { strings } from "./define";
+
+export const payment = strings(
+  {
+    startError: "Couldn't start the payment. Please try again.",
+    finishProfile: "Finish your profile",
+    notNow: "Not now",
+    openProfile: "Open profile",
+    startErrorTitle: "Couldn't start the payment",
+    allSetTitle: "You're all set",
+    allSetText: "Your plan is active.",
+    successTitle: "Payment successful",
+    amountPaid: "₹%{amount} paid",
+    activeUntil: "%{plan} is active until %{date}",
+    active: "%{plan} is active",
+    done: "Done",
+    viewInvoice: "View invoice",
+    stillConfirming: "Still confirming your payment",
+    confirming: "Confirming your payment…",
+    stillConfirmingText:
+      "The bank hasn't confirmed it yet. Your plan will update on its own once it does. Please don't pay again.",
+    confirmingText: "This usually takes a few seconds. Please don't close the app or pay again.",
+    failedTitle: "Payment didn't go through",
+    notCharged: "You haven't been charged.",
+    tryAgain: "Try again",
+  },
+  {
+    startError: "भुगतान शुरू नहीं हो सका। फिर से कोशिश करें।",
+    finishProfile: "अपनी प्रोफ़ाइल पूरी करें",
+    notNow: "अभी नहीं",
+    openProfile: "प्रोफ़ाइल खोलें",
+    startErrorTitle: "भुगतान शुरू नहीं हो सका",
+    allSetTitle: "सब तैयार है",
+    allSetText: "आपका प्लान चालू हो गया है।",
+    successTitle: "भुगतान सफल रहा",
+    amountPaid: "₹%{amount} भरे गए",
+    activeUntil: "%{plan} %{date} तक चालू है",
+    active: "%{plan} चालू है",
+    done: "ठीक है",
+    viewInvoice: "बिल देखें",
+    stillConfirming: "भुगतान की पुष्टि अभी बाकी है",
+    confirming: "भुगतान की पुष्टि हो रही है…",
+    stillConfirmingText:
+      "बैंक ने अभी पुष्टि नहीं की है। पुष्टि होते ही आपका प्लान अपने-आप अपडेट हो जाएगा। कृपया दोबारा भुगतान न करें।",
+    confirmingText: "इसमें आमतौर पर कुछ सेकंड लगते हैं। कृपया ऐप बंद न करें और दोबारा भुगतान न करें।",
+    failedTitle: "भुगतान नहीं हो सका",
+    notCharged: "आपसे कोई पैसा नहीं कटा है।",
+    tryAgain: "फिर से कोशिश करें",
+  }
+);

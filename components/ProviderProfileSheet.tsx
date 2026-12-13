@@ -17,12 +17,26 @@ import { mediaSource } from "../src/media";
 import { fonts } from "../constants/tokens";
 import { useTheme } from "../src/ThemeContext";
 import { Theme } from "../constants/themes";
+import { useT } from "../src/useT";
+import type { TKey } from "../src/translate";
 
-// Shown on the sheet so residents know what "Verified" stands for.
-const CHECKS_EVERYONE = ["Profile photo", "Photo ID", "Police verification"];
-const CHECK_DRIVER = "Driving licence";
+// Shown on the sheet so residents know what "Verified" stands for. The English
+// names are what the server lists in verified_checks; the keys are for display.
+const CHECKS_EVERYONE: [string, TKey][] = [
+  ["Profile photo", "helpers.checkPhoto"],
+  ["Photo ID", "helpers.checkId"],
+  ["Police verification", "helpers.checkPolice"],
+];
+const CHECK_DRIVER: [string, TKey] = ["Driving licence", "helpers.checkLicence"];
 
-const STAR_LABELS = ["", "Poor", "Below average", "Okay", "Good", "Excellent"];
+const STAR_LABELS: (TKey | null)[] = [
+  null,
+  "helpers.starPoor",
+  "helpers.starBelow",
+  "helpers.starOkay",
+  "helpers.starGood",
+  "helpers.starExcellent",
+];
 
 /**
  * Who is this person? Photo, name, verification and rating for a provider
@@ -48,6 +62,7 @@ export default function ProviderProfileSheet({
 }) {
   const { theme } = useTheme();
   const s = useMemo(() => makeStyles(theme), [theme]);
+  const t = useT();
 
   const [profile, setProfile] = useState<ProviderTrustProfile | null>(null);
   const [loading, setLoading] = useState(false);
@@ -73,12 +88,12 @@ export default function ProviderProfileSheet({
         setStars(p?.my_rating ?? 0);
         setFeedback(p?.my_feedback ?? "");
       })
-      .catch((e) => alive && setLoadError(errorMessage(e, "Couldn't load this profile.")))
+      .catch((e) => alive && setLoadError(errorMessage(e, t("helpers.profileLoadError"))))
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
-  }, [providerId]);
+  }, [providerId, t]);
 
   const submit = async () => {
     const target = assignmentId || profile?.rate_assignment_id;
@@ -91,7 +106,7 @@ export default function ProviderProfileSheet({
       setSaved(true);
       onRated?.(target, stars);
     } catch (e) {
-      setSaveError(errorMessage(e, "Couldn't save your rating. Please try again."));
+      setSaveError(errorMessage(e, t("helpers.ratingSaveError")));
     } finally {
       setSaving(false);
     }
@@ -102,7 +117,7 @@ export default function ProviderProfileSheet({
   const required = profile?.is_driver ? [...CHECKS_EVERYONE, CHECK_DRIVER] : CHECKS_EVERYONE;
   const meta = [
     profile?.roles?.length ? profile.roles.join(", ") : null,
-    profile?.years_experience ? `${profile.years_experience} yrs experience` : null,
+    profile?.years_experience ? t("helpers.yearsExperience", { count: profile.years_experience }) : null,
   ].filter(Boolean).join(" · ");
 
   return (
@@ -127,7 +142,7 @@ export default function ProviderProfileSheet({
               </View>
             )}
             <Text style={s.name}>{name}</Text>
-            {coveringFor ? <Text style={s.muted}>Covering for {coveringFor}</Text> : null}
+            {coveringFor ? <Text style={s.muted}>{t("helpers.coveringFor", { name: coveringFor })}</Text> : null}
             {meta ? <Text style={s.muted}>{meta}</Text> : null}
 
             <View style={s.pills}>
@@ -145,49 +160,52 @@ export default function ProviderProfileSheet({
                 <Text
                   style={[s.pillText, { color: profile.is_verified ? theme.success : theme.textSecondary }]}
                 >
-                  {profile.is_verified ? "Verified" : "Verification pending"}
+                  {t(profile.is_verified ? "helpers.verified" : "helpers.verificationPending")}
                 </Text>
               </View>
               <View style={[s.pill, { backgroundColor: theme.warningTint }]}>
                 <Ionicons name="star" size={12} color={theme.warning} />
                 <Text style={[s.pillText, { color: theme.warning }]}>
                   {profile.rating_count > 0 && profile.rating != null
-                    ? `${profile.rating.toFixed(1)} · ${profile.rating_count} rating${profile.rating_count === 1 ? "" : "s"}`
-                    : "No ratings yet"}
+                    ? t(profile.rating_count === 1 ? "helpers.ratingOne" : "helpers.ratingMany", {
+                        rating: profile.rating.toFixed(1),
+                        count: profile.rating_count,
+                      })
+                    : t("helpers.noRatings")}
                 </Text>
               </View>
             </View>
           </View>
 
           {/* Background checks — which are done, never the documents themselves */}
-          <Text style={s.section}>Background checks</Text>
+          <Text style={s.section}>{t("helpers.backgroundChecks")}</Text>
           <View style={s.checks}>
-            {required.map((label) => {
-              const done = profile.verified_checks.includes(label);
+            {required.map(([check, label]) => {
+              const done = profile.verified_checks.includes(check);
               return (
-                <View key={label} style={s.checkRow}>
+                <View key={check} style={s.checkRow}>
                   <Ionicons
                     name={done ? "checkmark-circle" : "ellipse-outline"}
                     size={18}
                     color={done ? theme.success : theme.textTertiary}
                   />
-                  <Text style={[s.checkText, !done && { color: theme.textTertiary }]}>{label}</Text>
+                  <Text style={[s.checkText, !done && { color: theme.textTertiary }]}>{t(label)}</Text>
                   <Text style={[s.checkState, { color: done ? theme.success : theme.textTertiary }]}>
-                    {done ? "Checked" : "Pending"}
+                    {t(done ? "helpers.checked" : "helpers.pending")}
                   </Text>
                 </View>
               );
             })}
           </View>
           {profile.languages_known?.length ? (
-            <Text style={[s.muted, { marginTop: 10 }]}>Speaks {profile.languages_known.join(", ")}</Text>
+            <Text style={[s.muted, { marginTop: 10 }]}>{t("helpers.speaks", { languages: profile.languages_known.join(", ") })}</Text>
           ) : null}
 
           {/* My rating */}
           <Text style={s.section}>
-            {profile.my_rating ? "Your rating" : `How was ${profile.first_name}?`}
+            {profile.my_rating ? t("helpers.yourRating") : t("helpers.howWas", { name: profile.first_name })}
           </Text>
-          <View style={s.stars} accessibilityRole="adjustable" accessibilityLabel={`Rating: ${stars} of 5`}>
+          <View style={s.stars} accessibilityRole="adjustable" accessibilityLabel={t("helpers.ratingA11y", { stars })}>
             {[1, 2, 3, 4, 5].map((n) => (
               <TouchableOpacity
                 key={n}
@@ -196,7 +214,7 @@ export default function ProviderProfileSheet({
                   setSaved(false);
                 }}
                 hitSlop={6}
-                accessibilityLabel={`${n} star${n === 1 ? "" : "s"}`}
+                accessibilityLabel={n === 1 ? t("helpers.starOneA11y") : t("helpers.starsA11y", { count: n })}
               >
                 <Ionicons
                   name={n <= stars ? "star" : "star-outline"}
@@ -206,16 +224,16 @@ export default function ProviderProfileSheet({
               </TouchableOpacity>
             ))}
           </View>
-          <Text style={[s.muted, { textAlign: "center", minHeight: 18 }]}>{STAR_LABELS[stars]}</Text>
+          <Text style={[s.muted, { textAlign: "center", minHeight: 18 }]}>{STAR_LABELS[stars] ? t(STAR_LABELS[stars]!) : ""}</Text>
 
           <TextInput
             style={s.input}
             value={feedback}
-            onChangeText={(t) => {
-              setFeedback(t);
+            onChangeText={(text) => {
+              setFeedback(text);
               setSaved(false);
             }}
-            placeholder="Anything to add? (optional)"
+            placeholder={t("helpers.feedbackPlaceholder")}
             placeholderTextColor={theme.textTertiary}
             multiline
             maxLength={500}
@@ -233,7 +251,7 @@ export default function ProviderProfileSheet({
               <ActivityIndicator color={theme.onAccent} />
             ) : (
               <Text style={[s.submitText, { color: theme.onAccent }]}>
-                {saved ? "Thanks — rating saved" : profile.my_rating ? "Update rating" : "Submit rating"}
+                {t(saved ? "helpers.ratingSaved" : profile.my_rating ? "helpers.updateRating" : "helpers.submitRating")}
               </Text>
             )}
           </TouchableOpacity>

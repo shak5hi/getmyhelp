@@ -6,6 +6,7 @@ import SideNav, { SIDE_NAV_WIDTH } from "../../components/ui/SideNav";
 import { useResponsive } from "../../src/useResponsive";
 import { useFeature } from "../../src/FeatureContext";
 import { useRoleGuard } from "../../src/useRoleGuard";
+import { useT } from "../../src/useT";
 import { HELD_BACK_TABS, MODULES } from "../../src/featureRegistry";
 
 // Outline when idle, filled when selected — weight, not just colour, carries
@@ -31,6 +32,7 @@ export default function TabLayout() {
   useRoleGuard("customer", "/(guard-tabs)/visitor-list");
   const community = useFeature(MODULES.community);
   const visitors = useFeature(MODULES.visitors);
+  const t = useT();
   const { breakpoint, isWide } = useResponsive();
 
   // Presentation lives in components/ui/TabBar (mobile) and SideNav (tablet/
@@ -49,11 +51,11 @@ export default function TabLayout() {
           : undefined,
       }}
     >
-      <Tabs.Screen name="dashboard" options={{ title: "Home", tabBarIcon: icon("home-outline", "home") }} />
-      <Tabs.Screen name="society" options={{ title: "Society", tabBarIcon: icon("business-outline", "business"), href: tabHref(!HELD_BACK_TABS.includes("society")) }} />
-      <Tabs.Screen name="community" options={{ title: "Community", tabBarIcon: icon("people-outline", "people"), href: tabHref(community) }} />
-      <Tabs.Screen name="visitors" options={{ title: "Visitors", tabBarIcon: icon("walk-outline", "walk"), href: tabHref(visitors) }} />
-      <Tabs.Screen name="profile" options={{ title: "Account", tabBarIcon: icon("person-outline", "person") }} />
+      <Tabs.Screen name="dashboard" options={{ title: t("common.tabHome"), tabBarIcon: icon("home-outline", "home") }} />
+      <Tabs.Screen name="society" options={{ title: t("common.tabSociety"), tabBarIcon: icon("business-outline", "business"), href: tabHref(!HELD_BACK_TABS.includes("society")) }} />
+      <Tabs.Screen name="community" options={{ title: t("common.tabCommunity"), tabBarIcon: icon("people-outline", "people"), href: tabHref(community) }} />
+      <Tabs.Screen name="visitors" options={{ title: t("common.tabVisitors"), tabBarIcon: icon("walk-outline", "walk"), href: tabHref(visitors) }} />
+      <Tabs.Screen name="profile" options={{ title: t("common.tabAccount"), tabBarIcon: icon("person-outline", "person") }} />
       <Tabs.Screen name="chatbot" options={{ href: null }} />
       <Tabs.Screen name="subscriptions" options={{ href: null }} />
     </Tabs>

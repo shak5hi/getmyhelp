@@ -9,11 +9,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../components/ui/Text";
 import { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import i18n from "../src/i18n";
 import { makeHomeStyles, landing } from "../styles/home.styles";
 import { useTheme } from "../src/ThemeContext";
 import { useRouter } from "expo-router";
 import { getToken } from "../src/api/tokenStore";
+import { useT } from "../src/useT";
+import { useLanguage } from "../src/LanguageContext";
 import { apiGet } from "../src/api/client";
 
 const LANGUAGES = [
@@ -25,6 +26,8 @@ export default function HomeScreen() {
   const router = useRouter();
   const { theme } = useTheme();
   const styles = useMemo(() => makeHomeStyles(theme), [theme]);
+  const t = useT();
+  const { setLanguage } = useLanguage();
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [sessionChecking, setSessionChecking] = useState(true);
   const insets = useSafeAreaInsets();
@@ -80,9 +83,9 @@ export default function HomeScreen() {
     checkAuth();
   }, []);
 
+  // Through LanguageContext, so the choice carries into the app after sign-in.
   const selectLanguage = async (code: string) => {
-    i18n.locale = code;
-    await AsyncStorage.setItem("LANGUAGE", code);
+    await setLanguage(code);
     setShowLanguageModal(false);
   };
 
@@ -108,7 +111,7 @@ export default function HomeScreen() {
       >
         <View style={styles.topBar}>
           <View style={styles.brandRow}>
-            <Text style={styles.brandWord}>{i18n.t("appName")}</Text>
+            <Text style={styles.brandWord}>{t("appName")}</Text>
             <View style={styles.brandDot} />
           </View>
 
@@ -116,12 +119,12 @@ export default function HomeScreen() {
             onPress={() => setShowLanguageModal(true)}
             style={({ pressed }) => [styles.langBtn, pressed && { opacity: 0.6 }]}
             accessibilityRole="button"
-            accessibilityLabel="Change language"
+            accessibilityLabel={t("signin.changeLanguage")}
             hitSlop={8}
           >
             <Ionicons name="globe-outline" size={14} color={landing.paper} />
             <Text style={styles.langBtnText}>
-              {i18n.locale?.startsWith("hi") ? "हिंदी" : "EN"}
+              {t.lang === "hi" ? "हिंदी" : "EN"}
             </Text>
           </Pressable>
         </View>
@@ -129,12 +132,12 @@ export default function HomeScreen() {
         {/* 7am: the usual message — then the answer GetMyHelp makes possible. */}
         <View style={styles.chat}>
           <Animated.View entering={FadeInDown.delay(AFTER_SPLASH).duration(500)} style={styles.bubbleIn}>
-            <Text style={styles.bubbleInText}>{i18n.t("chatAsk")}</Text>
+            <Text style={styles.bubbleInText}>{t("chatAsk")}</Text>
             <Text style={styles.bubbleTime}>7:02 AM</Text>
           </Animated.View>
           <Animated.View entering={FadeInDown.delay(AFTER_SPLASH + 700).duration(500)} style={styles.bubbleOut}>
             <Ionicons name="checkmark-circle" size={16} color={landing.onMarigold} />
-            <Text style={styles.bubbleOutText}>{i18n.t("chatReply")}</Text>
+            <Text style={styles.bubbleOutText}>{t("chatReply")}</Text>
           </Animated.View>
         </View>
 
@@ -149,7 +152,7 @@ export default function HomeScreen() {
             <Text style={styles.modalTitle}>Choose language</Text>
             <Text style={styles.modalSub}>भाषा चुनें</Text>
             {LANGUAGES.map((lang) => {
-              const active = i18n.locale?.startsWith(lang.code);
+              const active = t.lang === lang.code;
               return (
                 <Pressable
                   key={lang.code}
@@ -174,32 +177,32 @@ export default function HomeScreen() {
         entering={FadeIn.duration(400)}
         style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}
       >
-        <Text style={styles.headlineLine}>{i18n.t("landingLine1")}</Text>
-        <Text style={styles.headlineAccent}>{i18n.t("landingLine2")}</Text>
-        <Text style={styles.sub}>{i18n.t("landingSub")}</Text>
+        <Text style={styles.headlineLine}>{t("landingLine1")}</Text>
+        <Text style={styles.headlineAccent}>{t("landingLine2")}</Text>
+        <Text style={styles.sub}>{t("landingSub")}</Text>
 
         <Pressable
           onPress={() => router.push("/phone")}
           style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
           accessibilityRole="button"
-          accessibilityLabel={String(i18n.t("getStarted"))}
+          accessibilityLabel={(t("getStarted"))}
         >
-          <Text style={styles.ctaText}>{i18n.t("getStarted")}</Text>
+          <Text style={styles.ctaText}>{t("getStarted")}</Text>
           <View style={styles.ctaArrow}>
             <Ionicons name="arrow-forward" size={17} color={landing.marigold} />
           </View>
         </Pressable>
 
         <Text style={styles.terms}>
-          {i18n.t("termsNote")}{" "}
+          {t("termsNote")}{" "}
           <Text style={styles.termsLink} onPress={() => router.push("/legal?doc=terms")} accessibilityRole="link">
-            {i18n.t("terms")}
+            {t("terms")}
           </Text>{" "}
-          {i18n.t("termsAnd")}{" "}
+          {t("termsAnd")}{" "}
           <Text style={styles.termsLink} onPress={() => router.push("/legal?doc=privacy")} accessibilityRole="link">
-            {i18n.t("privacy")}
+            {t("privacy")}
           </Text>
-          {i18n.t("termsTail") ? ` ${i18n.t("termsTail")}` : ""}
+          {t("termsTail") ? ` ${t("termsTail")}` : ""}
         </Text>
       </Animated.View>
     </View>

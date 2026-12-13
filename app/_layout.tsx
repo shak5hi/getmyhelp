@@ -20,6 +20,7 @@ import {
   HankenGrotesk_800ExtraBold,
 } from "@expo-google-fonts/hanken-grotesk";
 import { LanguageProvider } from "../src/LanguageContext";
+import { useT } from "../src/useT";
 import { NotificationProvider, useNotifications } from "../src/NotificationContext";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -47,13 +48,14 @@ function NotificationBell() {
   const router = useRouter();
   const { theme } = useTheme();
   const { unreadCount } = useNotifications();
+  const t = useT();
   return (
     <TouchableOpacity
       style={[styles.headerBubble, { marginRight: 16, borderColor: theme.border, backgroundColor: theme.surface }]}
       onPress={() => router.push("/notifications")}
       activeOpacity={0.7}
       accessibilityRole="button"
-      accessibilityLabel={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+      accessibilityLabel={unreadCount > 0 ? t("common.notificationsUnread", { count: unreadCount }) : t("common.notifications")}
     >
       <Ionicons name="notifications-outline" size={19} color={theme.textSecondary} />
       {unreadCount > 0 && (
@@ -74,6 +76,7 @@ const ONBOARDING = { headerShown: false, animation: "none" } as const;
 function RootNavigator() {
   const router = useRouter();
   const { theme } = useTheme();
+  const t = useT();
 
   // OS-level push notifications (FCM): register the device token + handle taps.
   usePushNotifications();
@@ -117,7 +120,7 @@ function RootNavigator() {
             activeOpacity={0.7}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t("common.goBack")}
           >
             <Ionicons name="chevron-back" size={19} color={theme.text} style={{ marginLeft: -2 }} />
           </TouchableOpacity>
@@ -134,29 +137,29 @@ function RootNavigator() {
       <Stack.Screen name="society-detected" options={ONBOARDING} />
       <Stack.Screen name="tower" options={ONBOARDING} />
       <Stack.Screen name="manual-location" options={ONBOARDING} />
-      <Stack.Screen name="assignment-details" options={{ headerTitle: "Assignment Details" }} />
-      <Stack.Screen name="attendance-history" options={{ headerTitle: "Attendance History" }} />
-      <Stack.Screen name="notifications" options={{ headerTitle: "Notifications" }} />
-      <Stack.Screen name="help" options={{ headerTitle: "Help & Support" }} />
+      <Stack.Screen name="assignment-details" options={{ headerTitle: t("common.titleAssignment") }} />
+      <Stack.Screen name="attendance-history" options={{ headerTitle: t("common.titleAttendance") }} />
+      <Stack.Screen name="notifications" options={{ headerTitle: t("common.titleNotifications") }} />
+      <Stack.Screen name="help" options={{ headerTitle: t("common.titleHelp") }} />
       {/* Terms / Privacy: also opened signed out, so no notification bell. */}
       <Stack.Screen name="legal" options={{ headerTitle: "Terms", headerRight: () => null }} />
-      <Stack.Screen name="invoices/index" options={{ headerTitle: "Invoices" }} />
-      <Stack.Screen name="invoices/[id]" options={{ headerTitle: "Invoice" }} />
-      <Stack.Screen name="community/announcement-detail" options={{ headerTitle: "Announcement" }} />
-      <Stack.Screen name="community/forum-thread" options={{ headerTitle: "Discussion" }} />
-      <Stack.Screen name="community/create-post" options={{ headerTitle: "New Post" }} />
-      <Stack.Screen name="society/create-ticket" options={{ headerTitle: "New Ticket" }} />
-      <Stack.Screen name="society/ticket-details" options={{ headerTitle: "Ticket Details" }} />
+      <Stack.Screen name="invoices/index" options={{ headerTitle: t("common.titleInvoices") }} />
+      <Stack.Screen name="invoices/[id]" options={{ headerTitle: t("common.titleInvoice") }} />
+      <Stack.Screen name="community/announcement-detail" options={{ headerTitle: t("common.titleAnnouncement") }} />
+      <Stack.Screen name="community/forum-thread" options={{ headerTitle: t("common.titleDiscussion") }} />
+      <Stack.Screen name="community/create-post" options={{ headerTitle: t("common.titleNewPost") }} />
+      <Stack.Screen name="society/create-ticket" options={{ headerTitle: t("common.titleNewTicket") }} />
+      <Stack.Screen name="society/ticket-details" options={{ headerTitle: t("common.titleTicket") }} />
       <Stack.Screen name="(guard-tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="visitor/pending-approval" options={{ headerTitle: "Visitor Approval" }} />
-      <Stack.Screen name="visitor/exit-entry" options={{ headerTitle: "Exit Visitor" }} />
-      <Stack.Screen name="visitor/visitor-history" options={{ headerTitle: "Visitor History" }} />
-      <Stack.Screen name="visitor/invite" options={{ headerTitle: "Invite a Guest" }} />
+      <Stack.Screen name="visitor/pending-approval" options={{ headerTitle: t("common.titleVisitorApproval") }} />
+      <Stack.Screen name="visitor/exit-entry" options={{ headerTitle: t("common.titleExitVisitor") }} />
+      <Stack.Screen name="visitor/visitor-history" options={{ headerTitle: t("common.titleVisitorHistory") }} />
+      <Stack.Screen name="visitor/invite" options={{ headerTitle: t("common.titleInvite") }} />
       <Stack.Screen name="visitor/qr-invite-list" options={{ headerTitle: "QR Invites" }} />
       <Stack.Screen name="visitor/qr-invite-detail" options={{ headerTitle: "QR Invite" }} />
       <Stack.Screen name="visitor/otp-invite-list" options={{ headerTitle: "OTP Invites" }} />
       <Stack.Screen name="visitor/otp-invite-detail" options={{ headerTitle: "OTP Invite" }} />
-      <Stack.Screen name="visitor/resident-detail" options={{ headerTitle: "Visitor" }} />
+      <Stack.Screen name="visitor/resident-detail" options={{ headerTitle: t("common.titleVisitor") }} />
     </Stack>
   );
 }

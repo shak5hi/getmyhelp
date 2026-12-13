@@ -14,7 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/ui/Text";
-import { useLanguage } from "../../src/LanguageContext";
+import { T, useT } from "../../src/useT";
 import { fonts } from "../../constants/tokens";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
@@ -63,7 +63,7 @@ export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   const s = useMemo(() => makeStyles(theme), [theme]);
-  useLanguage();
+  const t = useT();
 
   const refreshFeatures = useRefreshFeatures();
   const { unreadCount } = useNotifications();
@@ -74,9 +74,14 @@ export default function DashboardScreen() {
   const chatbotEnabled = useFeature(MODULES.chatbot);
   const subscriptionsEnabled = useFeature(MODULES.subscriptions);
 
-  const [name, setName] = useState("there");
+  // null until the cached user is read; shown as a friendly "there".
+  const [name, setName] = useState<string | null>(null);
   const [image, setImage] = useState<string | null>(null);
-  const [location, setLocation] = useState("");
+  const [locationParts, setLocationParts] = useState<{
+    society: string | null;
+    tower: string | null;
+    flat: string | null;
+  } | null>(null);
   const [pendingCount, setPendingCount] = useState(0);
   // undefined = not loaded yet (a skeleton holds the space), null = no plan.
   const [plan, setPlan] = useState<any | null | undefined>(undefined);
@@ -93,17 +98,14 @@ export default function DashboardScreen() {
       const raw =
         (user?.first_name && String(user.first_name).trim()) ||
         (user?.name && String(user.name).trim()) ||
-        "there";
-      setName(raw.charAt(0).toUpperCase() + raw.slice(1));
+        "";
+      setName(raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : null);
       setImage(user?.profile_image || null);
 
       // Login caches only ids; resolve the names (see getMyResidence).
       getMyResidence()
-        .then((r) =>
-          setLocation(
-            [r.societyName, r.towerName, r.flatNumber ? `Flat ${r.flatNumber}` : null].filter(Boolean).join(" · ")
-          )
-        )
+        // Kept in parts: the word "Flat" is added at render, so it follows the language.
+        .then((r) => setLocationParts({ society: r.societyName, tower: r.towerName, flat: r.flatNumber }))
         .catch(() => {});
 
       if (visitorsEnabled) {
@@ -170,9 +172,15 @@ export default function DashboardScreen() {
   const { pay, busy, resultView } = usePayment(load);
 
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const today = new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
-  const initials = name.trim().split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
+  const greeting = t(hour < 12 ? "home.goodMorning" : hour < 17 ? "home.goodAfternoon" : "home.goodEvening");
+  const today = new Date().toLocaleDateString(t.locale, { weekday: "short", day: "numeric", month: "short" });
+  const location = locationParts
+    ? [locationParts.society, locationParts.tower, locationParts.flat ? t("home.flat", { flat: locationParts.flat }) : null]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
+  const displayName = name ?? t("home.there");
+  const initials = (name ?? "").trim().split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
   const goPlans = () => router.push("/(tabs)/subscriptions");
 
   type Shortcut = {
@@ -184,13 +192,13 @@ export default function DashboardScreen() {
   // Four, so they sit in one row. Held-back modules drop out on their own.
   const shortcuts: Shortcut[] = (
     [
-      subscriptionsEnabled && { label: "Plans", icon: "layers-outline", tint: "lilac", onPress: goPlans },
-      subscriptionsEnabled && { label: "Invoices", icon: "receipt-outline", tint: "marigold", onPress: () => router.push("/invoices") },
-      attendanceEnabled && { label: "Attendance", icon: "calendar-clear-outline", tint: "sage", onPress: () => router.push("/attendance-history") },
-      visitorsEnabled && { label: "Invite guest", icon: "person-add-outline", tint: "peach", onPress: () => router.push("/visitor/invite") },
-      ticketsEnabled && { label: "Raise ticket", icon: "construct-outline", tint: "peach", onPress: () => router.push("/society/create-ticket") },
-      communityEnabled && { label: "Community", icon: "chatbubbles-outline", tint: "sage", onPress: () => router.push("/(tabs)/community") },
-      { label: "Help", icon: "help-buoy-outline", tint: "peach", onPress: () => router.push("/help") },
+      subscriptionsEnabled && { label: t("home.plans"), icon: "layers-outline", tint: "lilac", onPress: goPlans },
+      subscriptionsEnabled && { label: t("home.invoices"), icon: "receipt-outline", tint: "marigold", onPress: () => router.push("/invoices") },
+      attendanceEnabled && { label: t("home.attendance"), icon: "calendar-clear-outline", tint: "sage", onPress: () => router.push("/attendance-history") },
+      visitorsEnabled && { label: t("home.inviteGuest"), icon: "person-add-outline", tint: "peach", onPress: () => router.push("/visitor/invite") },
+      ticketsEnabled && { label: t("home.raiseTicket"), icon: "construct-outline", tint: "peach", onPress: () => router.push("/society/create-ticket") },
+      communityEnabled && { label: t("home.community"), icon: "chatbubbles-outline", tint: "sage", onPress: () => router.push("/(tabs)/community") },
+      { label: t("home.help"), icon: "help-buoy-outline", tint: "peach", onPress: () => router.push("/help") },
     ].filter(Boolean) as Shortcut[]
   ).slice(0, 4);
 
@@ -210,7 +218,7 @@ export default function DashboardScreen() {
             activeOpacity={0.7}
             style={s.avatar}
             accessibilityRole="button"
-            accessibilityLabel="Open your profile"
+            accessibilityLabel={t("home.openProfile")}
           >
             {image ? <Image source={{ uri: image }} style={s.avatarImg} /> : <Text style={s.avatarText}>{initials}</Text>}
           </TouchableOpacity>
@@ -219,7 +227,7 @@ export default function DashboardScreen() {
               {greeting} · {today}
             </Text>
             <Text style={s.helloName} numberOfLines={1}>
-              {name}
+              {displayName}
             </Text>
           </View>
           <TouchableOpacity
@@ -227,7 +235,7 @@ export default function DashboardScreen() {
             onPress={() => router.push("/notifications")}
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+            accessibilityLabel={unreadCount > 0 ? t("home.notificationsUnread", { count: unreadCount }) : t("home.notifications")}
           >
             <Ionicons name="notifications-outline" size={19} color={theme.text} />
             {unreadCount > 0 && <View style={s.dot} />}
@@ -243,16 +251,16 @@ export default function DashboardScreen() {
               activeOpacity={0.9}
               onPress={() => router.push("/notifications")}
               accessibilityRole="button"
-              accessibilityLabel={`${pendingCount} waiting at the gate. Review and approve.`}
+              accessibilityLabel={t("home.gateA11y", { count: pendingCount })}
             >
               <View style={s.alertIcon}>
                 <Ionicons name="person-add" size={16} color={theme.onHighlight} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.alertTitle}>
-                  {pendingCount} {pendingCount > 1 ? "people" : "person"} at the gate
+                  {pendingCount > 1 ? t("home.gateMany", { count: pendingCount }) : t("home.gateOne")}
                 </Text>
-                <Text style={s.alertSub}>Tap to review and approve</Text>
+                <Text style={s.alertSub}>{t("home.gateSub")}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={theme.onInverse} />
             </TouchableOpacity>
@@ -262,20 +270,21 @@ export default function DashboardScreen() {
         {/* HERO — your plan. */}
         <Animated.View entering={FadeInDown.delay(80).duration(450)} style={s.heroWrap}>
           {!subscriptionsEnabled ? (
-            <WelcomeHero s={s} location={location} />
+            <WelcomeHero s={s} t={t} location={location} />
           ) : plan === undefined ? (
             <View style={[s.hero, s.heroSkeleton]} />
           ) : plan ? (
             <PlanHero
               plan={plan}
               s={s}
+              t={t}
               location={location}
               busy={busy}
               onManage={goPlans}
               onPay={(inv) => pay(inv.id, () => payInvoice(inv.id))}
             />
           ) : (
-            <WelcomeHero s={s} location={location} onPlans={goPlans} />
+            <WelcomeHero s={s} t={t} location={location} onPlans={goPlans} />
           )}
         </Animated.View>
 
@@ -283,10 +292,10 @@ export default function DashboardScreen() {
         {showStats && (
           <Animated.View entering={FadeInDown.delay(140).duration(450)} style={s.stats}>
             {attendanceEnabled && month && (
-              <MonthTile month={month} s={s} theme={theme} onPress={() => router.push("/attendance-history")} />
+              <MonthTile month={month} s={s} t={t} theme={theme} onPress={() => router.push("/attendance-history")} />
             )}
             {subscriptionsEnabled && (
-              <BillsTile bills={bills} s={s} theme={theme} onPress={() => router.push("/invoices")} />
+              <BillsTile bills={bills} s={s} t={t} theme={theme} onPress={() => router.push("/invoices")} />
             )}
           </Animated.View>
         )}
@@ -294,14 +303,14 @@ export default function DashboardScreen() {
         {/* TODAY'S HELP */}
         {attendanceEnabled && (
           <Animated.View entering={FadeInDown.delay(190).duration(450)} style={s.section}>
-            <SectionHeader title="Today's help" actionLabel="History" onAction={() => router.push("/attendance-history")} />
+            <SectionHeader title={t("home.todaysHelp")} actionLabel={t("home.history")} onAction={() => router.push("/attendance-history")} />
             <TodaysHelp />
           </Animated.View>
         )}
 
         {/* SHORTCUTS — icon over label, no boxes. */}
         <Animated.View entering={FadeInDown.delay(240).duration(450)} style={s.section}>
-          <SectionHeader title="Shortcuts" />
+          <SectionHeader title={t("home.shortcuts")} />
           <View style={s.shortcuts}>
             {shortcuts.map((q) => (
               <Pressable
@@ -334,7 +343,7 @@ export default function DashboardScreen() {
           entering={FadeInDown.delay(300).duration(450)}
           style={[s.askFab, { bottom: Math.max(insets.bottom, 12) + 62 + 12 }]}
         >
-          <AskAiFab s={s} onPress={() => router.push("/(tabs)/chatbot")} theme={theme} />
+          <AskAiFab s={s} t={t} onPress={() => router.push("/(tabs)/chatbot")} theme={theme} />
         </Animated.View>
       )}
 
@@ -349,12 +358,12 @@ type S = ReturnType<typeof makeStyles>;
 const ASK_GRADIENT_LIGHT: [string, string] = ["#8E63E8", "#6A3DCB"];
 const ASK_GRADIENT_DARK: [string, string] = ["#A68BE6", "#7E5FCC"];
 
-function AskAiFab({ s, theme, onPress }: { s: S; theme: Theme; onPress: () => void }) {
+function AskAiFab({ s, t, theme, onPress }: { s: S; t: T; theme: Theme; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel="Ask AI. Runs privately on your phone."
+      accessibilityLabel={t("home.askAiA11y")}
       hitSlop={6}
       style={({ pressed }) => [s.askShadow, pressed && { transform: [{ scale: 0.95 }] }]}
     >
@@ -365,7 +374,7 @@ function AskAiFab({ s, theme, onPress }: { s: S; theme: Theme; onPress: () => vo
         style={s.askPill}
       >
         <Ionicons name="sparkles" size={16} color="#FFFFFF" />
-        <Text style={s.askTitle}>Ask AI</Text>
+        <Text style={s.askTitle}>{t("home.askAi")}</Text>
       </LinearGradient>
     </Pressable>
   );
@@ -390,6 +399,7 @@ function LocationChip({ s, location }: { s: S; location: string }) {
 function PlanHero({
   plan,
   s,
+  t,
   location,
   busy,
   onManage,
@@ -397,6 +407,7 @@ function PlanHero({
 }: {
   plan: any;
   s: S;
+  t: T;
   location: string;
   busy: string | null;
   onManage: () => void;
@@ -409,11 +420,11 @@ function PlanHero({
   const termDays = Number(plan.plan_duration_days) || 30;
   const days = Math.max(0, daysRemaining ?? 0);
   // Admin-made plan names are often slugs ("3BHK_1465_Monthly_Basic").
-  const name = (plan.plan?.name || plan.plan_name || "Your plan").replace(/_/g, " ");
+  const name = (plan.plan?.name || plan.plan_name || t("home.yourPlan")).replace(/_/g, " ");
   const endLabel = endDate
-    ? endDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+    ? endDate.toLocaleDateString(t.locale, { day: "numeric", month: "short", year: "numeric" })
     : null;
-  const status = awaiting ? "Awaiting payment" : cancelling ? "Cancellation requested" : "Active";
+  const status = t(awaiting ? "home.awaitingPayment" : cancelling ? "home.cancellationRequested" : "home.active");
   const gradient = useHeroGradient();
 
   return (
@@ -429,16 +440,16 @@ function PlanHero({
 
       <View style={s.heroMain}>
         <View style={{ flex: 1, gap: 6 }}>
-          <Text style={s.heroOverline}>YOUR PLAN</Text>
+          <Text style={s.heroOverline}>{t("home.yourPlanCaps")}</Text>
           <Text style={s.heroTitle} numberOfLines={2}>
             {name}
           </Text>
           <Text style={s.heroMeta}>
             {awaiting
-              ? "Starts once it's paid"
+              ? t("home.startsOncePaid")
               : endLabel
-                ? `${cancelling || autoRenew === false ? "Ends" : "Renews"} ${endLabel}`
-                : "Active now"}
+                ? t(cancelling || autoRenew === false ? "home.endsOn" : "home.renewsOn", { date: endLabel })
+                : t("home.activeNow")}
           </Text>
         </View>
         {awaiting ? (
@@ -446,7 +457,7 @@ function PlanHero({
             <Ionicons name="hourglass-outline" size={28} color={MARIGOLD} />
           </View>
         ) : daysRemaining != null ? (
-          <DaysRing value={Math.min(1, days / termDays)} days={days} warn={days <= 5} />
+          <DaysRing value={Math.min(1, days / termDays)} days={days} warn={days <= 5} t={t} />
         ) : null}
       </View>
 
@@ -456,24 +467,24 @@ function PlanHero({
             <Text style={s.owedAmount}>{rupees(owed.total_amount)}</Text>
             <Text style={[s.owedSub, owed.is_overdue && { color: "#FFB4A8" }]} numberOfLines={1}>
               {owed.is_overdue
-                ? "Overdue · pay now to keep your help"
+                ? t("home.overduePayNow")
                 : owed.due_date
-                  ? `Due ${shortDate(owed.due_date)} · ${invoiceTypeLabel(owed.invoice_type)}`
-                  : owed.description || invoiceTypeLabel(owed.invoice_type)}
+                  ? t("home.dueOn", { date: shortDate(owed.due_date, t), type: invoiceTypeLabel(owed.invoice_type, t) })
+                  : owed.description || invoiceTypeLabel(owed.invoice_type, t)}
             </Text>
           </View>
           <Pressable
             onPress={() => onPay(owed)}
             disabled={!!busy}
             accessibilityRole="button"
-            accessibilityLabel={`Pay ${rupees(owed.total_amount)}`}
+            accessibilityLabel={t("home.payAmount", { amount: rupees(owed.total_amount) })}
             style={({ pressed }) => [s.payBtn, (pressed || (!!busy && busy !== owed.id)) && { opacity: 0.7 }]}
           >
             {busy === owed.id ? (
               <ActivityIndicator size="small" color={SKYLINE.bg} />
             ) : (
               <>
-                <Text style={s.payText}>Pay now</Text>
+                <Text style={s.payText}>{t("home.payNow")}</Text>
                 <Ionicons name="arrow-forward" size={16} color={SKYLINE.bg} />
               </>
             )}
@@ -484,11 +495,11 @@ function PlanHero({
       <Pressable
         onPress={onManage}
         accessibilityRole="button"
-        accessibilityLabel="Manage your plan"
+        accessibilityLabel={t("home.managePlanA11y")}
         style={({ pressed }) => [s.heroLink, pressed && { opacity: 0.6 }]}
         hitSlop={8}
       >
-        <Text style={s.heroLinkText}>Manage plan</Text>
+        <Text style={s.heroLinkText}>{t("home.managePlan")}</Text>
         <Ionicons name="arrow-forward" size={15} color={LAVENDER} />
       </Pressable>
     </LinearGradient>
@@ -496,7 +507,7 @@ function PlanHero({
 }
 
 /** No plan yet (or plans are off): the skyline, a welcome, and the way in. */
-function WelcomeHero({ s, location, onPlans }: { s: S; location: string; onPlans?: () => void }) {
+function WelcomeHero({ s, t, location, onPlans }: { s: S; t: T; location: string; onPlans?: () => void }) {
   const gradient = useHeroGradient();
   return (
     <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.hero, { minHeight: 200 }]}>
@@ -505,10 +516,10 @@ function WelcomeHero({ s, location, onPlans }: { s: S; location: string; onPlans
       </View>
       <LocationChip s={s} location={location} />
       <Text style={[s.heroTitle, { marginTop: 18, maxWidth: "62%" }]}>
-        {onPlans ? "Get trusted help at home" : "Welcome home"}
+        {t(onPlans ? "home.welcomeNoPlanTitle" : "home.welcomeTitle")}
       </Text>
       <Text style={[s.heroMeta, { maxWidth: "60%", marginTop: 6 }]}>
-        {onPlans ? "Pick a plan and your society assigns a helper." : "Everything for your flat, in one place."}
+        {t(onPlans ? "home.welcomeNoPlanSub" : "home.welcomeSub")}
       </Text>
       {onPlans && (
         <Pressable
@@ -516,7 +527,7 @@ function WelcomeHero({ s, location, onPlans }: { s: S; location: string; onPlans
           accessibilityRole="button"
           style={({ pressed }) => [s.payBtn, { alignSelf: "flex-start", marginTop: 18 }, pressed && { opacity: 0.7 }]}
         >
-          <Text style={s.payText}>See plans</Text>
+          <Text style={s.payText}>{t("home.seePlans")}</Text>
           <Ionicons name="arrow-forward" size={16} color={SKYLINE.bg} />
         </Pressable>
       )}
@@ -527,7 +538,7 @@ function WelcomeHero({ s, location, onPlans }: { s: S; location: string; onPlans
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /** Days left in the term as a ring that fills in on mount. */
-function DaysRing({ value, days, warn }: { value: number; days: number; warn: boolean }) {
+function DaysRing({ value, days, warn, t }: { value: number; days: number; warn: boolean; t: T }) {
   const size = 96;
   const stroke = 8;
   const r = (size - stroke) / 2;
@@ -541,7 +552,7 @@ function DaysRing({ value, days, warn }: { value: number; days: number; warn: bo
     <View
       style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}
       accessible
-      accessibilityLabel={`${days} ${days === 1 ? "day" : "days"} left`}
+      accessibilityLabel={t("home.daysLeftA11y", { count: days })}
     >
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.14)" strokeWidth={stroke} fill="none" />
@@ -560,7 +571,7 @@ function DaysRing({ value, days, warn }: { value: number; days: number; warn: bo
         />
       </Svg>
       <Text style={ringStyles.num}>{days}</Text>
-      <Text style={ringStyles.unit}>{days === 1 ? "day left" : "days left"}</Text>
+      <Text style={ringStyles.unit}>{t(days === 1 ? "home.dayLeft" : "home.daysLeft")}</Text>
     </View>
   );
 }
@@ -571,7 +582,7 @@ const ringStyles = StyleSheet.create({
 });
 
 /** This month's attendance: the headline number and a slim stacked bar. */
-function MonthTile({ month, s, theme, onPress }: { month: MonthStats; s: S; theme: Theme; onPress: () => void }) {
+function MonthTile({ month, s, t, theme, onPress }: { month: MonthStats; s: S; t: T; theme: Theme; onPress: () => void }) {
   const marked = month.present + month.late + month.absent;
   return (
     <Pressable
@@ -579,8 +590,8 @@ function MonthTile({ month, s, theme, onPress }: { month: MonthStats; s: S; them
       accessibilityRole="button"
       accessibilityLabel={
         marked
-          ? `This month: ${month.pct}% present. ${month.present} present, ${month.late} late, ${month.absent} absent.`
-          : "This month: nothing marked yet."
+          ? t("home.monthA11y", { pct: month.pct, present: month.present, late: month.late, absent: month.absent })
+          : t("home.monthNoneA11y")
       }
       style={({ pressed }) => [s.tile, pressed && s.tilePressed]}
     >
@@ -588,12 +599,12 @@ function MonthTile({ month, s, theme, onPress }: { month: MonthStats; s: S; them
         <View style={[s.tileIcon, { backgroundColor: theme.tints.sage }]}>
           <Ionicons name="calendar-clear-outline" size={16} color={theme.success} />
         </View>
-        <Text style={s.tileLabel}>This month</Text>
+        <Text style={s.tileLabel}>{t("home.thisMonth")}</Text>
       </View>
       {marked === 0 ? (
         <>
           <Text style={[s.tileValue, { color: theme.textTertiary }]}>—</Text>
-          <Text style={s.tileSub}>Nothing marked yet</Text>
+          <Text style={s.tileSub}>{t("home.nothingMarked")}</Text>
         </>
       ) : (
         <>
@@ -607,8 +618,13 @@ function MonthTile({ month, s, theme, onPress }: { month: MonthStats; s: S; them
             {month.absent > 0 && <View style={{ flex: month.absent, backgroundColor: theme.danger }} />}
           </View>
           <Text style={s.tileSub} numberOfLines={1}>
-            {month.present} present{month.late ? ` · ${month.late} late` : ""}
-            {month.absent ? ` · ${month.absent} absent` : ""}
+            {[
+              t("home.presentCount", { count: month.present }),
+              month.late ? t("home.lateCount", { count: month.late }) : null,
+              month.absent ? t("home.absentCount", { count: month.absent }) : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </Text>
         </>
       )}
@@ -617,20 +633,20 @@ function MonthTile({ month, s, theme, onPress }: { month: MonthStats; s: S; them
 }
 
 /** What's owed across plans, or a calm "all paid". */
-function BillsTile({ bills, s, theme, onPress }: { bills: Bills; s: S; theme: Theme; onPress: () => void }) {
+function BillsTile({ bills, s, t, theme, onPress }: { bills: Bills; s: S; t: T; theme: Theme; onPress: () => void }) {
   const due = bills.count > 0;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={due ? `${bills.count} unpaid, ${rupees(bills.total)}. Open invoices.` : "All bills paid. Open invoices."}
+      accessibilityLabel={due ? t("home.billsDueA11y", { count: bills.count, amount: rupees(bills.total) }) : t("home.billsPaidA11y")}
       style={({ pressed }) => [s.tile, pressed && s.tilePressed]}
     >
       <View style={s.tileHead}>
         <View style={[s.tileIcon, { backgroundColor: due ? theme.tints.marigold : theme.tints.lilac }]}>
           <Ionicons name="receipt-outline" size={16} color={due ? theme.warning : theme.accent} />
         </View>
-        <Text style={s.tileLabel}>Bills</Text>
+        <Text style={s.tileLabel}>{t("home.bills")}</Text>
       </View>
       {due ? (
         <>
@@ -638,16 +654,16 @@ function BillsTile({ bills, s, theme, onPress }: { bills: Bills; s: S; theme: Th
             {rupees(bills.total)}
           </Text>
           <Text style={[s.tileSub, { color: bills.overdue ? theme.danger : theme.warning }]}>
-            {bills.overdue ? "Overdue" : bills.count === 1 ? "1 bill due" : `${bills.count} bills due`}
+            {bills.overdue ? t("home.overdue") : bills.count === 1 ? t("home.oneBillDue") : t("home.billsDue", { count: bills.count })}
           </Text>
         </>
       ) : (
         <>
           <View style={s.paidRow}>
             <Ionicons name="checkmark-circle" size={24} color={theme.success} />
-            <Text style={s.paidText}>All paid</Text>
+            <Text style={s.paidText}>{t("home.allPaid")}</Text>
           </View>
-          <Text style={s.tileSub}>See invoices & receipts</Text>
+          <Text style={s.tileSub}>{t("home.seeInvoices")}</Text>
         </>
       )}
     </Pressable>

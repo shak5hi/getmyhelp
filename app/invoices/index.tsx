@@ -12,12 +12,13 @@ import { invoiceStatus, longDate, rupees } from "../../src/billingCopy";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { fonts, radii, spacing } from "../../constants/tokens";
+import { T, useT } from "../../src/useT";
 
-const FILTERS: { label: string; value: InvoiceFilter }[] = [
-  { label: "All", value: "all" },
-  { label: "Unpaid", value: "pending" },
-  { label: "Paid", value: "paid" },
-  { label: "Refunds", value: "refunds" },
+const FILTERS: { label: "invoices.all" | "invoices.unpaid" | "invoices.paid" | "invoices.refunds"; value: InvoiceFilter }[] = [
+  { label: "invoices.all", value: "all" },
+  { label: "invoices.unpaid", value: "pending" },
+  { label: "invoices.paid", value: "paid" },
+  { label: "invoices.refunds", value: "refunds" },
 ];
 
 /** Every invoice the resident has (cancelled ones are never listed). Unpaid first. */
@@ -25,6 +26,7 @@ export default function InvoicesScreen() {
   const router = useRouter();
   const { theme } = useTheme();
   const s = useMemo(() => makeStyles(theme), [theme]);
+  const t = useT();
 
   const [filter, setFilter] = useState(0);
   const [list, setList] = useState<InvoiceList | null>(null);
@@ -41,9 +43,9 @@ export default function InvoicesScreen() {
       setList(res);
       setItems((prev) => (page === 1 ? res?.items ?? [] : [...prev, ...(res?.items ?? [])]));
     } catch (err) {
-      setError(errorMessage(err, "Couldn't load your invoices."));
+      setError(errorMessage(err, t("invoices.loadError")));
     }
-  }, []);
+  }, [t]);
 
   // Refetch on focus: coming back from a payment must show the new status.
   useFocusEffect(
@@ -79,12 +81,12 @@ export default function InvoicesScreen() {
         <View style={s.dueBanner}>
           <Ionicons name="alert-circle" size={18} color={theme.onHighlight} />
           <Text style={s.dueText}>
-            {list.pending_count === 1 ? "1 unpaid invoice" : `${list.pending_count} unpaid invoices`} ·{" "}
-            {rupees(list.pending_amount)} due
+            {list.pending_count === 1 ? t("invoices.oneUnpaid") : t("invoices.manyUnpaid", { count: list.pending_count })} ·{" "}
+            {t("invoices.amountDue", { amount: rupees(list.pending_amount) })}
           </Text>
         </View>
       )}
-      <SegmentedControl segments={FILTERS.map((f) => f.label)} value={filter} onChange={onFilter} />
+      <SegmentedControl segments={FILTERS.map((f) => t(f.label))} value={filter} onChange={onFilter} />
       <View style={{ height: spacing.lg }} />
     </View>
   );
@@ -106,16 +108,16 @@ export default function InvoicesScreen() {
           ) : (
             <View style={s.empty}>
               <Ionicons name={error ? "cloud-offline-outline" : "receipt-outline"} size={36} color={theme.textTertiary} />
-              <Text style={s.emptyTitle}>{error ? "Couldn't load invoices" : "No invoices here"}</Text>
+              <Text style={s.emptyTitle}>{t(error ? "invoices.loadErrorTitle" : "invoices.emptyTitle")}</Text>
               <Text style={s.emptyText}>
-                {error ?? "Invoices appear when you subscribe, renew or change your plan."}
+                {error ?? t("invoices.emptyText")}
               </Text>
             </View>
           )
         }
         ListFooterComponent={loadingMore ? <ActivityIndicator color={theme.accent} style={{ margin: 16 }} /> : null}
         renderItem={({ item }) => (
-          <InvoiceRow invoice={item} styles={s} onPress={() => router.push(`/invoices/${item.id}`)} />
+          <InvoiceRow invoice={item} styles={s} t={t} onPress={() => router.push(`/invoices/${item.id}`)} />
         )}
       />
     </View>
@@ -125,14 +127,16 @@ export default function InvoicesScreen() {
 function InvoiceRow({
   invoice,
   styles: s,
+  t,
   onPress,
 }: {
   invoice: CustomerInvoice;
+  t: T;
   styles: ReturnType<typeof makeStyles>;
   onPress: () => void;
 }) {
-  const status = invoiceStatus(invoice);
-  const title = invoice.plan_name || invoice.description || "Invoice";
+  const status = invoiceStatus(invoice, t);
+  const title = invoice.plan_name || invoice.description || t("invoices.invoice");
   return (
     <Pressable
       onPress={onPress}
@@ -143,13 +147,13 @@ function InvoiceRow({
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={s.rowTitle} numberOfLines={1}>{title}</Text>
         <Text style={s.rowMeta}>
-          {invoice.invoice_number} · {longDate(invoice.created_at.slice(0, 10))}
+          {invoice.invoice_number} · {longDate(invoice.created_at.slice(0, 10), t)}
         </Text>
         <StatusPill tone={status.tone} label={status.label} style={{ alignSelf: "flex-start", marginTop: 4 }} />
       </View>
       <View style={{ alignItems: "flex-end", gap: 6 }}>
         <Text style={s.rowAmount}>{rupees(invoice.total_amount)}</Text>
-        {invoice.can_pay && <Text style={s.payHint}>Pay now ›</Text>}
+        {invoice.can_pay && <Text style={s.payHint}>{t("invoices.payNowHint")}</Text>}
       </View>
     </Pressable>
   );

@@ -7,6 +7,7 @@ import { Text } from "../components/ui/Text";
 import OnboardingShell from "../components/brand/OnboardingShell";
 
 import { makeSocietyDetectedStyles } from "../styles/societyDetectedStyles";
+import { useT } from "../src/useT";
 import { useTheme } from "../src/ThemeContext";
 
 type Society = {
@@ -22,6 +23,7 @@ type Society = {
 export default function SocietyDetectedScreen() {
   const router = useRouter();
   const { theme } = useTheme();
+  const t = useT();
   const styles = useMemo(() => makeSocietyDetectedStyles(theme), [theme]);
   const params = useLocalSearchParams<{ societiesData?: string, address?: string }>();
 
@@ -69,11 +71,11 @@ export default function SocietyDetectedScreen() {
         if (societiesData.length > 0) {
           setSocieties(societiesData);
         } else {
-          setError("No societies found in your area");
+          setError(t("signin.noSocieties"));
         }
       } catch (err: any) {
         console.log("❌ Error loading societies:", err);
-        setError("Unable to load societies");
+        setError(t("signin.loadSocietiesFailed"));
       } finally {
         setLoading(false);
       }
@@ -113,7 +115,7 @@ export default function SocietyDetectedScreen() {
       <OnboardingShell>
         <View style={styles.center}>
           <ActivityIndicator size="large" color={theme.accent} />
-          <Text style={styles.loadingText}>Finding nearby societies...</Text>
+          <Text style={styles.loadingText}>{t("signin.findingSocieties")}</Text>
         </View>
       </OnboardingShell>
     );
@@ -123,11 +125,11 @@ export default function SocietyDetectedScreen() {
     <OnboardingShell>
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.step}>Step 1 of 3</Text>
-          <Text style={styles.title}>Which society do you live in?</Text>
+          <Text style={styles.step}>{t("step1")}</Text>
+          <Text style={styles.title}>{t("signin.whichSociety")}</Text>
           <Text style={styles.subtitle}>
-            Nearby societies for:{"\n"}
-            {address || "your location"}
+            {t("signin.nearbyFor")}{"\n"}
+            {address || t("signin.yourLocation")}
           </Text>
         </View>
 
@@ -136,10 +138,10 @@ export default function SocietyDetectedScreen() {
         {societies.length === 0 && !error ? (
           <View style={styles.center}>
             <Text style={styles.noDataText}>
-              No societies found in this area
+              {t("signin.noSocietiesHere")}
             </Text>
             <Pressable style={styles.retryButton} onPress={() => router.back()}>
-              <Text style={styles.retryButtonText}>Try Different Location</Text>
+              <Text style={styles.retryButtonText}>{t("signin.tryOtherLocation")}</Text>
             </Pressable>
           </View>
         ) : (
@@ -212,7 +214,7 @@ export default function SocietyDetectedScreen() {
                     !selectedSociety && styles.continueButtonTextDisabled,
                   ]}
                 >
-                  Continue
+                  {t("continue")}
                 </Text>
               </Pressable>
             </View>

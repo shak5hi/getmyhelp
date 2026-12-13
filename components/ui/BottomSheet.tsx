@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radii, spacing } from "../../constants/tokens";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
+import { useT } from "../../src/useT";
 
 /**
  * Rounded slide-up sheet (reference: "Sheet" panel — a bottom drawer with a
@@ -28,6 +29,7 @@ export default function BottomSheet({
   contentStyle?: ViewStyle;
 }) {
   const { theme } = useTheme();
+  const t = useT();
   const insets = useSafeAreaInsets();
   const s = useMemo(() => makeStyles(theme), [theme]);
 
@@ -57,7 +59,7 @@ export default function BottomSheet({
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <View style={s.root}>
         <Animated.View style={[s.backdrop, backdropStyle]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
+          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t("common.close")} />
         </Animated.View>
 
         <Animated.View

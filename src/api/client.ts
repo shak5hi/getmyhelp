@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import config from "../config";
 import { clearToken, getToken } from "./tokenStore";
+import { currentT } from "../translate";
 
 /**
  * Central API client.
@@ -230,9 +231,9 @@ const extractDetail = (parsed: any, status: number): string => {
 export const errorMessage = (err: unknown, fallback: string): string => {
   if (err instanceof ApiError) return err.message;
   if (err instanceof NetworkError) {
-    return err.isTimeout
-      ? "The request timed out. Please try again."
-      : "No connection. Check your network and try again.";
+    // Called from catch blocks, so the language is whatever it is right now.
+    const t = currentT();
+    return t(err.isTimeout ? "common.timedOut" : "common.noConnection");
   }
   return fallback;
 };

@@ -1,5 +1,6 @@
 import type { StatusTone } from "../components/ui/StatusPill";
 import type { CustomerInvoice, InvoiceType } from "./api/billingApi";
+import type { T } from "./translate";
 
 /** ₹999, ₹1,299, ₹1.50: Indian grouping, paise only when there are any. */
 export const rupees = (n: number | null | undefined) => {
@@ -21,18 +22,20 @@ const toDate = (s: string) => {
 /** The backend's naive datetimes are UTC; mark them so they convert to local time. */
 export const fromUtc = (s: string) => (/(Z|[+-]\d\d:?\d\d)$/.test(s) ? s : `${s}Z`);
 
+// Dates take the translator for its locale: "8 Dec" in English, "8 दिस॰" in Hindi.
+
 /** "8 Dec" */
-export const shortDate = (s?: string | null) =>
-  s ? toDate(s).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "";
+export const shortDate = (s: string | null | undefined, t: T) =>
+  s ? toDate(s).toLocaleDateString(t.locale, { day: "numeric", month: "short" }) : "";
 
 /** "8 Dec 2026" */
-export const longDate = (s?: string | null) =>
-  s ? toDate(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+export const longDate = (s: string | null | undefined, t: T) =>
+  s ? toDate(s).toLocaleDateString(t.locale, { day: "numeric", month: "short", year: "numeric" }) : "";
 
 /** "8 Dec 2026, 1:20 pm" */
-export const dateTime = (s?: string | null) =>
+export const dateTime = (s: string | null | undefined, t: T) =>
   s
-    ? new Date(s).toLocaleString("en-IN", {
+    ? new Date(s).toLocaleString(t.locale, {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -42,58 +45,58 @@ export const dateTime = (s?: string | null) =>
     : "";
 
 /** Label and tone for an invoice, per the contract's status table. */
-export function invoiceStatus(inv: Pick<CustomerInvoice, "status" | "is_overdue" | "due_date">): {
+export function invoiceStatus(inv: Pick<CustomerInvoice, "status" | "is_overdue" | "due_date">, t: T): {
   label: string;
   tone: StatusTone;
 } {
   switch (inv.status) {
     case "pending":
       return inv.is_overdue
-        ? { label: "Overdue", tone: "danger" }
-        : { label: inv.due_date ? `Unpaid · due ${shortDate(inv.due_date)}` : "Unpaid", tone: "warning" };
+        ? { label: t("billing.overdue"), tone: "danger" }
+        : { label: inv.due_date ? t("billing.unpaidDue", { date: shortDate(inv.due_date, t) }) : t("billing.unpaid"), tone: "warning" };
     case "paid":
-      return { label: "Paid", tone: "success" };
+      return { label: t("billing.paid"), tone: "success" };
     case "partially_paid":
-      return { label: "Partly paid", tone: "warning" };
+      return { label: t("billing.partlyPaid"), tone: "warning" };
     case "refund_due":
-      return { label: "Refund pending", tone: "info" };
+      return { label: t("billing.refundPending"), tone: "info" };
     case "refunded":
-      return { label: "Refunded", tone: "neutral" };
+      return { label: t("billing.refunded"), tone: "neutral" };
     case "cancelled":
-      return { label: "Cancelled", tone: "neutral" };
+      return { label: t("billing.cancelled"), tone: "neutral" };
     default:
       return { label: String(inv.status ?? "—"), tone: "neutral" };
   }
 }
 
-export const paymentMethodLabel = (method?: string | null) => {
+export const paymentMethodLabel = (method: string | null | undefined, t: T) => {
   switch (method) {
     case "offline":
-      return "Offline (paid to the society)";
+      return t("billing.methodOffline");
     case "upi":
-      return "UPI";
+      return t("billing.methodUpi");
     case "card":
-      return "Card";
+      return t("billing.methodCard");
     case "netbanking":
-      return "Net banking";
+      return t("billing.methodNetbanking");
     case "wallet":
-      return "Wallet";
+      return t("billing.methodWallet");
     default:
-      return "Online";
+      return t("billing.methodOnline");
   }
 };
 
-export const invoiceTypeLabel = (t?: InvoiceType | null) => {
-  switch (t) {
+export const invoiceTypeLabel = (type: InvoiceType | null | undefined, t: T) => {
+  switch (type) {
     case "new":
-      return "New plan";
+      return t("billing.typeNew");
     case "renewal":
-      return "Renewal";
+      return t("billing.typeRenewal");
     case "upgrade":
-      return "Upgrade";
+      return t("billing.typeUpgrade");
     case "downgrade":
-      return "Downgrade";
+      return t("billing.typeDowngrade");
     default:
-      return "Invoice";
+      return t("billing.typeInvoice");
   }
 };

@@ -10,16 +10,17 @@ import {
 } from "react-native";
 import { Text } from "../components/ui/Text";
 import OnboardingShell from "../components/brand/OnboardingShell";
-import i18n from "../src/i18n";
 import { DISABLE_APP_VERIFICATION } from "../src/config";
 import { setConfirmation } from "../src/firebaseConfirmation";
 import { makePhoneStyles } from "../styles/phone.styles";
+import { useT } from "../src/useT";
 import { useTheme } from "../src/ThemeContext";
 
 export default function PhoneScreen() {
   const router = useRouter();
   const { theme } = useTheme();
   const styles = useMemo(() => makePhoneStyles(theme), [theme]);
+  const t = useT();
 
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
@@ -42,7 +43,7 @@ export default function PhoneScreen() {
 
   const handleGetOtp = async () => {
     if (phone.length !== 10) {
-      setError(i18n.t("phoneError"));
+      setError(t("phoneError"));
       return;
     }
 
@@ -67,11 +68,11 @@ export default function PhoneScreen() {
     } catch (err: any) {
       console.error("❌ Firebase OTP error:", err);
       if (err.code === "auth/invalid-phone-number") {
-        setError("Invalid phone number. Please check and try again.");
+        setError(t("signin.invalidPhone"));
       } else if (err.code === "auth/too-many-requests") {
-        setError("Too many attempts. Please try again later.");
+        setError(t("signin.tooManyAttempts"));
       } else {
-        setError("Failed to send OTP. Please try again.");
+        setError(t("signin.sendFailed"));
       }
     } finally {
       setLoading(false);
@@ -81,13 +82,13 @@ export default function PhoneScreen() {
   return (
     <OnboardingShell>
       <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-        <Text style={styles.title}>{i18n.t("phoneTitle")}</Text>
-        <Text style={styles.subtitle}>{i18n.t("phoneSubtitle")}</Text>
+        <Text style={styles.title}>{t("phoneTitle")}</Text>
+        <Text style={styles.subtitle}>{t("phoneSubtitle")}</Text>
 
         <View style={styles.inputContainer}>
           <Text style={styles.countryCode}>+91</Text>
           <TextInput
-            placeholder={i18n.t("phonePlaceholder")}
+            placeholder={t("phonePlaceholder")}
             keyboardType="number-pad"
             value={phone}
             onChangeText={handlePhoneChange}
@@ -117,7 +118,7 @@ export default function PhoneScreen() {
               (phone.length !== 10 || loading) && styles.buttonTextDisabled,
             ]}
           >
-            {loading ? "Please wait..." : i18n.t("getOtp")}
+            {loading ? t("signin.pleaseWait") : t("getOtp")}
           </Text>
         </TouchableOpacity>
       </KeyboardAvoidingView>

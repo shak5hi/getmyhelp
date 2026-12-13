@@ -10,6 +10,7 @@ import { useFeatureGuard } from "../src/useFeatureGuard";
 import { MODULES } from "../src/featureRegistry";
 import { Theme } from "../constants/themes";
 import { EmptyState } from "../components/ui/EmptyState";
+import { T, useT } from "../src/useT";
 
 interface AttendanceRecord {
   date: string;
@@ -38,16 +39,19 @@ const monthKey = (d = new Date()) =>
 const statusColor = (status: AttendanceStatus, t: Theme) =>
   status === "absent" ? t.danger : status === "late" ? t.warning : t.success;
 
-const formatDate = (iso: string) => {
+const formatDate = (iso: string, t: T) => {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", weekday: "short" });
+  return d.toLocaleDateString(t.locale, { day: "numeric", month: "short", weekday: "short" });
 };
+
+const STATUS_KEY = { present: "attendance.statusPresent", absent: "attendance.statusAbsent", late: "attendance.statusLate" } as const;
 
 export default function AttendanceHistoryScreen() {
   useFeatureGuard(MODULES.attendance);
   const { theme } = useTheme();
   const styles = useMemo(() => makeStyles(theme), [theme]);
+  const t = useT();
   const [data, setData] = useState<HistoryData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -98,20 +102,20 @@ export default function AttendanceHistoryScreen() {
       <View style={styles.summaryCard}>
         <View style={styles.pctBlock}>
           <Text style={styles.pctValue}>{Math.round(data?.attendance_pct ?? 0)}%</Text>
-          <Text style={styles.pctLabel}>Attendance</Text>
+          <Text style={styles.pctLabel}>{t("attendance.attendance")}</Text>
         </View>
         <View style={styles.statsBlock}>
-          <Stat label="Present" value={data?.total_present ?? 0} color={theme.success} />
-          <Stat label="Absent" value={data?.total_absent ?? 0} color={theme.danger} />
-          <Stat label="Late" value={data?.total_late ?? 0} color={theme.warning} />
+          <Stat label={t("attendance.present")} value={data?.total_present ?? 0} color={theme.success} />
+          <Stat label={t("attendance.absent")} value={data?.total_absent ?? 0} color={theme.danger} />
+          <Stat label={t("attendance.late")} value={data?.total_late ?? 0} color={theme.warning} />
         </View>
       </View>
 
       {records.length === 0 ? (
         <EmptyState
           icon="calendar-outline"
-          title="No records yet"
-          message="Attendance you mark this month will show up here."
+          title={t("attendance.emptyTitle")}
+          message={t("attendance.emptyText")}
         />
       ) : (
         records.map((rec, i) => {
@@ -126,7 +130,7 @@ export default function AttendanceHistoryScreen() {
                 </View>
               )}
               <View style={styles.recordInfo}>
-                <Text style={styles.recordDate}>{formatDate(rec.date)}</Text>
+                <Text style={styles.recordDate}>{formatDate(rec.date, t)}</Text>
                 {rec.provider && (
                   <Text style={styles.recordProvider} numberOfLines={1}>
                     {rec.provider.first_name} {rec.provider.last_name || ""}
@@ -138,14 +142,14 @@ export default function AttendanceHistoryScreen() {
                   onPress={() => setViewing(mediaSource(rec.photo_url))}
                   hitSlop={6}
                   accessibilityRole="imagebutton"
-                  accessibilityLabel={`Open the photo taken on ${formatDate(rec.date)}`}
+                  accessibilityLabel={t("attendance.openPhoto", { date: formatDate(rec.date, t) })}
                 >
                   <Image source={mediaSource(rec.photo_url)!} style={styles.proof} />
                 </Pressable>
               ) : null}
               <View style={[styles.statusPill, { backgroundColor: `${statusColor(rec.status, theme)}1A` }]}>
                 <Text style={[styles.statusText, { color: statusColor(rec.status, theme) }]}>
-                  {rec.status.toUpperCase()}
+                  {STATUS_KEY[rec.status as keyof typeof STATUS_KEY] ? t(STATUS_KEY[rec.status as keyof typeof STATUS_KEY]) : String(rec.status).toUpperCase()}
                 </Text>
               </View>
             </View>
@@ -158,7 +162,7 @@ export default function AttendanceHistoryScreen() {
 
     {/* The proof photo, full screen. Tap anywhere (or Back) to close. */}
     <Modal visible={!!viewing} transparent animationType="fade" onRequestClose={() => setViewing(null)}>
-      <Pressable style={styles.viewer} onPress={() => setViewing(null)} accessibilityLabel="Close photo">
+      <Pressable style={styles.viewer} onPress={() => setViewing(null)} accessibilityLabel={t("attendance.closePhoto")}>
         {viewing && <Image source={viewing} style={styles.viewerImg} resizeMode="contain" />}
         <View style={styles.viewerClose}>
           <Ionicons name="close" size={22} color="#FFFFFF" />

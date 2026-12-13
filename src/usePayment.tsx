@@ -5,9 +5,9 @@ import { ApiError, errorMessage } from "./api/client";
 import { getInvoice, type CheckoutResponse, type PaidSubscription } from "./api/billingApi";
 import { getMySubscriptions } from "./api/subscriptionApi";
 import { payWithRazorpay } from "./payments";
-import { longDate } from "./billingCopy";
 import { PaymentResult, PaymentResultState } from "../components/PaymentResult";
 import { appAlert } from "./appAlert";
+import { useT } from "./useT";
 
 const POLL_EVERY_MS = 3000;
 const POLL_FOR_MS = 30000;
@@ -31,6 +31,7 @@ type Attempt = { key: string; getOrder: () => Promise<CheckoutResponse>; order: 
 export function usePayment(refresh: () => void, options: { leaveTo?: Href } = {}) {
   const router = useRouter();
   const pathname = usePathname();
+  const t = useT();
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<PaymentResultState | null>(null);
   const busyRef = useRef(false);
@@ -45,7 +46,7 @@ export function usePayment(refresh: () => void, options: { leaveTo?: Href } = {}
       amount: order.amount,
       invoiceNumber: order.invoice_number,
       planName: sub?.plan_name ?? null,
-      endDate: sub?.end_date ? longDate(sub.end_date.slice(0, 10)) : null,
+      endDate: sub?.end_date ? sub.end_date.slice(0, 10) : null,
     });
   }, []);
 
@@ -88,14 +89,14 @@ export function usePayment(refresh: () => void, options: { leaveTo?: Href } = {}
         try {
           order = await getOrder();
         } catch (err) {
-          const msg = errorMessage(err, "Couldn't start the payment. Please try again.");
+          const msg = errorMessage(err, t("payment.startError"));
           if (err instanceof ApiError && /^incomplete (profile|location)/i.test(msg)) {
-            appAlert("Finish your profile", msg, [
-              { text: "Not now", style: "cancel" },
-              { text: "Open profile", onPress: () => router.push("/(tabs)/profile") },
+            appAlert(t("payment.finishProfile"), msg, [
+              { text: t("payment.notNow"), style: "cancel" },
+              { text: t("payment.openProfile"), onPress: () => router.push("/(tabs)/profile") },
             ]);
           } else {
-            appAlert("Couldn't start the payment", msg);
+            appAlert(t("payment.startErrorTitle"), msg);
             // "Invoice is paid" / "is cancelled": the screen is out of date.
             if (err instanceof ApiError && err.status === 422) refresh();
           }
@@ -106,7 +107,7 @@ export function usePayment(refresh: () => void, options: { leaveTo?: Href } = {}
         const outcome = await payWithRazorpay(order);
         switch (outcome.kind) {
           case "free":
-            appAlert("You're all set", "Your plan is active.");
+            appAlert(t("payment.allSetTitle"), t("payment.allSetText"));
             refresh();
             break;
           case "paid":
@@ -129,7 +130,7 @@ export function usePayment(refresh: () => void, options: { leaveTo?: Href } = {}
         setBusy(null);
       }
     },
-    [confirm, refresh, router, showSuccess]
+    [confirm, refresh, router, showSuccess, t]
   );
 
   const close = useCallback(() => {

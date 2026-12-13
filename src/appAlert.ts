@@ -25,7 +25,7 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 export function appAlert(title: string, message?: string, buttons?: AppAlertButton[]): void {
-  queue = [...queue, { id: nextId++, title, message, buttons: buttons?.length ? buttons : [{ text: "OK" }] }];
+  queue = [...queue, { id: nextId++, title, message, buttons: buttons?.length ? buttons : [{ text: "" }] /* "" shows as OK, in the app's language */ }];
   emit();
 }
 

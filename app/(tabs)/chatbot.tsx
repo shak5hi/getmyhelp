@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, FlatList, Pressable, ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
+import { View, FlatList, Pressable, ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
 import { Text, TextInput } from "../../components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -14,6 +14,7 @@ import { MODEL, downloadNow, prefetchModel, removeModel, sizeLabel, useModelStat
 import { loadModel, releaseModel, reply, stopReply, Turn } from "../../src/ai/llm";
 import { appAlert } from "../../src/appAlert";
 import { reportAiAnswer } from "../../src/sentry";
+import { useT } from "../../src/useT";
 
 /**
  * Ask AI: a small model (Qwen2.5 0.5B) running entirely on the phone.
@@ -36,10 +37,26 @@ type Engine = "idle" | "loading" | "ready" | "failed";
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 export default function AskAiScreen() {
+  // Edge-to-edge Android does not resize the window for the keyboard, and
+  // KeyboardAvoidingView leaves a gap there once the keyboard closes, so lift
+  // the composer by the keyboard's height ourselves. Android reports that
+  // height above the navigation bar, which SafeAreaView already pads.
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const shown = Keyboard.addListener("keyboardDidShow", (e) => setKeyboardHeight(e.endCoordinates.height));
+    const hidden = Keyboard.addListener("keyboardDidHide", () => setKeyboardHeight(0));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+
   useFeatureGuard(MODULES.chatbot);
   const router = useRouter();
   const { theme } = useTheme();
   const s = useMemo(() => makeStyles(theme), [theme]);
+  const t = useT();
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -87,7 +104,9 @@ export default function AskAiScreen() {
     }, [])
   );
 
-  const ask = async (question: string) => {
+  // `starter` is the index of a suggested question; a typed question that is
+  // word-for-word a suggestion gets the same exact answer.
+  const ask = async (question: string, starter = STARTERS.findIndex((k) => t(k) === question.trim())) => {
     const q = question.trim();
     if (!q || busy) return;
     setInput("");
@@ -99,7 +118,7 @@ export default function AskAiScreen() {
     // The starters always get the exact answer built from the facts, model or
     // not: a 0.5B model can misread "not due today" as "yes, coming", and these
     // are the questions residents ask most. Typed questions go to the model.
-    const exact = facts ? quickAnswer(q, facts) : null;
+    const exact = facts && starter >= 0 ? quickAnswer(starter, facts, t) : null;
     if (exact || engine !== "ready") {
       setMessages((m) => [
         ...m,
@@ -108,8 +127,8 @@ export default function AskAiScreen() {
           text:
             exact ??
             (file.kind === "unsupported"
-              ? "Typing your own questions doesn't work on this phone. Try one of the suggestions."
-              : "The AI is still getting ready. Until then, try one of the suggestions."),
+              ? t("ai.typedUnsupported")
+              : t("ai.typedWaiting")),
           fromUser: false,
         },
       ]);
@@ -129,22 +148,22 @@ export default function AskAiScreen() {
           x.id === botId
             ? answer
               ? { ...x, text: answer, ai: true, question: q }
-              : { ...x, text: "Sorry, I couldn't answer that. Please contact your society office." }
+              : { ...x, text: t("ai.noAnswer") }
             : x
         )
       );
     } catch {
-      setMessages((m) => m.map((x) => (x.id === botId ? { ...x, text: "Something went wrong. Please try again." } : x)));
+      setMessages((m) => m.map((x) => (x.id === botId ? { ...x, text: t("ai.somethingWrong") } : x)));
     } finally {
       setBusy(false);
     }
   };
 
   const openMenu = () => {
-    appAlert("Ask AI", `${MODEL.name} runs on this phone. Chats aren't saved.`, [
-      { text: "Clear chat", onPress: () => setMessages([]) },
+    appAlert(t("ai.title"), t("ai.menuText", { model: MODEL.name }), [
+      { text: t("ai.clearChat"), onPress: () => setMessages([]) },
       {
-        text: "Remove AI model",
+        text: t("ai.removeModel"),
         style: "destructive",
         onPress: async () => {
           await releaseModel();
@@ -152,7 +171,7 @@ export default function AskAiScreen() {
           await removeModel();
         },
       },
-      { text: "Close", style: "cancel" },
+      { text: t("ai.close"), style: "cancel" },
     ]);
   };
 
@@ -165,15 +184,15 @@ export default function AskAiScreen() {
     const send = (reason: string) => {
       reportAiAnswer(item.question ?? "", item.text, reason);
       setMessages((m) => m.map((x) => (x.id === item.id ? { ...x, reported: true } : x)));
-      appAlert("Thanks for reporting", "The GetMyHelp team will review this answer.");
+      appAlert(t("ai.reportThanksTitle"), t("ai.reportThanksText"));
     };
     appAlert(
-      "Report this answer?",
-      "Your question and this answer will be sent to the GetMyHelp team so we can fix it. Nothing else from your chat is sent.",
+      t("ai.reportTitle"),
+      t("ai.reportText"),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "It's wrong", onPress: () => send("wrong") },
-        { text: "It's offensive", style: "destructive", onPress: () => send("offensive") },
+        { text: t("ai.cancel"), style: "cancel" },
+        { text: t("ai.reportWrong"), onPress: () => send("wrong") },
+        { text: t("ai.reportOffensive"), style: "destructive", onPress: () => send("offensive") },
       ]
     );
   };
@@ -194,10 +213,10 @@ export default function AskAiScreen() {
           hitSlop={8}
           style={s.reportBtn}
           accessibilityRole="button"
-          accessibilityLabel={item.reported ? "Answer reported" : "Report this answer"}
+          accessibilityLabel={t(item.reported ? "ai.reportedA11y" : "ai.reportA11y")}
         >
           <Ionicons name={item.reported ? "checkmark" : "flag-outline"} size={12} color={theme.textTertiary} />
-          <Text style={s.reportText}>{item.reported ? "Reported" : "Report"}</Text>
+          <Text style={s.reportText}>{t(item.reported ? "ai.reported" : "ai.report")}</Text>
         </Pressable>
       )}
     </View>
@@ -208,39 +227,35 @@ export default function AskAiScreen() {
       <View style={s.introIcon}>
         <Ionicons name="sparkles" size={22} color={theme.accent} />
       </View>
-      <Text style={s.introTitle}>Ask about your help, plan or bills</Text>
+      <Text style={s.introTitle}>{t("ai.introTitle")}</Text>
       <Text style={s.introBody}>
-        Runs privately on your phone. Your questions never leave it, and chats aren{"'"}t saved. AI answers can be wrong.
+        {t("ai.introBody")}
       </Text>
 
       {file.kind === "downloading" && (
         <View style={s.card}>
-          <Text style={s.cardTitle}>Getting the AI ready… {pct}%</Text>
+          <Text style={s.cardTitle}>{t("ai.downloading", { pct })}</Text>
           <View style={s.track}>
             <View style={[s.fill, { width: `${pct}%` }]} />
           </View>
-          <Text style={s.cardBody}>Downloading in the background on Wi-Fi. You can leave this screen.</Text>
+          <Text style={s.cardBody}>{t("ai.downloadingBody")}</Text>
         </View>
       )}
       {file.kind === "waiting" && (
         <View style={s.card}>
           <Text style={s.cardTitle}>
-            {file.reason === "wifi"
-              ? "The AI will download on Wi-Fi"
-              : file.reason === "storage"
-                ? "Not enough space for the AI"
-                : "AI model removed"}
+            {t(file.reason === "wifi" ? "ai.waitWifi" : file.reason === "storage" ? "ai.waitStorage" : "ai.removed")}
           </Text>
           <Text style={s.cardBody}>
             {file.reason === "wifi"
-              ? `It needs a one-time ${sizeLabel} download. Connect to Wi-Fi, or download now using mobile data.`
+              ? t("ai.waitWifiBody", { size: sizeLabel })
               : file.reason === "storage"
-                ? `Free up about ${sizeLabel} on your phone and open Ask AI again.`
-                : "Download it again to type your own questions."}
+                ? t("ai.waitStorageBody", { size: sizeLabel })
+                : t("ai.removedBody")}
           </Text>
           {file.reason !== "storage" && (
             <Pressable style={s.primaryBtn} onPress={downloadNow}>
-              <Text style={s.primaryBtnText}>{file.reason === "wifi" ? "Download now" : "Download again"}</Text>
+              <Text style={s.primaryBtnText}>{t(file.reason === "wifi" ? "ai.downloadNow" : "ai.downloadAgain")}</Text>
             </Pressable>
           )}
         </View>
@@ -248,46 +263,44 @@ export default function AskAiScreen() {
       {file.kind === "unsupported" && (
         <View style={s.card}>
           <Text style={s.cardTitle}>
-            {file.retry ? "The AI couldn't start on this phone" : "Ask AI needs a newer phone"}
+            {t(file.retry ? "ai.cantStart" : "ai.needsNewer")}
           </Text>
           <Text style={s.cardBody}>
-            {file.retry
-              ? "It may not have enough free memory. The suggestions below still work."
-              : "Typing your own questions isn't supported on this phone. The suggestions below still work."}
+            {t(file.retry ? "ai.cantStartBody" : "ai.needsNewerBody")}
           </Text>
           {file.retry && (
             <Pressable style={s.primaryBtn} onPress={downloadNow}>
-              <Text style={s.primaryBtnText}>Try again</Text>
+              <Text style={s.primaryBtnText}>{t("ai.tryAgain")}</Text>
             </Pressable>
           )}
         </View>
       )}
       {file.kind === "failed" && (
         <View style={s.card}>
-          <Text style={s.cardTitle}>The AI download stopped</Text>
-          <Text style={s.cardBody}>It will pick up again on Wi-Fi. You can also retry now.</Text>
+          <Text style={s.cardTitle}>{t("ai.downloadStopped")}</Text>
+          <Text style={s.cardBody}>{t("ai.downloadStoppedBody")}</Text>
           <Pressable style={s.primaryBtn} onPress={downloadNow}>
-            <Text style={s.primaryBtnText}>Retry</Text>
+            <Text style={s.primaryBtnText}>{t("ai.retry")}</Text>
           </Pressable>
         </View>
       )}
       {(file.kind === "unknown" || (file.kind === "ready" && (engine === "idle" || engine === "loading"))) && (
         <View style={[s.card, s.row]}>
           <ActivityIndicator size="small" color={theme.accent} />
-          <Text style={s.cardBody}>Starting the AI…</Text>
+          <Text style={s.cardBody}>{t("ai.starting")}</Text>
         </View>
       )}
       {file.kind === "ready" && engine === "failed" && (
         <View style={s.card}>
-          <Text style={s.cardTitle}>The AI couldn{"'"}t start on this phone</Text>
-          <Text style={s.cardBody}>You can still use the suggestions below.</Text>
+          <Text style={s.cardTitle}>{t("ai.cantStart")}</Text>
+          <Text style={s.cardBody}>{t("ai.suggestionsStillWork")}</Text>
         </View>
       )}
 
       <View style={s.starters}>
-        {STARTERS.map((q) => (
-          <Pressable key={q} style={s.starter} onPress={() => ask(q)} disabled={busy}>
-            <Text style={s.starterText}>{q}</Text>
+        {STARTERS.map((key, i) => (
+          <Pressable key={key} style={s.starter} onPress={() => ask(t(key), i)} disabled={busy}>
+            <Text style={s.starterText}>{t(key)}</Text>
           </Pressable>
         ))}
       </View>
@@ -297,22 +310,25 @@ export default function AskAiScreen() {
   return (
     <SafeAreaView style={s.screen} edges={["top", "bottom"]}>
       <View style={s.header}>
-        <Pressable onPress={() => router.back()} style={s.iconBtn} hitSlop={8}>
+        <Pressable onPress={() => router.back()} style={s.iconBtn} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("ai.back")}>
           <Ionicons name="chevron-back" size={22} color={theme.text} />
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={s.title} numberOfLines={1}>Ask AI</Text>
+          <Text style={s.title} numberOfLines={1}>{t("ai.title")}</Text>
           <View style={s.badgeRow}>
             <Ionicons name="lock-closed" size={11} color={theme.success} />
-            <Text style={s.subtitle} numberOfLines={1}>On-device · private</Text>
+            <Text style={s.subtitle} numberOfLines={1}>{t("ai.badge")}</Text>
           </View>
         </View>
-        <Pressable onPress={openMenu} style={s.iconBtn} hitSlop={8}>
+        <Pressable onPress={openMenu} style={s.iconBtn} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("ai.menu")}>
           <Ionicons name="ellipsis-horizontal" size={20} color={theme.text} />
         </Pressable>
       </View>
 
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={[{ flex: 1 }, Platform.OS === "android" && { paddingBottom: keyboardHeight }]}
+      >
         <FlatList
           ref={list}
           data={messages}
@@ -329,7 +345,7 @@ export default function AskAiScreen() {
             style={s.input}
             value={input}
             onChangeText={setInput}
-            placeholder={engine === "ready" ? "Ask a question…" : file.kind === "unsupported" ? "Try a suggestion above" : "The AI is getting ready…"}
+            placeholder={t(engine === "ready" ? "ai.placeholderReady" : file.kind === "unsupported" ? "ai.placeholderUnsupported" : "ai.placeholderWaiting")}
             placeholderTextColor={theme.textTertiary}
             editable={canType}
             multiline
@@ -337,11 +353,11 @@ export default function AskAiScreen() {
             onSubmitEditing={() => ask(input)}
           />
           {busy ? (
-            <Pressable style={s.send} onPress={stopReply} hitSlop={6}>
+            <Pressable style={s.send} onPress={stopReply} hitSlop={6} accessibilityRole="button" accessibilityLabel={t("ai.stop")}>
               <Ionicons name="stop" size={18} color={theme.onAccent} />
             </Pressable>
           ) : (
-            <Pressable style={[s.send, !(canType && input.trim()) && { opacity: 0.4 }]} onPress={() => ask(input)} disabled={!(canType && input.trim())} hitSlop={6}>
+            <Pressable style={[s.send, !(canType && input.trim()) && { opacity: 0.4 }]} onPress={() => ask(input)} disabled={!(canType && input.trim())} hitSlop={6} accessibilityRole="button" accessibilityLabel={t("ai.send")}>
               <Ionicons name="arrow-up" size={18} color={theme.onAccent} />
             </Pressable>
           )}

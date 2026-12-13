@@ -3,6 +3,7 @@ import { getTodaysProviders, getAttendanceHistory, normalizeStatus } from "../ap
 import { resolveRenewalInfo } from "../subscriptionCopy";
 import { formatSchedule } from "../schedule";
 import { isScheduledToday } from "../../components/TodaysHelp";
+import type { T, TKey } from "../translate";
 
 /**
  * What Ask AI knows about this resident: only what the app already shows them,
@@ -10,7 +11,7 @@ import { isScheduledToday } from "../../components/TodaysHelp";
  * phone — it goes into the on-device model's prompt and the quick answers.
  */
 export type Maid = {
-  name: string;
+  name: string | null;
   services: string;
   schedule: string | null;
   dueToday: boolean;
@@ -24,8 +25,8 @@ export type Facts = {
   today: string;
   plan: {
     name: string;
-    status: string;
-    endDate: string | null;
+    status: "active" | "awaiting payment";
+    endDate: Date | null;
     daysLeft: number | null;
     autoRenew: boolean | null;
     cancellationRequested: boolean;
@@ -36,7 +37,9 @@ export type Facts = {
   month: { present: number; absent: number; late: number } | null;
 };
 
-const fmtDate = (d: Date) => d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+// The model's facts are in English (it reads them best); the quick answers below
+// are built in the app's language.
+const fmtDate = (d: Date, locale = "en-IN") => d.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
 export async function gatherFacts(): Promise<Facts> {
@@ -55,9 +58,9 @@ export async function gatherFacts(): Promise<Facts> {
       const { endDate, daysRemaining, autoRenew } = resolveRenewalInfo(sub);
       const open: any[] = sub.open_requests ?? [];
       facts.plan = {
-        name: (sub.plan?.name || sub.plan_name || "Your plan").replace(/_/g, " "),
+        name: (sub.plan?.name || sub.plan_name || "").replace(/_/g, " "),
         status: sub.status === "pending_payment" ? "awaiting payment" : "active",
-        endDate: endDate ? fmtDate(endDate) : null,
+        endDate,
         daysLeft: daysRemaining != null ? Math.max(0, daysRemaining) : null,
         autoRenew,
         cancellationRequested: open.some((r) => r.request_type === "cancellation"),
@@ -74,11 +77,11 @@ export async function gatherFacts(): Promise<Facts> {
 
   if (today.status === "fulfilled") {
     const rows: any[] = Array.isArray(today.value?.data) ? today.value.data : [];
-    const nameOf = (p: any) => `${p?.first_name ?? ""} ${p?.last_name ?? ""}`.trim() || "Your help";
+    const nameOf = (p: any) => `${p?.first_name ?? ""} ${p?.last_name ?? ""}`.trim() || null;
     const byId = new Map<string, Maid>();
     const coverFor = new Map<string, string>();
     for (const r of rows) {
-      if (r.substitute_for) coverFor.set(r.substitute_for, nameOf(r.provider));
+      if (r.substitute_for) coverFor.set(r.substitute_for, nameOf(r.provider) ?? "someone");
     }
     for (const r of rows) {
       const id = r.provider?.id;
@@ -111,8 +114,8 @@ export function factsToText(f: Facts): string {
   if (f.plan) {
     const p = f.plan;
     lines.push(
-      `Plan: ${p.name}, ${p.status}.` +
-        (p.endDate ? ` Ends ${p.endDate}.` : "") +
+      `Plan: ${p.name || "your plan"}, ${p.status}.` +
+        (p.endDate ? ` Ends ${fmtDate(p.endDate)}.` : "") +
         (p.daysLeft != null ? ` ${p.daysLeft} days left.` : "") +
         (p.autoRenew != null ? ` Auto-renew ${p.autoRenew ? "on" : "off"}.` : "")
     );
@@ -126,7 +129,7 @@ export function factsToText(f: Facts): string {
       ? `Unpaid bills: ${f.unpaid.count}, total ${rupees(f.unpaid.total)}${f.unpaid.overdue ? ", overdue" : ""}.`
       : "Unpaid bills: none."
   );
-  if (f.maids.length === 0) lines.push("Assigned help: none.");
+  if (f.maids.length === 0) lines.push("Help today: nobody is scheduled to come today.");
   for (const m of f.maids) {
     const today = m.onLeave
       ? "on leave today"
@@ -138,7 +141,7 @@ export function factsToText(f: Facts): string {
             ? `marked ${m.todayStatus} today`
             : "due today, not marked yet";
     lines.push(
-      `Help: ${m.name} (${m.services})` +
+      `Help: ${m.name ?? "your help"} (${m.services})` +
         (m.coveringFor ? `, substitute covering for ${m.coveringFor}` : "") +
         (m.schedule ? `, schedule ${m.schedule}` : "") +
         `, ${today}.`
@@ -157,46 +160,43 @@ export const HOW_TO = `- Substitute: on Home, under Today's help, tap Absent on 
 
 /**
  * Quick answers built straight from the facts: what the starter questions get
- * when the model isn't downloaded yet (or can't load on this phone).
+ * whether or not the model is ready, in the app's language.
  */
-export const STARTERS = [
-  "Is my help coming today?",
-  "How many days are left on my plan?",
-  "Do I have unpaid bills?",
-  "How do I get a substitute?",
-] as const;
+export const STARTERS: TKey[] = ["ai.starterToday", "ai.starterDays", "ai.starterBills", "ai.starterSubstitute"];
 
-export function quickAnswer(q: string, f: Facts): string | null {
-  switch (q) {
-    case STARTERS[0]: {
-      if (!f.maids.length) return "You don't have any help assigned right now.";
+export function quickAnswer(starter: number, f: Facts, t: T): string | null {
+  switch (starter) {
+    case 0: {
+      // The server's "today" list only has help due today, so an empty list
+      // means nobody is coming today, not that none is assigned (same as Home).
+      if (!f.maids.length) return t("ai.nobodyToday");
       return f.maids
-        .map((m) =>
-          m.onLeave
-            ? `${m.name} is on leave today.`
-            : m.coveredBy
-              ? `${m.name} isn't coming today; ${m.coveredBy} is covering.`
-              : !m.dueToday
-                ? `${m.name} isn't due today.`
-                : m.todayStatus === "absent"
-                  ? `${m.name} was marked absent today. Your society will assign cover.`
-                  : m.todayStatus
-                    ? `${m.name} was marked ${m.todayStatus} today.`
-                    : `Yes, ${m.name} is due today${m.schedule ? ` (${m.schedule})` : ""}.`
-        )
+        .map((m) => {
+          const name = m.name ?? t("ai.yourHelp");
+          if (m.onLeave) return t("ai.onLeave", { name });
+          if (m.coveredBy) return t("ai.covered", { name, cover: m.coveredBy });
+          if (!m.dueToday) return t("ai.notDue", { name });
+          if (m.todayStatus === "absent") return t("ai.markedAbsent", { name });
+          if (m.todayStatus === "present") return t("ai.markedPresent", { name });
+          if (m.todayStatus === "late") return t("ai.markedLate", { name });
+          return m.schedule ? t("ai.dueTodayAt", { name, time: m.schedule }) : t("ai.dueToday", { name });
+        })
         .join("\n");
     }
-    case STARTERS[1]:
-      if (!f.plan) return "You don't have an active plan.";
-      return f.plan.daysLeft != null
-        ? `${f.plan.daysLeft} days left on ${f.plan.name}${f.plan.endDate ? `. It ends ${f.plan.endDate}.` : "."}`
-        : `Your plan is ${f.plan.status}.`;
-    case STARTERS[2]:
+    case 1: {
+      if (!f.plan) return t("ai.noPlan");
+      const plan = f.plan.name || t("ai.yourPlan");
+      if (f.plan.daysLeft == null) return t(f.plan.status === "active" ? "ai.planActive" : "ai.planAwaiting");
+      return f.plan.endDate
+        ? t("ai.daysLeftEnds", { days: f.plan.daysLeft, plan, date: fmtDate(f.plan.endDate, t.locale) })
+        : t("ai.daysLeft", { days: f.plan.daysLeft, plan });
+    }
+    case 2:
       return f.unpaid.count
-        ? `Yes: ${f.unpaid.count} unpaid, ${rupees(f.unpaid.total)}${f.unpaid.overdue ? " (overdue)" : ""}. Tap Pay on the plan card on Home.`
-        : "No, all your bills are paid.";
-    case STARTERS[3]:
-      return "On a day your help is due, tap Absent on her card under Today's help on Home. That asks your society for a substitute, and the card shows who is covering once they assign one.";
+        ? t(f.unpaid.overdue ? "ai.unpaidOverdue" : "ai.unpaid", { count: f.unpaid.count, amount: rupees(f.unpaid.total) })
+        : t("ai.allPaid");
+    case 3:
+      return t("ai.substituteHow");
     default:
       return null;
   }

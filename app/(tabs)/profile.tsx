@@ -20,6 +20,7 @@ import { getPushEnabled, setPushEnabled } from "../../src/preferences";
 import ThemeToggle from "../../components/ThemeToggle";
 import { getToken } from "../../src/api/tokenStore";
 import { appAlert } from "../../src/appAlert";
+import { useT } from "../../src/useT";
 
 const LANGUAGES = [
   { code: "en", label: "English" },
@@ -28,10 +29,11 @@ const LANGUAGES = [
 
 // --- TYPES ---
 type UserData = {
-  name: string;
-  phone: string;
+  name: string | null;
+  phone: string | null;
   society: string;
   tower: string;
+  flat: string;
 };
 
 // --- COMPONENTS ---
@@ -39,11 +41,16 @@ const ProfileHeader = ({ user }: { user: UserData | null }) => {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   const styles = useMemo(() => makeStyles(theme), [theme]);
+  const t = useT();
   const initial = user?.name?.charAt(0)?.toUpperCase() || "U";
+  // "Flat" is added here, not when loading, so it follows the language.
+  const towerLine = [user?.tower, user?.flat ? t("account.flat", { flat: user.flat }) : null]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <View style={{ paddingTop: insets.top }}>
-      <ScreenHeader title="Profile" />
+      <ScreenHeader title={t("account.title")} />
 
       {/* Identity as a card, like the account row at the top of iOS Settings. */}
       <Card style={styles.profileCard}>
@@ -52,15 +59,15 @@ const ProfileHeader = ({ user }: { user: UserData | null }) => {
             <Text style={styles.avatarText}>{initial}</Text>
           </View>
           <View style={styles.profileInfo}>
-            <Text style={styles.userName} numberOfLines={1}>{user?.name || "Guest User"}</Text>
-            <Text style={styles.userPhone}>{user?.phone || "Please log in"}</Text>
+            <Text style={styles.userName} numberOfLines={1}>{user?.name || t("account.guest")}</Text>
+            <Text style={styles.userPhone}>{user?.phone || t("account.pleaseLogIn")}</Text>
           </View>
         </View>
-        {!!(user?.society || user?.tower) && (
+        {!!(user?.society || towerLine) && (
           <View style={styles.addressRow}>
             <Ionicons name="location" size={13} color={theme.textTertiary} />
             <Text style={styles.userAddress} numberOfLines={1}>
-              {[user.society, user.tower].filter(Boolean).join("  ·  ")}
+              {[user?.society, towerLine].filter(Boolean).join("  ·  ")}
             </Text>
           </View>
         )}
@@ -150,6 +157,7 @@ export default function ProfileScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => makeStyles(theme), [theme]);
   const { language, setLanguage } = useLanguage();
+  const t = useT();
   const [user, setUser] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
   const [pushEnabled, setPushEnabledState] = useState(true);
@@ -159,7 +167,7 @@ export default function ProfileScreen() {
 
   const handleDeleteAccount = async () => {
     if (deleteConfirmText.trim().toUpperCase() !== "DELETE") {
-      appAlert("Invalid input", "Please type DELETE to confirm.");
+      appAlert(t("account.invalidInputTitle"), t("account.invalidInputText"));
       return;
     }
     setDeleting(true);
@@ -172,12 +180,12 @@ export default function ProfileScreen() {
       console.error("Error deleting account:", error);
       if (error instanceof ApiError && error.status === 422) {
         // The server refuses while a plan is live: say so, and offer the way out.
-        appAlert("Cancel your plan first", error.message, [
-          { text: "Not now", style: "cancel" },
-          { text: "Go to plans", onPress: () => router.push("/(tabs)/subscriptions") },
+        appAlert(t("account.cancelPlanFirst"), error.message, [
+          { text: t("account.notNow"), style: "cancel" },
+          { text: t("account.goToPlans"), onPress: () => router.push("/(tabs)/subscriptions") },
         ]);
       } else {
-        appAlert("Couldn't delete your account", errorMessage(error, "Please try again."));
+        appAlert(t("account.deleteFailed"), errorMessage(error, t("account.tryAgain")));
       }
     } finally {
       setDeleting(false);
@@ -210,8 +218,8 @@ export default function ProfileScreen() {
       const userObj = userStr ? JSON.parse(userStr) : null;
       const customerId = userObj?.id;
 
-      let rawName = "Guest";
-      let rawPhone = "No Phone";
+      let rawName: string | null = null;
+      let rawPhone: string | null = null;
       let societyName = "";
       let flatNumber = userObj?.flat_number ? String(userObj.flat_number) : "";
       let towerName = "";
@@ -239,15 +247,12 @@ export default function ProfileScreen() {
       if (!flatNumber) flatNumber = (await AsyncStorage.getItem("flat_number")) || "";
 
       // Address line shows society + tower + flat — whatever we could resolve.
-      const towerLine = [towerName, flatNumber ? `Flat ${flatNumber}` : null]
-        .filter(Boolean)
-        .join(" · ");
-
       setUser({
         name: rawName,
         phone: rawPhone,
         society: societyName,
-        tower: towerLine,
+        tower: towerName,
+        flat: flatNumber,
       });
     } catch (error) {
       console.error("Error loading user data:", error);
@@ -258,9 +263,9 @@ export default function ProfileScreen() {
 
   // Signing back in needs an OTP, so a stray tap shouldn't sign you out.
   const confirmLogout = () =>
-    appAlert("Log out?", "You'll need your phone number and an OTP to sign back in.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Log out", style: "destructive", onPress: handleLogout },
+    appAlert(t("account.logOutTitle"), t("account.logOutText"), [
+      { text: t("account.cancel"), style: "cancel" },
+      { text: t("account.logOut"), style: "destructive", onPress: handleLogout },
     ]);
 
   const handleLogout = async () => {
@@ -292,25 +297,25 @@ export default function ProfileScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
         {/* ACCOUNT */}
-        <SectionCard title="ACCOUNT">
+        <SectionCard title={t("account.sectionAccount")}>
           <MenuItem
             icon="card-outline"
-            title="Manage Subscription"
+            title={t("account.manageSubscription")}
             isLast
             onPress={() => router.push("/(tabs)/subscriptions")}
           />
         </SectionCard>
 
         {/* PREFERENCES */}
-        <SectionCard title="PREFERENCES">
+        <SectionCard title={t("account.sectionPreferences")}>
           <PreferenceRow
             icon={theme.mode === "dark" ? "moon-outline" : "sunny-outline"}
-            title="Appearance"
+            title={t("account.appearance")}
             right={<ThemeToggle />}
           />
           <PreferenceRow
             icon="notifications-outline"
-            title="Push Notifications"
+            title={t("account.pushNotifications")}
             right={
               <Switch
                 trackColor={{ false: theme.surfaceAlt, true: theme.accent }}
@@ -322,7 +327,7 @@ export default function ProfileScreen() {
           />
           <PreferenceRow
             icon="language-outline"
-            title="Language"
+            title={t("account.language")}
             isLast
             right={
               <View style={styles.langPills}>
@@ -346,20 +351,20 @@ export default function ProfileScreen() {
         </SectionCard>
 
         {/* SUPPORT */}
-        <SectionCard title="SUPPORT">
+        <SectionCard title={t("account.sectionSupport")}>
           <MenuItem
             icon="help-buoy-outline"
-            title="Help & Support"
+            title={t("account.helpSupport")}
             onPress={() => router.push("/help")}
           />
           <MenuItem
             icon="document-text-outline"
-            title="Terms and Conditions"
+            title={t("account.terms")}
             onPress={() => router.push("/legal?doc=terms")}
           />
           <MenuItem
             icon="shield-checkmark-outline"
-            title="Privacy Policy"
+            title={t("account.privacy")}
             isLast
             onPress={() => router.push("/legal?doc=privacy")}
           />
@@ -369,14 +374,14 @@ export default function ProfileScreen() {
         <SectionCard>
           <MenuItem
             icon="log-out-outline"
-            title="Log out"
+            title={t("account.logOut")}
             danger
             showChevron={false}
             onPress={confirmLogout}
           />
           <MenuItem
             icon="trash-outline"
-            title="Delete my account"
+            title={t("account.deleteAccount")}
             danger
             showChevron={false}
             isLast
@@ -392,10 +397,9 @@ export default function ProfileScreen() {
 
       {/* DELETE ACCOUNT DIALOG */}
       <ConfirmDialog visible={deleteModalVisible} onClose={() => setDeleteModalVisible(false)}>
-        <DialogTitle>Delete account</DialogTitle>
+        <DialogTitle>{t("account.deleteTitle")}</DialogTitle>
         <DialogMessage>
-          This can{"'"}t be undone. Your name, number and flat details are deleted. Community posts, tickets, invoices and visitor logs are kept without your name.
-          Type &quot;DELETE&quot; to confirm.
+          {t("account.deleteText")}
         </DialogMessage>
         <TextInput
           style={styles.dialogInput}
@@ -406,8 +410,8 @@ export default function ProfileScreen() {
           autoCapitalize="characters"
         />
         <DialogActions>
-          <PrimaryButton title="Cancel" variant="ghost" size="md" onPress={() => setDeleteModalVisible(false)} />
-          <PrimaryButton title="Delete" variant="danger" size="md" onPress={handleDeleteAccount} loading={deleting} />
+          <PrimaryButton title={t("account.cancel")} variant="ghost" size="md" onPress={() => setDeleteModalVisible(false)} />
+          <PrimaryButton title={t("account.delete")} variant="danger" size="md" onPress={handleDeleteAccount} loading={deleting} />
         </DialogActions>
       </ConfirmDialog>
 

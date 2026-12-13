@@ -6,6 +6,7 @@ import { useTheme } from "../src/ThemeContext";
 import { Theme } from "../constants/themes";
 import { fonts, radii, spacing } from "../constants/tokens";
 import legal from "../legal/content.json";
+import { useT } from "../src/useT";
 
 /**
  * Terms and Conditions (`/legal?doc=terms`) or Privacy Policy
@@ -18,6 +19,7 @@ export default function LegalScreen() {
   const s = useMemo(() => makeStyles(theme), [theme]);
   const { doc } = useLocalSearchParams<{ doc?: string }>();
   const page = doc === "privacy" ? legal.privacy : legal.terms;
+  const t = useT();
 
   return (
     <>
@@ -30,6 +32,8 @@ export default function LegalScreen() {
         <Text style={s.meta}>
           {legal.app} · {legal.operator} · Last updated {legal.updated}
         </Text>
+        {/* The legal text itself is English only; say so in Hindi. */}
+        {t.lang !== "en" && <Text style={s.meta}>{t("common.legalEnglishOnly")}</Text>}
         <Text style={s.intro}>{page.intro}</Text>
 
         {page.sections.map((sec) => (

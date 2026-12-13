@@ -7,6 +7,7 @@ import { apiGet } from "../../src/api/client";
 import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
 import PrimaryButton from "../PrimaryButton";
+import { useT } from "../../src/useT";
 
 /**
  * Minimum-supported-version gate.
@@ -53,6 +54,7 @@ export function ForceUpdate({ children }: { children: React.ReactNode }) {
   const [updateUrl, setUpdateUrl] = useState(PLAY_STORE_FALLBACK);
   const [message, setMessage] = useState<string | null>(null);
   const { theme } = useTheme();
+  const t = useT();
 
   useEffect(() => {
     const checkVersion = async () => {
@@ -80,16 +82,15 @@ export function ForceUpdate({ children }: { children: React.ReactNode }) {
     return (
       <View style={[styles.container, { backgroundColor: theme.bg }]}>
         <Ionicons name="cloud-download-outline" size={64} color={theme.accent} />
-        <Text style={[styles.title, { color: theme.text }]}>Update Required</Text>
+        <Text style={[styles.title, { color: theme.text }]}>{t("common.updateTitle")}</Text>
         <Text style={[styles.message, { color: theme.textSecondary }]}>
-          {message ??
-            "A new version of the app is available. Please update to continue using GetMyHelp."}
+          {message ?? t("common.updateText")}
         </Text>
 
         {/* The only way out of this screen. Without it, raising the required
             version strands the user with no route to the store. */}
         <PrimaryButton
-          title="Update now"
+          title={t("common.updateNow")}
           onPress={() => Linking.openURL(updateUrl).catch(() => {})}
         />
 
@@ -98,7 +99,7 @@ export function ForceUpdate({ children }: { children: React.ReactNode }) {
           style={styles.fallbackLink}
         >
           <Text style={[styles.fallbackText, { color: theme.textTertiary }]}>
-            Open the Play Store
+            {t("common.openPlayStore")}
           </Text>
         </TouchableOpacity>
       </View>

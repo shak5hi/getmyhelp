@@ -19,6 +19,8 @@ import PrimaryButton from "./PrimaryButton";
 import { useTheme } from "../src/ThemeContext";
 import { Theme } from "../constants/themes";
 import { fonts, radii, spacing, type as typeScale } from "../constants/tokens";
+import { longDate } from "../src/billingCopy";
+import { useT } from "../src/useT";
 
 /**
  * What the resident sees after Checkout closes.
@@ -34,7 +36,7 @@ export type PaymentResultState =
       amount: number;
       invoiceNumber: string;
       planName: string | null;
-      endDate: string | null; // already formatted
+      endDate: string | null; // "2027-01-04"; formatted here, in the app's language
     }
   | { phase: "confirming" }
   | { phase: "pending" }
@@ -109,6 +111,7 @@ function SuccessView({
   onViewInvoice: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const tr = useT();
   const bg = useSharedValue(0);
   const circle = useSharedValue(0);
   const check = useSharedValue(CHECK_LENGTH);
@@ -175,11 +178,13 @@ function SuccessView({
         </Animated.View>
 
         <Animated.View style={[s.successText, textStyle]} accessibilityLiveRegion="polite">
-          <Text style={s.successTitle} accessibilityRole="header">Payment successful</Text>
-          <Text style={s.successAmount}>₹{formatAmount(state.amount)} paid</Text>
+          <Text style={s.successTitle} accessibilityRole="header">{tr("payment.successTitle")}</Text>
+          <Text style={s.successAmount}>{tr("payment.amountPaid", { amount: formatAmount(state.amount) })}</Text>
           {!!state.planName && (
             <Text style={s.successPlan}>
-              {state.endDate ? `${state.planName} is active until ${state.endDate}` : `${state.planName} is active`}
+              {state.endDate
+                ? tr("payment.activeUntil", { plan: state.planName, date: longDate(state.endDate, tr) })
+                : tr("payment.active", { plan: state.planName })}
             </Text>
           )}
           <Text style={s.successInvoice}>{state.invoiceNumber}</Text>
@@ -192,14 +197,14 @@ function SuccessView({
           accessibilityRole="button"
           style={({ pressed }) => [s.whiteBtn, pressed && { opacity: 0.85 }]}
         >
-          <Text style={s.whiteBtnText}>Done</Text>
+          <Text style={s.whiteBtnText}>{tr("payment.done")}</Text>
         </Pressable>
         <Pressable
           onPress={onViewInvoice}
           accessibilityRole="button"
           style={({ pressed }) => [s.outlineBtn, pressed && { opacity: 0.7 }]}
         >
-          <Text style={s.outlineBtnText}>View invoice</Text>
+          <Text style={s.outlineBtnText}>{tr("payment.viewInvoice")}</Text>
         </Pressable>
       </Animated.View>
     </Animated.View>
@@ -217,6 +222,7 @@ function ConfirmingView({
 }) {
   const { theme } = useTheme();
   const t = useMemo(() => themed(theme), [theme]);
+  const tr = useT();
   const insets = useSafeAreaInsets();
   return (
     <View style={[s.fill, t.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + 24 }]} accessibilityViewIsModal>
@@ -229,17 +235,15 @@ function ConfirmingView({
         ) : (
           <ActivityIndicator size="large" color={theme.accent} style={{ height: 88 }} />
         )}
-        <Text style={t.title}>{pending ? "Still confirming your payment" : "Confirming your payment…"}</Text>
+        <Text style={t.title}>{tr(pending ? "payment.stillConfirming" : "payment.confirming")}</Text>
         <Text style={t.body}>
-          {pending
-            ? "The bank hasn't confirmed it yet. Your plan will update on its own once it does. Please don't pay again."
-            : "This usually takes a few seconds. Please don't close the app or pay again."}
+          {tr(pending ? "payment.stillConfirmingText" : "payment.confirmingText")}
         </Text>
       </View>
       {pending && (
         <View style={s.actions}>
-          <PrimaryButton title="Done" onPress={onDone} />
-          <PrimaryButton title="View invoice" variant="ghost" onPress={onViewInvoice} />
+          <PrimaryButton title={tr("payment.done")} onPress={onDone} />
+          <PrimaryButton title={tr("payment.viewInvoice")} variant="ghost" onPress={onViewInvoice} />
         </View>
       )}
     </View>
@@ -257,6 +261,7 @@ function FailedView({
 }) {
   const { theme } = useTheme();
   const t = useMemo(() => themed(theme), [theme]);
+  const tr = useT();
   const insets = useSafeAreaInsets();
   return (
     <View style={[s.fill, t.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + 24 }]} accessibilityViewIsModal>
@@ -265,13 +270,13 @@ function FailedView({
         <View style={[s.iconCircle, { backgroundColor: theme.dangerTint }]}>
           <Ionicons name="close" size={40} color={theme.danger} />
         </View>
-        <Text style={t.title}>{"Payment didn't go through"}</Text>
-        <Text style={t.body}>{"You haven't been charged."}</Text>
+        <Text style={t.title}>{tr("payment.failedTitle")}</Text>
+        <Text style={t.body}>{tr("payment.notCharged")}</Text>
         {!state.cancelled && !!state.message && <Text style={t.detail}>{state.message}</Text>}
       </View>
       <View style={s.actions}>
-        <PrimaryButton title="Try again" onPress={onRetry} />
-        <PrimaryButton title="Not now" variant="ghost" onPress={onDone} />
+        <PrimaryButton title={tr("payment.tryAgain")} onPress={onRetry} />
+        <PrimaryButton title={tr("payment.notNow")} variant="ghost" onPress={onDone} />
       </View>
     </View>
   );

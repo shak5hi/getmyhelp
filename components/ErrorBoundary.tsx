@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "./ui/Text";
 import { fonts } from "../constants/tokens";
+import { currentT } from "../src/translate";
 
 /**
  * App-wide render-error catch.
@@ -48,23 +49,25 @@ export default class ErrorBoundary extends React.Component<Props, State> {
   render() {
     if (!this.state.error) return this.props.children;
 
+    // Outside every provider (so it can catch them), hence the language as it is now.
+    const t = currentT();
     return (
       <View style={styles.container}>
         <View style={styles.icon}>
           <Ionicons name="alert-circle-outline" size={30} color="#5A2CA0" />
         </View>
-        <Text style={styles.title}>Something went wrong</Text>
+        <Text style={styles.title}>{t("common.errorTitle")}</Text>
         <Text style={styles.body}>
-          The app hit an unexpected error. You can try again — your data is safe.
+          {t("common.crashText")}
         </Text>
         <TouchableOpacity
           style={styles.button}
           onPress={this.reset}
           activeOpacity={0.85}
           accessibilityRole="button"
-          accessibilityLabel="Try again"
+          accessibilityLabel={t("common.tryAgain")}
         >
-          <Text style={styles.buttonText}>Try again</Text>
+          <Text style={styles.buttonText}>{t("common.tryAgain")}</Text>
         </TouchableOpacity>
       </View>
     );

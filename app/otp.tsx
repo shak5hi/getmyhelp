@@ -7,8 +7,7 @@ import { Text, TextInput } from "../components/ui/Text"
 import OnboardingShell from "../components/brand/OnboardingShell";
 import type { TextInputHandle } from "../components/ui/Text";
 import config from "../src/config";
-import i18n from "../src/i18n";
-import { useLanguage } from "../src/LanguageContext";
+import { useT } from "../src/useT";
 import { useRefreshFeatures } from "../src/FeatureContext";
 import { registerForPush } from "../src/push";
 import { getConfirmation, setConfirmation } from "../src/firebaseConfirmation";
@@ -20,7 +19,7 @@ import { apiGet } from "../src/api/client";
 import { appAlert } from "../src/appAlert";
 
 export default function OtpScreen() {
-  useLanguage();
+  const t = useT();
 
   const router = useRouter();
   const { theme } = useTheme();
@@ -69,7 +68,7 @@ export default function OtpScreen() {
   // ✅ VERIFY OTP + SAVE ACCESS TOKEN
   const handleVerify = async () => {
     if (otp.length !== 6) {
-      setError(i18n.t("otpError"));
+      setError(t("otpError"));
       return;
     }
 
@@ -80,7 +79,7 @@ export default function OtpScreen() {
       // 1. Verify OTP with Firebase
       const confirmation = getConfirmation();
       if (!confirmation) {
-        setError("Session expired. Please go back and request a new OTP.");
+        setError(t("signin.sessionExpiredOtp"));
         return;
       }
 
@@ -102,7 +101,7 @@ export default function OtpScreen() {
       }
 
       if (!user) {
-        throw new Error("Authentication failed. Please try again.");
+        throw new Error(t("signin.authFailed"));
       }
 
       const idToken = await user.getIdToken();
@@ -126,7 +125,7 @@ export default function OtpScreen() {
       }
 
       if (!response.ok) {
-        let errorMessage = "Invalid or expired OTP";
+        let errorMessage = t("signin.invalidOtp");
 
         if (data?.detail) {
           if (Array.isArray(data.detail)) {
@@ -146,7 +145,7 @@ export default function OtpScreen() {
       const customer = data?.data?.customer;
 
       if (!accessToken) {
-        setError("Login failed: No access token received");
+        setError(t("signin.noToken"));
         return;
       }
 
@@ -218,17 +217,17 @@ export default function OtpScreen() {
       router.replace("/location");
     } catch (err: any) {
       const code: string = err?.code || "";
-      let msg = "Something went wrong. Please try again.";
+      let msg = t("signin.somethingWrong");
       if (code.includes("invalid-verification-code")) {
-        msg = "Incorrect OTP. Please check the code and try again.";
+        msg = t("signin.wrongOtp");
       } else if (code.includes("session-expired") || code.includes("code-expired")) {
-        msg = `This OTP has expired (Raw: ${err?.message || code}). Tap Resend.`;
+        msg = t("signin.expiredOtp");
       } else if (code.includes("network-request-failed")) {
-        msg = "Can't reach the verification server. Check your internet and try again.";
+        msg = t("signin.cantReach");
       } else if (code.includes("too-many-requests")) {
-        msg = "Too many attempts. Please wait a while and try again.";
+        msg = t("signin.waitAWhile");
       } else if (code.includes("missing-client-identifier") || code.includes("app-not-authorized")) {
-        msg = "App verification failed (Firebase SHA / config). Contact support.";
+        msg = t("signin.appVerifyFailed");
       } else if (err?.message) {
         msg = err.message;
       }
@@ -251,12 +250,12 @@ export default function OtpScreen() {
       setOtp("");
       setTimer(40);
       setResendActive(true);
-      appAlert("Success", "New OTP has been sent!");
+      appAlert(t("signin.otpSentTitle"), t("signin.otpSentText"));
     } catch (err: any) {
       if (err.code === "auth/too-many-requests") {
-        setError("Too many attempts. Please try again later.");
+        setError(t("signin.tooManyAttempts"));
       } else {
-        setError("Failed to resend OTP. Please try again.");
+        setError(t("signin.resendFailed"));
       }
     } finally {
       setLoading(false);
@@ -266,8 +265,8 @@ export default function OtpScreen() {
   return (
     <OnboardingShell>
       <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-        <Text style={styles.title}>{i18n.t("otpTitle")}</Text>
-        <Text style={styles.subtitle}>{i18n.t("otpSubtitle")}</Text>
+        <Text style={styles.title}>{t("otpTitle")}</Text>
+        <Text style={styles.subtitle}>{t("otpSubtitle")}</Text>
 
         <Pressable
           style={styles.otpContainer}
@@ -313,19 +312,19 @@ export default function OtpScreen() {
               (otp.length !== 6 || loading) && styles.buttonTextDisabled,
             ]}
           >
-            {loading ? "Verifying..." : i18n.t("verifyContinue")}
+            {loading ? t("signin.verifying") : t("verifyContinue")}
           </Text>
         </TouchableOpacity>
 
         <Text style={styles.resendText}>
-          {i18n.t("didntReceive")}{" "}
+          {t("didntReceive")}{" "}
           {resendActive ? (
             <Text style={[styles.resendLink, { opacity: 0.6 }]}>
-              Resend in {timer}s
+              {t("signin.resendIn", { seconds: timer })}
             </Text>
           ) : (
             <Text style={styles.resendLink} onPress={handleResend}>
-              {i18n.t("resend")}
+              {t("resend")}
             </Text>
           )}
         </Text>

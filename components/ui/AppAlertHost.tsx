@@ -4,6 +4,7 @@ import ConfirmDialog, { DialogActions, DialogMessage, DialogTitle } from "./Conf
 import PrimaryButton, { ButtonVariant } from "../PrimaryButton";
 import { spacing } from "../../constants/tokens";
 import { AppAlertButton, currentAlert, resolveAlert, subscribeAlerts } from "../../src/appAlert";
+import { useT } from "../../src/useT";
 
 /**
  * Draws `appAlert(...)` calls with the app's dialog: same card, type and
@@ -11,6 +12,7 @@ import { AppAlertButton, currentAlert, resolveAlert, subscribeAlerts } from "../
  */
 export default function AppAlertHost() {
   const alert = useSyncExternalStore(subscribeAlerts, currentAlert);
+  const t = useT();
   const buttons = alert?.buttons ?? [];
   // Dismissing (backdrop / Back) means "cancel" — only offered when there is
   // a cancel button, or a lone OK that does nothing.
@@ -31,7 +33,7 @@ export default function AppAlertHost() {
   const render = (b: AppAlertButton, i: number) => (
     <PrimaryButton
       key={`${b.text}-${i}`}
-      title={b.text || "OK"}
+      title={b.text || t("common.ok")}
       size="md"
       variant={variantFor(b, buttons.indexOf(b))}
       onPress={() => alert && resolveAlert(alert.id, b)}

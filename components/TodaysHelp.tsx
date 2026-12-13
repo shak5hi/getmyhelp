@@ -20,6 +20,7 @@ import { useTheme } from "../src/ThemeContext";
 import { useForegroundRefresh } from "../src/useForegroundRefresh";
 import { Theme } from "../constants/themes";
 import { appAlert } from "../src/appAlert";
+import { useT } from "../src/useT";
 
 // The API's days_of_week is 0=Sun…6=Sat — the same indexing as JS getDay().
 // (Confirmed against real data: a maid scheduled Saturday comes back as [6].)
@@ -94,6 +95,7 @@ const capturePhoto = async (): Promise<AttendancePhoto | null | "cancelled"> => 
 export default function TodaysHelp() {
   const { theme } = useTheme();
   const s = useMemo(() => makeStyles(theme), [theme]);
+  const t = useT();
   // Profile + rating sheet for whoever the resident taps.
   const [sheet, setSheet] = useState<{
     providerId: string;
@@ -105,7 +107,7 @@ export default function TodaysHelp() {
   const statusTint = (status: AttendanceStatus) =>
     status === "absent" ? theme.dangerTint : status === "late" ? theme.warningTint : theme.successTint;
   const statusLabel = (status: AttendanceStatus) =>
-    status === "present" ? "Present" : status === "absent" ? "Absent" : "Late";
+    t(status === "present" ? "helpers.present" : status === "absent" ? "helpers.absent" : "helpers.late");
 
   const [items, setItems] = useState<TodayProvider[]>([]);
   const [loading, setLoading] = useState(true);
@@ -189,13 +191,13 @@ export default function TodaysHelp() {
   // Absent isn't just a note: it asks the society for a substitute, so one
   // stray tap shouldn't do it.
   const confirmAbsent = (item: TodayProvider) => {
-    const name = item.provider.first_name || "your help";
+    const name = item.provider.first_name || t("helpers.yourHelp");
     appAlert(
-      `Mark ${name} absent today?`,
-      "Your society will be asked to send a substitute.",
+      t("helpers.markAbsentTitle", { name }),
+      t("helpers.markAbsentText"),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Mark absent", style: "destructive", onPress: () => mark(item, "absent") },
+        { text: t("helpers.cancel"), style: "cancel" },
+        { text: t("helpers.markAbsent"), style: "destructive", onPress: () => mark(item, "absent") },
       ]
     );
   };
@@ -223,8 +225,8 @@ export default function TodaysHelp() {
         <View style={s.emptyIcon}>
           <Ionicons name="cafe-outline" size={20} color={theme.textTertiary} />
         </View>
-        <Text style={s.emptyTitle}>Nothing scheduled today</Text>
-        <Text style={s.emptyText}>Your help isn&apos;t due to visit.</Text>
+        <Text style={s.emptyTitle}>{t("helpers.nothingToday")}</Text>
+        <Text style={s.emptyText}>{t("helpers.notDue")}</Text>
       </View>
     );
   }
@@ -253,7 +255,7 @@ export default function TodaysHelp() {
         // regardless of *why* they were not expected.
         const onLeave = !!item.on_leave || !!cover;
         const fmtTime = item.marked_at
-          ? new Date(item.marked_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
+          ? new Date(item.marked_at).toLocaleTimeString(t.locale, { hour: "numeric", minute: "2-digit" })
           : null;
         return (
           <View key={item.assignment_id ?? `${provider.id}-${index}`} style={s.card}>
@@ -272,7 +274,7 @@ export default function TodaysHelp() {
                 })
               }
               accessibilityRole="button"
-              accessibilityLabel={`View ${provider.first_name}'s profile`}
+              accessibilityLabel={t("helpers.viewProfile", { name: provider.first_name })}
             >
               {img ? (
                 <Image source={img} style={s.avatar} />
@@ -288,8 +290,8 @@ export default function TodaysHelp() {
                 <Text style={s.role} numberOfLines={1}>
                   {[
                     item.substitute_for_name
-                      ? `Covering for ${item.substitute_for_name}`
-                      : item.assigned_services?.join(", ") || "Home help",
+                      ? t("helpers.coveringFor", { name: item.substitute_for_name })
+                      : item.assigned_services?.join(", ") || t("helpers.homeHelp"),
                     formatSchedule(item),
                   ]
                     .filter(Boolean)
@@ -299,7 +301,7 @@ export default function TodaysHelp() {
                   {provider.is_verified ? (
                     <View style={s.trustItem}>
                       <Ionicons name="shield-checkmark" size={12} color={theme.success} />
-                      <Text style={[s.trustText, { color: theme.success }]}>Verified</Text>
+                      <Text style={[s.trustText, { color: theme.success }]}>{t("helpers.verified")}</Text>
                     </View>
                   ) : null}
                   <View style={s.trustItem}>
@@ -307,7 +309,7 @@ export default function TodaysHelp() {
                     <Text style={s.trustText}>
                       {provider.rating_count && provider.rating != null
                         ? `${provider.rating.toFixed(1)} (${provider.rating_count})`
-                        : "New"}
+                        : t("helpers.new")}
                     </Text>
                   </View>
                 </View>
@@ -319,7 +321,7 @@ export default function TodaysHelp() {
               {onLeave ? (
                 <View style={[s.badge, { backgroundColor: theme.surfaceAlt }]}>
                   <Text style={[s.badgeText, { color: theme.textSecondary }]}>
-                    {item.on_leave ? "On leave" : "Away"}
+                    {t(item.on_leave ? "helpers.onLeave" : "helpers.away")}
                   </Text>
                 </View>
               ) : item.status ? (
@@ -329,7 +331,7 @@ export default function TodaysHelp() {
                   </Text>
                 </View>
               ) : (
-                <Text style={s.scheduled}>Scheduled</Text>
+                <Text style={s.scheduled}>{t("helpers.scheduled")}</Text>
               )}
             </TouchableOpacity>
 
@@ -341,7 +343,7 @@ export default function TodaysHelp() {
               <View style={s.amendRow}>
                 <Ionicons name="calendar-outline" size={15} color={theme.textTertiary} />
                 <Text style={s.amendText}>
-                  {cover ? `Not visiting today · ${cover} is covering` : "Not visiting today"}
+                  {cover ? t("helpers.notVisitingCovered", { name: cover }) : t("helpers.notVisiting")}
                 </Text>
               </View>
             ) : item.status ? (
@@ -354,13 +356,13 @@ export default function TodaysHelp() {
                 <Ionicons name="checkmark-circle" size={16} color={statusColor(item.status)} />
                 <Text style={s.amendText}>
                   {item.status === "present" && fmtTime
-                    ? `Arrived at ${fmtTime}`
+                    ? t("helpers.arrivedAt", { time: fmtTime })
                     : item.status === "absent"
                       ? // Marking absent *is* the substitute request: it lands on the
                         // society's Substitute Requests list. Once a stand-in is
                         // assigned, the onLeave branch above names them instead.
-                        "Substitute requested · Society will assign cover"
-                      : "Tap to change"}
+                        t("helpers.substituteRequested")
+                      : t("helpers.tapToChange")}
                 </Text>
               </TouchableOpacity>
             ) : busy ? (
@@ -374,14 +376,14 @@ export default function TodaysHelp() {
                   activeOpacity={0.88}
                   onPress={() => mark(item, "present")}
                 >
-                  <Text style={[s.actionText, { color: theme.onAccent }]}>Mark Present</Text>
+                  <Text style={[s.actionText, { color: theme.onAccent }]}>{t("helpers.markPresent")}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[s.actionBtn, s.actionGhost]}
                   activeOpacity={0.7}
                   onPress={() => confirmAbsent(item)}
                 >
-                  <Text style={[s.actionText, { color: theme.textSecondary }]}>Absent</Text>
+                  <Text style={[s.actionText, { color: theme.textSecondary }]}>{t("helpers.absent")}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -402,8 +404,7 @@ export default function TodaysHelp() {
               >
                 <Ionicons name="star-outline" size={15} color={theme.accent} />
                 <Text style={[s.ratePromptText, { color: theme.accent }]}>
-                  Rate {provider.first_name}
-                  {item.substitute_for_name ? " — how was the cover today?" : ""}
+                  {t(item.substitute_for_name ? "helpers.rateCover" : "helpers.rate", { name: provider.first_name })}
                 </Text>
               </TouchableOpacity>
             ) : null}

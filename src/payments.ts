@@ -23,7 +23,7 @@ export type PayOutcome =
   | { kind: "free" }
   | { kind: "paid"; subscription: PaidSubscription | null }
   | { kind: "cancelled" }
-  | { kind: "failed"; message: string }
+  | { kind: "failed"; message?: string }
   | { kind: "unverified" };
 
 export async function payWithRazorpay(order: CheckoutResponse): Promise<PayOutcome> {
@@ -91,7 +91,8 @@ function describeCheckoutError(err: any): PayOutcome {
   }
   const text = `${description} ${reason}`.toLowerCase();
   if (err?.code === 2 || text.includes("cancel")) return { kind: "cancelled" };
-  return { kind: "failed", message: description || "The payment didn't go through." };
+  // No description: the failure screen's own title says it, in the app's language.
+  return { kind: "failed", message: description || undefined };
 }
 
 /** Download an invoice PDF with the Bearer token and open the share sheet. */

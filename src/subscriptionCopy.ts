@@ -1,3 +1,5 @@
+import type { T } from "./translate";
+
 /**
  * The subscription renewal date / auto-renew flag aren't returned by every
  * subscription endpoint under the same key (the admin-facing summary the
@@ -40,9 +42,9 @@ export const resolveRenewalInfo = (sub: any): RenewalInfo => {
 };
 
 // "0 days" / "-2 days" reads as broken — say it the way a person would.
-export const daysRemainingCopy = (daysRemaining: number) => {
-  if (daysRemaining < 0) return "Renewal overdue";
-  if (daysRemaining === 0) return "Renews today";
-  if (daysRemaining === 1) return "Renews tomorrow";
-  return `Renews in ${daysRemaining} days`;
+export const daysRemainingCopy = (daysRemaining: number, t: T) => {
+  if (daysRemaining < 0) return t("billing.renewalOverdue");
+  if (daysRemaining === 0) return t("billing.renewsToday");
+  if (daysRemaining === 1) return t("billing.renewsTomorrow");
+  return t("billing.renewsInDays", { count: daysRemaining });
 };

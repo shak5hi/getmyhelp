@@ -12,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { fonts, radii, spacing } from "../../constants/tokens";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
+import { useT } from "../../src/useT";
 
 export type FabAction = {
   key: string;
@@ -35,6 +36,7 @@ export default function ExpandableFab({
 }) {
   const { theme } = useTheme();
   const s = useMemo(() => makeStyles(theme), [theme]);
+  const t = useT();
   const [open, setOpen] = useState(false);
   const progress = useSharedValue(0);
 
@@ -62,7 +64,7 @@ export default function ExpandableFab({
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={toggle}
-          accessibilityLabel="Close actions"
+          accessibilityLabel={t("common.closeActions")}
         />
       )}
 

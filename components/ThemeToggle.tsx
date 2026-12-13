@@ -2,12 +2,14 @@ import React, { useRef } from "react";
 import { Pressable, Animated, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../src/ThemeContext";
+import { useT } from "../src/useT";
 
 /**
  * Premium light/dark toggle. Spins + cross-fades the sun/moon on press (250ms).
  */
 export default function ThemeToggle() {
   const { theme, toggle } = useTheme();
+  const t = useT();
   const spin = useRef(new Animated.Value(0)).current;
   const isDark = theme.mode === "dark";
 
@@ -28,7 +30,7 @@ export default function ThemeToggle() {
       onPress={onPress}
       hitSlop={8}
       accessibilityRole="switch"
-      accessibilityLabel={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      accessibilityLabel={t(isDark ? "common.themeToLight" : "common.themeToDark")}
       style={[styles.btn, { backgroundColor: theme.surface, borderColor: theme.border }]}
     >
       <Animated.View style={{ transform: [{ rotate }] }}>

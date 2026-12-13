@@ -27,6 +27,7 @@ import { useFeatureGuard } from "../../src/useFeatureGuard";
 import { MODULES } from "../../src/featureRegistry";
 import { resolveRenewalInfo, daysRemainingCopy } from "../../src/subscriptionCopy";
 import { appAlert } from "../../src/appAlert";
+import { T, useT } from "../../src/useT";
 
 /** A request on a subscription the society admin hasn't decided yet. */
 type OpenRequest = {
@@ -41,6 +42,7 @@ export default function SubscriptionsScreen() {
   useFeatureGuard(MODULES.subscriptions);
   const { theme } = useTheme();
   const styles = useMemo(() => makeStyles(theme), [theme]);
+  const t = useT();
   const [currentSubscriptions, setCurrentSubscriptions] = useState<any[]>([]);
   const [availablePlans, setAvailablePlans] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -108,10 +110,7 @@ export default function SubscriptionsScreen() {
     // doesn't: picking another plan cancels its invoice and starts a new one.
     const live = currentSubscriptions.filter((sub) => sub.status === "active");
     if (live.length > 0) {
-      appAlert(
-        "Active Plan Exists",
-        "You already have an active subscription. Please cancel it before subscribing to a new plan."
-      );
+      appAlert(t("plans.activePlanTitle"), t("plans.activePlanText"));
       return;
     }
     const unpaid = currentSubscriptions.find(
@@ -119,34 +118,34 @@ export default function SubscriptionsScreen() {
     );
 
     appAlert(
-      "Subscribe",
+      t("plans.subscribe"),
       unpaid
-        ? `This replaces your unpaid ${planLabel(unpaid)}. Continue to payment for ${planName || "this plan"}?`
-        : `Continue to payment for ${planName || "this plan"}? Your plan starts as soon as it's paid.`,
+        ? t("plans.replaceUnpaid", { old: planLabel(unpaid, t), plan: planName || t("plans.thisPlan") })
+        : t("plans.continueToPay", { plan: planName || t("plans.thisPlan") }),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Continue", onPress: () => pay(`plan:${planId}`, () => checkoutPlan(planId)) },
+        { text: t("plans.cancel"), style: "cancel" },
+        { text: t("plans.continue"), onPress: () => pay(`plan:${planId}`, () => checkoutPlan(planId)) },
       ]
     );
   };
 
   const handleCancelRequest = (subscriptionId: string) => {
     appAlert(
-      "Request Cancellation",
-      "Our team will process your cancellation request. Do you want to proceed?",
+      t("plans.cancelTitle"),
+      t("plans.cancelText"),
       [
-        { text: "Cancel", style: "cancel" },
-        { 
-          text: "Yes, Request", 
+        { text: t("plans.cancel"), style: "cancel" },
+        {
+          text: t("plans.cancelConfirm"),
           style: "destructive",
           onPress: async () => {
             try {
               const response = await requestSubscriptionCancellation(subscriptionId);
               setSentCancel((prev) => new Set(prev).add(subscriptionId));
-              appAlert("Request Sent", response?.message ?? "Cancellation requested.");
+              appAlert(t("plans.requestSent"), response?.message ?? t("plans.cancelSent"));
               fetchSubscriptionData(); // Refresh list
             } catch (err) {
-              appAlert("Error", errorMessage(err, "Failed to request cancellation"));
+              appAlert(t("plans.error"), errorMessage(err, t("plans.cancelFailed")));
             }
           }
         }
@@ -163,17 +162,17 @@ export default function SubscriptionsScreen() {
   const submitAbsenceCredit = async () => {
     const days = parseInt(absenceDays, 10);
     if (!days || days < 1) {
-      appAlert("Invalid days", "Please enter how many days the maid was absent.");
+      appAlert(t("plans.invalidDaysTitle"), t("plans.invalidDaysText"));
       return;
     }
     setSubmittingAbsence(true);
     try {
       const response = await requestAbsenceCredit(absenceSubId!, days, absenceReason);
       closeAbsenceModal();
-      appAlert("Request Sent", response?.message ?? "Request submitted.");
+      appAlert(t("plans.requestSent"), response?.message ?? t("plans.absenceSent"));
       fetchSubscriptionData();
     } catch (err) {
-      appAlert("Error", errorMessage(err, "Failed to submit request"));
+      appAlert(t("plans.error"), errorMessage(err, t("plans.absenceFailed")));
     } finally {
       setSubmittingAbsence(false);
     }
@@ -192,20 +191,20 @@ export default function SubscriptionsScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         
         <ScreenHeader
-          title="Subscriptions"
-          subtitle="Manage your plans and billing"
+          title={t("plans.title")}
+          subtitle={t("plans.subtitle")}
           style={styles.screenHeader}
         />
 
         {/* --- SECTION: ACTIVE SUBSCRIPTIONS --- */}
-        <SectionHeader title="Your plans" style={styles.section} />
+        <SectionHeader title={t("plans.yourPlans")} style={styles.section} />
 
         {currentSubscriptions.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons name="card-outline" size={48} color={theme.textTertiary} />
-            <Text style={styles.emptyStateTitle}>No Active Subscriptions</Text>
+            <Text style={styles.emptyStateTitle}>{t("plans.emptyTitle")}</Text>
             <Text style={styles.emptyStateText}>
-              You don&apos;t have any ongoing plans. Explore our deals below to get started.
+              {t("plans.emptyText")}
             </Text>
           </View>
         ) : (
@@ -228,17 +227,17 @@ export default function SubscriptionsScreen() {
                   tone={awaitingPayment ? "warning" : !sub.status || sub.status === "active" ? "success" : "neutral"}
                   label={
                     awaitingPayment
-                      ? "Awaiting payment"
-                      : sub.status
+                      ? t("plans.awaitingPayment")
+                      : sub.status && sub.status !== "active"
                         ? sub.status.charAt(0).toUpperCase() + sub.status.slice(1)
-                        : "Active"
+                        : t("plans.active")
                   }
                 />
               </View>
 
-              <Text style={styles.planName}>{planLabel(sub)}</Text>
+              <Text style={styles.planName}>{planLabel(sub, t)}</Text>
               <Text style={styles.planPrice}>
-                ₹{sub.amount_paid || sub.plan?.base_price || "—"} / month
+                {t("plans.perMonth", { amount: `₹${sub.amount_paid || sub.plan?.base_price || "—"}` })}
               </Text>
 
               {/* RENEWAL — when the backend gives us a date/day-count/auto-renew
@@ -250,7 +249,7 @@ export default function SubscriptionsScreen() {
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10 }}>
                   <Ionicons name="hourglass-outline" size={13} color={theme.textSecondary} />
                   <Text style={{ fontSize: 12.5, color: theme.textSecondary, fontFamily: fonts.medium }}>
-                    Starts after payment
+                    {t("plans.startsAfterPayment")}
                   </Text>
                 </View>
               ) : (
@@ -259,18 +258,19 @@ export default function SubscriptionsScreen() {
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                     <Ionicons name="calendar-outline" size={13} color={theme.textSecondary} />
                     <Text style={{ fontSize: 12.5, color: theme.textSecondary, fontFamily: fonts.medium }}>
-                      Renews on{" "}
-                      {renewal.endDate.toLocaleDateString("en-IN", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
+                      {t("plans.renewsOn", {
+                        date: renewal.endDate.toLocaleDateString(t.locale, {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        }),
                       })}
                     </Text>
                   </View>
                 )}
                 {renewal.daysRemaining != null && (
                   <Text style={{ fontSize: 12.5, color: theme.textTertiary, fontFamily: fonts.medium }}>
-                    {daysRemainingCopy(renewal.daysRemaining)}
+                    {daysRemainingCopy(renewal.daysRemaining, t)}
                   </Text>
                 )}
                 {renewal.autoRenew != null && (
@@ -281,15 +281,13 @@ export default function SubscriptionsScreen() {
                       color={renewal.autoRenew ? theme.success : theme.textTertiary}
                     />
                     <Text style={{ fontSize: 12.5, color: theme.textSecondary, fontFamily: fonts.medium }}>
-                      {renewal.autoRenew
-                        ? "Renews automatically until you cancel"
-                        : "Won't renew automatically"}
+                      {t(renewal.autoRenew ? "plans.autoRenewOn" : "plans.autoRenewOff")}
                     </Text>
                   </View>
                 )}
                 {!hasRenewalInfo && (
                   <Text style={{ fontSize: 12, color: theme.textTertiary, fontStyle: "italic" }}>
-                    Renewal date not available — contact support for details.
+                    {t("plans.noRenewalInfo")}
                   </Text>
                 )}
               </View>
@@ -300,15 +298,18 @@ export default function SubscriptionsScreen() {
                 <View style={[styles.owedBox, owed.is_overdue && styles.owedBoxOverdue]}>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={[styles.owedTitle, owed.is_overdue && { color: theme.danger }]}>
-                      Pay {rupees(owed.total_amount)}
-                      {owed.due_date ? (owed.is_overdue ? " · overdue" : ` by ${shortDate(owed.due_date)}`) : ""}
+                      {!owed.due_date
+                        ? t("plans.payAmount", { amount: rupees(owed.total_amount) })
+                        : owed.is_overdue
+                          ? t("plans.payOverdue", { amount: rupees(owed.total_amount) })
+                          : t("plans.payBy", { amount: rupees(owed.total_amount), date: shortDate(owed.due_date, t) })}
                     </Text>
                     <Text style={styles.owedSub} numberOfLines={2}>
                       {owed.description || owed.invoice_number}
                     </Text>
                   </View>
                   <PrimaryButton
-                    title="Pay"
+                    title={t("plans.pay")}
                     size="md"
                     onPress={() => pay(owed.id, () => payInvoice(owed.id))}
                     loading={busy === owed.id}
@@ -322,10 +323,10 @@ export default function SubscriptionsScreen() {
                 <View style={styles.requestBox} accessibilityRole="text">
                   <Ionicons name="time-outline" size={18} color={theme.warning} style={{ marginTop: 1 }} />
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={styles.requestTitle}>Cancellation requested</Text>
+                    <Text style={styles.requestTitle}>{t("plans.cancellationRequested")}</Text>
                     <Text style={styles.requestSub}>
-                      {cancelRequest.created_at ? `Sent ${shortDate(fromUtc(cancelRequest.created_at))} · ` : ""}
-                      Waiting for your society to confirm. Your plan stays active until then.
+                      {cancelRequest.created_at ? t("plans.sentOn", { date: shortDate(fromUtc(cancelRequest.created_at), t) }) : ""}
+                      {t("plans.cancelWaiting")}
                     </Text>
                     {!!cancelRequest.reason && (
                       <Text style={styles.requestReason} numberOfLines={2}>
@@ -340,13 +341,14 @@ export default function SubscriptionsScreen() {
                   <Ionicons name="calendar-outline" size={18} color={theme.warning} style={{ marginTop: 1 }} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.requestTitle}>
-                      Absence reported
-                      {absenceRequest.absence_days
-                        ? ` · ${absenceRequest.absence_days} ${absenceRequest.absence_days === 1 ? "day" : "days"}`
-                        : ""}
+                      {!absenceRequest.absence_days
+                        ? t("plans.absenceReported")
+                        : absenceRequest.absence_days === 1
+                          ? t("plans.absenceDayOne")
+                          : t("plans.absenceDays", { count: absenceRequest.absence_days })}
                     </Text>
                     <Text style={styles.requestSub}>
-                      Sent {shortDate(fromUtc(absenceRequest.created_at))} · Waiting for your society to approve the extra days.
+                      {t("plans.absenceWaiting", { date: shortDate(fromUtc(absenceRequest.created_at), t) })}
                     </Text>
                   </View>
                 </View>
@@ -355,7 +357,7 @@ export default function SubscriptionsScreen() {
               {!awaitingPayment && (
               <View style={styles.actionRow}>
                 <PrimaryButton
-                  title="Report absence"
+                  title={t("plans.reportAbsence")}
                   icon="calendar-outline"
                   variant="secondary"
                   size="md"
@@ -364,7 +366,7 @@ export default function SubscriptionsScreen() {
                 />
                 {!cancelRequest && (
                   <PrimaryButton
-                    title="Cancel plan"
+                    title={t("plans.cancelPlan")}
                     variant="ghost"
                     size="md"
                     onPress={() => handleCancelRequest(sub.id)}
@@ -383,15 +385,15 @@ export default function SubscriptionsScreen() {
           onPress={() => router.push("/invoices")}
           style={({ pressed }) => [styles.invoicesRow, pressed && { opacity: 0.7 }]}
           accessibilityRole="button"
-          accessibilityLabel={unpaid.count ? `Invoices, ${unpaid.count} unpaid` : "Invoices"}
+          accessibilityLabel={unpaid.count ? t("plans.invoicesUnreadA11y", { count: unpaid.count }) : t("plans.invoices")}
         >
           <Ionicons name="receipt-outline" size={20} color={theme.text} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.invoicesTitle}>Invoices</Text>
+            <Text style={styles.invoicesTitle}>{t("plans.invoices")}</Text>
             <Text style={styles.invoicesSub}>
               {unpaid.count
-                ? `${unpaid.count} unpaid · ${rupees(unpaid.amount)} due`
-                : "Payments, receipts and PDFs"}
+                ? t("plans.invoicesUnpaid", { count: unpaid.count, amount: rupees(unpaid.amount) })
+                : t("plans.invoicesSub")}
             </Text>
           </View>
           {!!unpaid.count && (
@@ -403,11 +405,11 @@ export default function SubscriptionsScreen() {
         </Pressable>
 
         {/* --- SECTION: AVAILABLE PLANS --- */}
-        <SectionHeader title="Available plans" style={styles.section} />
+        <SectionHeader title={t("plans.availablePlans")} style={styles.section} />
 
         {availablePlans.length === 0 ? (
           <Text style={{ color: theme.textSecondary, textAlign: "center", marginVertical: 16 }}>
-            No standard plans loaded.
+            {t("plans.noPlans")}
           </Text>
         ) : (
           availablePlans.map((plan, index) => {
@@ -418,13 +420,13 @@ export default function SubscriptionsScreen() {
             );
             return (
             <View key={plan.id || index} style={styles.availableCard}>
-              <Text style={styles.availablePlanName}>{plan.name || "Plan"}</Text>
+              <Text style={styles.availablePlanName}>{plan.name || t("plans.plan")}</Text>
               <Text style={styles.availablePlanPrice}>
-                ₹{plan.price ?? plan.base_price ?? "—"} <Text style={{ fontSize: 16, color: theme.textSecondary, fontFamily: fonts.displaySemibold }}>/month</Text>
+                ₹{plan.price ?? plan.base_price ?? "—"} <Text style={{ fontSize: 16, color: theme.textSecondary, fontFamily: fonts.displaySemibold }}>{t("plans.month")}</Text>
               </Text>
 
               <PrimaryButton
-                title={isCurrent ? "Your current plan" : "Subscribe"}
+                title={t(isCurrent ? "plans.currentPlan" : "plans.subscribe")}
                 variant="secondary"
                 loading={busy === `plan:${plan.id}`}
                 disabled={isCurrent || (!!busy && busy !== `plan:${plan.id}`)}
@@ -439,17 +441,17 @@ export default function SubscriptionsScreen() {
 
       {/* Maid-absence credit request dialog */}
       <ConfirmDialog visible={!!absenceSubId} onClose={closeAbsenceModal}>
-        <DialogTitle>Report maid absence</DialogTitle>
+        <DialogTitle>{t("plans.absenceDialogTitle")}</DialogTitle>
         <DialogMessage>
-          Tell us how many days the maid was absent. The admin will review and, if approved, add those days back to your subscription.
+          {t("plans.absenceDialogText")}
         </DialogMessage>
 
         <Text style={{ fontSize: 12, fontFamily: fonts.displaySemibold, color: theme.textSecondary, marginBottom: 6 }}>
-          Days absent *
+          {t("plans.daysAbsent")}
         </Text>
         <TextInput
           style={{ borderWidth: 1, borderColor: theme.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: theme.text, backgroundColor: theme.bg, marginBottom: 14 }}
-          placeholder="e.g. 3"
+          placeholder={t("plans.daysPlaceholder")}
           placeholderTextColor={theme.textTertiary}
           keyboardType="number-pad"
           value={absenceDays}
@@ -457,11 +459,11 @@ export default function SubscriptionsScreen() {
         />
 
         <Text style={{ fontSize: 12, fontFamily: fonts.displaySemibold, color: theme.textSecondary, marginBottom: 6 }}>
-          Reason (optional)
+          {t("plans.reasonOptional")}
         </Text>
         <TextInput
           style={{ borderWidth: 1, borderColor: theme.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: theme.text, backgroundColor: theme.bg, minHeight: 70, textAlignVertical: "top", marginBottom: 18 }}
-          placeholder="Add any details for the admin..."
+          placeholder={t("plans.reasonPlaceholder")}
           placeholderTextColor={theme.textTertiary}
           multiline
           value={absenceReason}
@@ -469,8 +471,8 @@ export default function SubscriptionsScreen() {
         />
 
         <DialogActions>
-          <PrimaryButton title="Cancel" variant="ghost" size="md" onPress={closeAbsenceModal} disabled={submittingAbsence} />
-          <PrimaryButton title="Submit" size="md" onPress={submitAbsenceCredit} loading={submittingAbsence} />
+          <PrimaryButton title={t("plans.cancel")} variant="ghost" size="md" onPress={closeAbsenceModal} disabled={submittingAbsence} />
+          <PrimaryButton title={t("plans.submit")} size="md" onPress={submitAbsenceCredit} loading={submittingAbsence} />
         </DialogActions>
       </ConfirmDialog>
       {resultView}
@@ -478,4 +480,4 @@ export default function SubscriptionsScreen() {
   );
 }
 
-const planLabel = (sub: any): string => sub?.plan?.name || sub?.plan_name || "Custom Plan";
+const planLabel = (sub: any, t: T): string => sub?.plan?.name || sub?.plan_name || t("plans.customPlan");

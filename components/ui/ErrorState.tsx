@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { fonts, radii, spacing, type as typeScale } from "../../constants/tokens";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
+import { useT } from "../../src/useT";
 
 /**
  * Shown when a fetch fails — replaces the old pattern where errors were logged to
@@ -20,22 +21,23 @@ interface ErrorStateProps {
 }
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
-  title = "Something went wrong",
-  message = "We couldn't load this right now. Check your connection and try again.",
+  title,
+  message,
   onRetry,
-  retryText = "Try again",
+  retryText,
 }) => {
   const { theme } = useTheme();
+  const t = useT();
   const styles = useMemo(() => makeStyles(theme), [theme]);
   return (
     <View style={styles.container}>
       <View style={styles.iconWrap}>
         <Ionicons name="cloud-offline-outline" size={30} color={theme.textTertiary} />
       </View>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.message}>{message}</Text>
+      <Text style={styles.title}>{title ?? t("common.errorTitle")}</Text>
+      <Text style={styles.message}>{message ?? t("common.errorText")}</Text>
       {onRetry && (
-        <PrimaryButton title={retryText} icon="refresh" onPress={onRetry} size="md" variant="secondary" style={styles.button} />
+        <PrimaryButton title={retryText ?? t("common.tryAgain")} icon="refresh" onPress={onRetry} size="md" variant="secondary" style={styles.button} />
       )}
     </View>
   );

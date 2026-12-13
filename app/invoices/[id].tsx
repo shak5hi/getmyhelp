@@ -22,6 +22,7 @@ import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
 import { fonts, radii, spacing } from "../../constants/tokens";
 import { appAlert } from "../../src/appAlert";
+import { T, useT } from "../../src/useT";
 
 /**
  * One invoice. The target of every billing notification, so it also opens
@@ -31,6 +32,7 @@ export default function InvoiceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { theme } = useTheme();
   const s = useMemo(() => makeStyles(theme), [theme]);
+  const t = useT();
 
   const [invoice, setInvoice] = useState<InvoiceDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -44,11 +46,11 @@ export default function InvoiceDetailScreen() {
       setError(null);
       setInvoice(await getInvoice(id));
     } catch (err) {
-      setError(errorMessage(err, "Couldn't load this invoice."));
+      setError(errorMessage(err, t("invoices.detailLoadError")));
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -65,7 +67,7 @@ export default function InvoiceDetailScreen() {
     try {
       await shareInvoicePdf(invoice.id, invoice.invoice_number);
     } catch {
-      appAlert("Couldn't download the PDF", "Check your connection and try again.");
+      appAlert(t("invoices.pdfErrorTitle"), t("invoices.pdfErrorText"));
     } finally {
       setDownloading(false);
     }
@@ -83,14 +85,14 @@ export default function InvoiceDetailScreen() {
     return (
       <View style={[s.container, s.center, { padding: 32 }]}>
         <Ionicons name="receipt-outline" size={36} color={theme.textTertiary} />
-        <Text style={s.emptyTitle}>Invoice unavailable</Text>
+        <Text style={s.emptyTitle}>{t("invoices.unavailable")}</Text>
         <Text style={s.emptyText}>{error}</Text>
-        <PrimaryButton title="Try again" variant="secondary" size="md" onPress={load} style={{ marginTop: 16 }} />
+        <PrimaryButton title={t("invoices.tryAgain")} variant="secondary" size="md" onPress={load} style={{ marginTop: 16 }} />
       </View>
     );
   }
 
-  const status = invoiceStatus(invoice);
+  const status = invoiceStatus(invoice, t);
   const paidPayments = invoice.payments.filter((p) => p.status === "success");
   const attempts = invoice.payments.filter((p) => p.status !== "success");
 
@@ -113,10 +115,10 @@ export default function InvoiceDetailScreen() {
       {/* SUMMARY */}
       <View style={s.card}>
         <View style={s.rowBetween}>
-          <Text style={s.overline}>{invoiceTypeLabel(invoice.invoice_type)}</Text>
+          <Text style={s.overline}>{invoiceTypeLabel(invoice.invoice_type, t)}</Text>
           <StatusPill tone={status.tone} label={status.label} />
         </View>
-        <Text style={s.title}>{invoice.plan_name || invoice.description || "Invoice"}</Text>
+        <Text style={s.title}>{invoice.plan_name || invoice.description || t("invoices.invoice")}</Text>
         {!!invoice.plan_name && !!invoice.description && <Text style={s.sub}>{invoice.description}</Text>}
 
         <View style={s.amountRow}>
@@ -129,11 +131,11 @@ export default function InvoiceDetailScreen() {
           </Text>
         )}
 
-        <StatusNote invoice={invoice} styles={s} />
+        <StatusNote invoice={invoice} styles={s} t={t} />
 
         {invoice.can_pay && (
           <PrimaryButton
-            title={`Pay ${rupees(invoice.total_amount)}`}
+            title={t("invoices.payAmount", { amount: rupees(invoice.total_amount) })}
             icon="lock-closed"
             onPress={() => pay(invoice.id, () => payInvoice(invoice.id))}
             loading={busy === invoice.id}
@@ -144,46 +146,46 @@ export default function InvoiceDetailScreen() {
 
       {/* DETAILS */}
       <View style={s.card}>
-        <Line label="Invoice number" value={invoice.invoice_number} styles={s} />
-        <Line label="Issued" value={longDate(invoice.created_at.slice(0, 10))} styles={s} />
+        <Line label={t("invoices.invoiceNumber")} value={invoice.invoice_number} styles={s} />
+        <Line label={t("invoices.issued")} value={longDate(invoice.created_at.slice(0, 10), t)} styles={s} />
         {invoice.status === "pending" && !!invoice.due_date && (
-          <Line label="Due" value={longDate(invoice.due_date)} styles={s} danger={invoice.is_overdue} />
+          <Line label={t("invoices.due")} value={longDate(invoice.due_date, t)} styles={s} danger={invoice.is_overdue} />
         )}
         {!!invoice.period_start && (
           <Line
-            label="Covers"
-            value={`${longDate(invoice.period_start.slice(0, 10))} – ${longDate(invoice.period_end?.slice(0, 10))}`}
+            label={t("invoices.covers")}
+            value={`${longDate(invoice.period_start.slice(0, 10), t)} – ${longDate(invoice.period_end?.slice(0, 10), t)}`}
             styles={s}
           />
         )}
         {invoice.status === "paid" && (
-          <Line label="Paid by" value={paymentMethodLabel(invoice.payment_method)} styles={s} />
+          <Line label={t("invoices.paidBy")} value={paymentMethodLabel(invoice.payment_method, t)} styles={s} />
         )}
         <View style={s.divider} />
-        <Line label="Amount" value={rupees(invoice.amount)} styles={s} />
-        <Line label="Total" value={rupees(invoice.total_amount)} styles={s} strong />
+        <Line label={t("invoices.amount")} value={rupees(invoice.amount)} styles={s} />
+        <Line label={t("invoices.total")} value={rupees(invoice.total_amount)} styles={s} strong />
       </View>
 
       {/* BILL TO / FROM */}
       {(invoice.bill_to || invoice.seller) && (
         <View style={[s.card, s.parties]}>
-          {invoice.bill_to && <Party title="Billed to" party={invoice.bill_to} styles={s} />}
-          {invoice.seller && <Party title="From" party={invoice.seller} styles={s} />}
+          {invoice.bill_to && <Party title={t("invoices.billedTo")} party={invoice.bill_to} styles={s} />}
+          {invoice.seller && <Party title={t("invoices.from")} party={invoice.seller} styles={s} />}
         </View>
       )}
 
       {/* PAYMENTS */}
       {(paidPayments.length > 0 || attempts.length > 0) && (
         <View style={s.card}>
-          <Text style={s.cardTitle}>Payments</Text>
+          <Text style={s.cardTitle}>{t("invoices.payments")}</Text>
           {[...paidPayments, ...attempts].map((p) => (
-            <PaymentRow key={p.id} payment={p} styles={s} theme={theme} />
+            <PaymentRow key={p.id} payment={p} styles={s} t={t} theme={theme} />
           ))}
         </View>
       )}
 
       <PrimaryButton
-        title="Download PDF"
+        title={t("invoices.downloadPdf")}
         icon="download-outline"
         variant="secondary"
         onPress={onDownload}
@@ -194,26 +196,26 @@ export default function InvoiceDetailScreen() {
   );
 }
 
-function StatusNote({ invoice, styles: s }: { invoice: InvoiceDetail; styles: Styles }) {
+function StatusNote({ invoice, styles: s, t }: { invoice: InvoiceDetail; styles: Styles; t: T }) {
   let text: string | null = null;
   switch (invoice.status) {
     case "pending":
       text = invoice.is_overdue
-        ? "This invoice is overdue and will be cancelled soon if it isn't paid."
+        ? t("invoices.noteOverdue")
         : invoice.invoice_type === "new"
-          ? "Your plan starts as soon as this is paid."
+          ? t("invoices.noteNewPlan")
           : null;
       break;
     case "partially_paid":
-      text = "Only part of this was received. Please contact your society to settle it.";
+      text = t("invoices.notePartlyPaid");
       break;
     case "refund_due":
-      text = "This was paid after it was no longer needed. Your society will refund it.";
+      text = t("invoices.noteRefundDue");
       break;
     case "cancelled":
       text = invoice.cancellation_reason
-        ? `Cancelled: ${invoice.cancellation_reason}`
-        : "This invoice was cancelled. There's nothing to pay.";
+        ? t("invoices.noteCancelledReason", { reason: invoice.cancellation_reason })
+        : t("invoices.noteCancelled");
       break;
   }
   return text ? <Text style={s.note}>{text}</Text> : null;
@@ -253,7 +255,7 @@ function Party({ title, party, styles: s }: { title: string; party: NonNullable<
   );
 }
 
-function PaymentRow({ payment: p, styles: s, theme }: { payment: InvoicePayment; styles: Styles; theme: Theme }) {
+function PaymentRow({ payment: p, styles: s, t, theme }: { payment: InvoicePayment; styles: Styles; t: T; theme: Theme }) {
   const ok = p.status === "success";
   const failed = p.status === "failed";
   return (
@@ -265,14 +267,14 @@ function PaymentRow({ payment: p, styles: s, theme }: { payment: InvoicePayment;
       />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={s.paymentTitle}>
-          {rupees(p.amount)} · {paymentMethodLabel(p.method)}
-          {failed ? " · Failed" : p.status === "pending" ? " · Processing" : ""}
+          {rupees(p.amount)} · {paymentMethodLabel(p.method, t)}
+          {failed ? ` · ${t("invoices.failed")}` : p.status === "pending" ? ` · ${t("invoices.processing")}` : ""}
         </Text>
-        <Text style={s.paymentMeta}>{dateTime(p.paid_at ?? p.created_at)}</Text>
+        <Text style={s.paymentMeta}>{dateTime(p.paid_at ?? p.created_at, t)}</Text>
         {failed && !!p.failure_reason && <Text style={s.paymentFail}>{p.failure_reason}</Text>}
         {!!p.reference && (
           <Text style={s.paymentMeta} selectable>
-            Ref {p.reference}
+            {t("invoices.ref", { ref: p.reference })}
           </Text>
         )}
       </View>

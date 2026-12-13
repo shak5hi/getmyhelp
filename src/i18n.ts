@@ -1,8 +1,15 @@
 import * as Localization from "expo-localization";
 import { I18n } from "i18n-js";
+import { appStrings } from "./strings";
 
-const i18n = new I18n({
-  en: {
+/**
+ * Sign-in screen strings, as flat keys. The signed-in app's strings live in
+ * src/strings, one file per screen, under "<screen>.<key>". Read any of them
+ * through useT() (src/useT.ts), never i18n.t() in a component: the React
+ * Compiler caches a call with constant arguments, so a global i18n.t() keeps
+ * showing the old language after a switch.
+ */
+const signInEn = {
     // HOME
     appName: "GetMyHelp",
     landingLine1: "Domestic help,",
@@ -91,9 +98,9 @@ const i18n = new I18n({
 
     // LANGUAGE
     chooseLanguage: "Choose Language",
-  },
+};
 
-  hi: {
+const signInHi: Record<keyof typeof signInEn, string> = {
     // HOME
     appName: "GetMyHelp",
     landingLine1: "घरेलू मदद,",
@@ -145,6 +152,7 @@ const i18n = new I18n({
     selectSociety: "अपनी सोसाइटी चुनें",
     useCurrentLocation: "मेरी वर्तमान लोकेशन का उपयोग करें",
     fetchingLocation: "लोकेशन प्राप्त की जा रही है...",
+    enterLocationManually: "लोकेशन ख़ुद दर्ज करें",
     locationPermissionError: "पास की सोसाइटी खोजने के लिए लोकेशन की अनुमति आवश्यक है।",
     locationFetchError: "लोकेशन प्राप्त नहीं हो सकी",
     continue: "आगे बढ़ें",
@@ -176,14 +184,21 @@ const i18n = new I18n({
 
     // LANGUAGE
     chooseLanguage: "भाषा चुनें",
-  },
+};
+
+export type SignInKey = keyof typeof signInEn;
+
+const i18n = new I18n({
+  en: { ...signInEn, ...appStrings.en },
+  hi: { ...signInHi, ...appStrings.hi },
 });
 
 // SAFE locale detection for modern expo-localization
 const locales = Localization.getLocales();
 const deviceLocale = locales && locales.length > 0 ? locales[0].languageCode : "en";
 
-i18n.locale = deviceLocale ? deviceLocale.split("-")[0] : "en";
+// Until LanguageProvider reads the saved choice: Hindi only for a Hindi phone.
+i18n.locale = deviceLocale?.split("-")[0] === "hi" ? "hi" : "en";
 i18n.enableFallback = true;
 
 export default i18n;

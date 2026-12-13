@@ -14,6 +14,7 @@ import { isHeldBack, MODULES } from "../src/featureRegistry";
 import { radii, fonts } from "../constants/tokens";
 import { useTheme } from "../src/ThemeContext";
 import { Theme } from "../constants/themes";
+import { T, useT } from "../src/useT";
 
 /**
  * The API sends naive UTC timestamps ("2026-07-11T10:30:00") with no offset.
@@ -26,17 +27,17 @@ const parseServerDate = (s: string): number => {
   return new Date(hasZone ? s : `${s.trim()}Z`).getTime();
 };
 
-const formatRelative = (s: string) => {
+const formatRelative = (s: string, tr: T) => {
   try {
     const t = parseServerDate(s);
     if (!Number.isFinite(t)) return "";
     // Clock skew between server and phone can make a fresh row look faintly
     // in the future; clamp so it never renders as a negative age.
     const diff = Math.max(0, (Date.now() - t) / 1000);
-    if (diff < 60) return "just now";
-    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-    return `${Math.floor(diff / 86400)}d ago`;
+    if (diff < 60) return tr("notifs.justNow");
+    if (diff < 3600) return tr("notifs.minutesAgo", { count: Math.floor(diff / 60) });
+    if (diff < 86400) return tr("notifs.hoursAgo", { count: Math.floor(diff / 3600) });
+    return tr("notifs.daysAgo", { count: Math.floor(diff / 86400) });
   } catch {
     return "";
   }
@@ -46,6 +47,7 @@ export default function NotificationsScreen() {
   const router = useRouter();
   const { theme } = useTheme();
   const styles = useMemo(() => makeStyles(theme), [theme]);
+  const tr = useT();
   const { decrement, clear } = useNotifications();
   const [notifications, setNotifications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -151,14 +153,14 @@ export default function NotificationsScreen() {
           style={[styles.title, !item.is_read && styles.titleUnread]}
           numberOfLines={2}
         >
-          {item.title ?? item.subject ?? "Notification"}
+          {item.title ?? item.subject ?? tr("notifs.notification")}
         </Text>
         {!!item.body && (
           <Text style={styles.body} numberOfLines={2}>
             {item.body}
           </Text>
         )}
-        <Text style={styles.time}>{formatRelative(item.created_at ?? "")}</Text>
+        <Text style={styles.time}>{formatRelative(item.created_at ?? "", tr)}</Text>
       </View>
       <Ionicons name="chevron-forward" size={16} color={theme.textTertiary} />
     </TouchableOpacity>
@@ -186,14 +188,14 @@ export default function NotificationsScreen() {
         ListHeaderComponent={
           localUnread > 0 ? (
             <TouchableOpacity style={styles.markAllBtn} onPress={handleMarkAllRead}>
-              <Text style={styles.markAllText}>Mark all as read</Text>
+              <Text style={styles.markAllText}>{tr("notifs.markAllRead")}</Text>
             </TouchableOpacity>
           ) : null
         }
         ListEmptyComponent={
           <View style={styles.empty}>
             <Ionicons name="notifications-off-outline" size={48} color={theme.textTertiary} />
-            <Text style={styles.emptyText}>No notifications yet</Text>
+            <Text style={styles.emptyText}>{tr("notifs.empty")}</Text>
           </View>
         }
         onEndReached={() => {

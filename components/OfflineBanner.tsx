@@ -4,6 +4,7 @@ import { StyleSheet } from "react-native";
 import { Text } from "./ui/Text";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useNetworkStatus } from "../src/useNetworkStatus";
+import { useT } from "../src/useT";
 
 /**
  * A slim bar that appears while the device is offline and disappears when the
@@ -17,6 +18,7 @@ import { useNetworkStatus } from "../src/useNetworkStatus";
 export default function OfflineBanner() {
   const online = useNetworkStatus();
   const insets = useSafeAreaInsets();
+  const t = useT();
 
   if (online) return null;
 
@@ -28,10 +30,10 @@ export default function OfflineBanner() {
       entering={FadeInDown}
       style={[styles.bar, { paddingBottom: insets.bottom + 10 }]}
       accessibilityRole="alert"
-      accessibilityLabel="You are offline"
+      accessibilityLabel={t("common.offlineA11y")}
     >
       <Ionicons name="cloud-offline-outline" size={15} color="#FFFFFF" />
-      <Text style={styles.text}>No internet connection</Text>
+      <Text style={styles.text}>{t("common.offline")}</Text>
     </Animated.View>
   );
 }

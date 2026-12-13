@@ -9,6 +9,7 @@ import { MODULES } from "../src/featureRegistry";
 import { useTheme } from "../src/ThemeContext";
 import { Theme } from "../constants/themes";
 import { fonts, radii, spacing } from "../constants/tokens";
+import { useT } from "../src/useT";
 
 /**
  * Help & Support. Tickets are held back this release, so this says who to
@@ -19,74 +20,78 @@ export default function HelpScreen() {
   const router = useRouter();
   const { theme } = useTheme();
   const s = useMemo(() => makeStyles(theme), [theme]);
+  const t = useT();
   const chatbotEnabled = useFeature(MODULES.chatbot);
-  const [residence, setResidence] = useState<{ society?: string; home?: string }>({});
+  // Kept in parts: the word "Flat" is added at render, so it follows the language.
+  const [residence, setResidence] = useState<{ society?: string; tower?: string; flat?: string }>({});
 
   useEffect(() => {
     getMyResidence()
       .then((r) =>
         setResidence({
           society: r.societyName || undefined,
-          home: [r.towerName, r.flatNumber ? `Flat ${r.flatNumber}` : null].filter(Boolean).join(", ") || undefined,
+          tower: r.towerName || undefined,
+          flat: r.flatNumber || undefined,
         })
       )
       .catch(() => {});
   }, []);
 
-  const office = residence.society ? `the ${residence.society} society office` : "your society office";
+  const office = residence.society ? t("support.officeNamed", { society: residence.society }) : t("support.officeGeneric");
+  const home = [residence.tower, residence.flat ? t("support.flat", { flat: residence.flat }) : null].filter(Boolean).join(", ");
 
   return (
     <ScrollView style={s.container} contentContainerStyle={s.content}>
       <Text style={s.lead}>
-        GetMyHelp is run by your society&apos;s management. For anything you need, from your help&apos;s
-        timings to a bill, get in touch with them directly.
+        {t("support.lead")}
       </Text>
 
-      <Section s={s} theme={theme} icon="business-outline" title="Contact your society">
+      <Section s={s} theme={theme} icon="business-outline" title={t("support.contactTitle")}>
         <Bullet s={s}>
-          <Text style={s.strong}>Visit {office}</Text> during office hours and speak to the society admin or
-          manager.
+          <Text style={s.strong}>{t("support.visit", { office })}</Text>
+          {t("support.visitRest")}
         </Bullet>
         <Bullet s={s}>
-          <Text style={s.strong}>Call or message the society office</Text> on the number on your society notice
-          board, or ask in your residents&apos; group.
+          <Text style={s.strong}>{t("support.call")}</Text>
+          {t("support.callRest")}
         </Bullet>
         <Bullet s={s}>
-          <Text style={s.strong}>Urgent at the gate?</Text> The security desk can reach the society admin for
-          you.
+          <Text style={s.strong}>{t("support.urgent")}</Text>
+          {t("support.urgentRest")}
         </Bullet>
       </Section>
 
-      <Section s={s} theme={theme} icon="chatbubble-ellipses-outline" title="What they can help with">
-        <Bullet s={s}>Your help: timings, missed days, or a replacement</Bullet>
-        <Bullet s={s}>Plans and payments: invoices, plan changes, refunds</Bullet>
-        <Bullet s={s}>Your account: flat, tower or phone number changes</Bullet>
+      <Section s={s} theme={theme} icon="chatbubble-ellipses-outline" title={t("support.canHelpTitle")}>
+        <Bullet s={s}>{t("support.canHelpHelp")}</Bullet>
+        <Bullet s={s}>{t("support.canHelpPlans")}</Bullet>
+        <Bullet s={s}>{t("support.canHelpAccount")}</Bullet>
       </Section>
 
-      <Section s={s} theme={theme} icon="clipboard-outline" title="Have these ready">
+      <Section s={s} theme={theme} icon="clipboard-outline" title={t("support.readyTitle")}>
         <Bullet s={s}>
-          Your flat and tower{residence.home ? <Text style={s.strong}> ({residence.home})</Text> : null}
+          {t("support.readyFlat")}
+          {home ? <Text style={s.strong}> ({home})</Text> : null}
         </Bullet>
-        <Bullet s={s}>The phone number you use to sign in</Bullet>
-        <Bullet s={s}>The invoice number, for a billing question (it&apos;s in Invoices)</Bullet>
+        <Bullet s={s}>{t("support.readyPhone")}</Bullet>
+        <Bullet s={s}>{t("support.readyInvoice")}</Bullet>
       </Section>
 
-      <Text style={s.overline}>DO IT IN THE APP</Text>
+      <Text style={s.overline}>{t("support.inApp")}</Text>
       <View style={s.links}>
         <LinkRow
           s={s}
           theme={theme}
           icon="calendar-outline"
-          title="Report a missed day"
-          hint="Subscriptions → Report absence"
+          title={t("support.missedDay")}
+          hint={t("support.missedDayHint")}
           onPress={() => router.push("/(tabs)/subscriptions")}
         />
         <LinkRow
           s={s}
           theme={theme}
           icon="receipt-outline"
-          title="Invoices and receipts"
-          hint="See, pay or download your bills"
+          title={t("support.invoices")}
+          hint={t("support.invoicesHint")}
           onPress={() => router.push("/invoices")}
           isLast={!chatbotEnabled}
         />
@@ -95,8 +100,8 @@ export default function HelpScreen() {
             s={s}
             theme={theme}
             icon="sparkles-outline"
-            title="Ask AI"
-            hint="Quick answers about your help and plan"
+            title={t("support.askAi")}
+            hint={t("support.askAiHint")}
             onPress={() => router.push("/(tabs)/chatbot")}
             isLast
           />

@@ -10,6 +10,7 @@ import Animated, {
 import { radii, spacing, fonts, type as typeScale } from "../../constants/tokens";
 import { useTheme } from "../../src/ThemeContext";
 import { Theme } from "../../constants/themes";
+import { useT } from "../../src/useT";
 
 /**
  * Centered rounded dialog shell (reference: "Sheet" panel's pill-shaped
@@ -30,6 +31,7 @@ export default function ConfirmDialog({
 }) {
   const { theme } = useTheme();
   const s = useMemo(() => makeStyles(theme), [theme]);
+  const t = useT();
   const progress = useSharedValue(0);
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export default function ConfirmDialog({
         style={s.root}
       >
         <Animated.View style={[StyleSheet.absoluteFillObject, s.backdrop, backdropStyle]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
+          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t("common.close")} />
         </Animated.View>
 
         <Animated.View style={[s.card, cardStyle]}>{children}</Animated.View>

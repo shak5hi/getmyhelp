@@ -8,11 +8,13 @@ import { Text } from "../components/ui/Text";
 import OnboardingShell from "../components/brand/OnboardingShell";
 import { makeLocationStyles } from "../styles/location.styles";
 import { useTheme } from "../src/ThemeContext";
+import { useT } from "../src/useT";
 import { getToken } from "../src/api/tokenStore";
 
 export default function LocationScreen() {
   const router = useRouter();
   const { theme } = useTheme();
+  const t = useT();
   const styles = useMemo(() => makeLocationStyles(theme), [theme]);
   const [loadingLocation, setLoadingLocation] = useState(false);
   const [error, setError] = useState("");
@@ -26,7 +28,7 @@ export default function LocationScreen() {
       const { status } = await Location.requestForegroundPermissionsAsync();
 
       if (status !== "granted") {
-        setError("Location permission denied. Please enable location access.");
+        setError(t("signin.locationDenied"));
         setLoadingLocation(false);
         return;
       }
@@ -49,7 +51,7 @@ export default function LocationScreen() {
       const address = geocodeData?.data?.address || geocodeData?.address || geocodeData?.display_name;
 
       if (!address) {
-        setError("Unable to detect address from your location");
+        setError(t("signin.noAddress"));
         setLoadingLocation(false);
         return;
       }
@@ -60,7 +62,7 @@ export default function LocationScreen() {
       const token = await getToken();
 
       if (!token) {
-        setError("User not authenticated. Please login again.");
+        setError(t("signin.loginAgain"));
         setLoadingLocation(false);
         router.replace("/phone");
         return;
@@ -88,13 +90,13 @@ export default function LocationScreen() {
         console.log("❌ Backend error details:", JSON.stringify(errorData, null, 2));
         
         if (status === 401) {
-          setError("Session expired. Please login again.");
+          setError(t("signin.loginAgain"));
           await clearSession();
           router.replace("/phone");
         } else if (status === 422) {
-          setError("Invalid data sent to server. Please try again.");
+          setError(t("signin.invalidData"));
         } else {
-          setError(`Server error: ${status}`);
+          setError(t("signin.serverError", { status }));
         }
         setLoadingLocation(false);
         return;
@@ -108,7 +110,7 @@ export default function LocationScreen() {
       console.log("🏘️ Received societies:", societies.length);
 
       if (societies.length === 0) {
-        setError("No societies found in your area");
+        setError(t("signin.noSocieties"));
         setLoadingLocation(false);
         return;
       }
@@ -128,14 +130,14 @@ export default function LocationScreen() {
       
       if (err instanceof Error) {
         if (err.message.includes("network")) {
-          setError("Network error. Please check your internet connection.");
+          setError(t("signin.networkError"));
         } else if (err.message.includes("timeout")) {
-          setError("Request timeout. Please try again.");
+          setError(t("signin.timeout"));
         } else {
-          setError(`Error: ${err.message}`);
+          setError(err.message);
         }
       } else {
-        setError("Failed to fetch location. Please try again.");
+        setError(t("signin.locationFailed"));
       }
     } finally {
       setLoadingLocation(false);
@@ -157,7 +159,7 @@ export default function LocationScreen() {
             <ActivityIndicator color={theme.onAccent} />
           ) : (
             <Text style={styles.primaryButtonText}>
-              Use my current location
+              {t("useCurrentLocation")}
             </Text>
           )}
         </Pressable>

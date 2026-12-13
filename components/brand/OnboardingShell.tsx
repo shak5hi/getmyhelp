@@ -15,6 +15,7 @@ import Animated, {
 import { Text } from "../ui/Text";
 import { fonts } from "../../constants/tokens";
 import SocietySkyline, { SKYLINE } from "./SocietySkyline";
+import { useT } from "../../src/useT";
 import { useTheme } from "../../src/ThemeContext";
 
 /**
@@ -52,6 +53,7 @@ export default function OnboardingShell({
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
   const { theme } = useTheme();
+  const t = useT();
 
   // Room for the top bar plus the skyline at SMALL scale, and the card's lip.
   const compact = Math.max(insets.top + 54 + Math.round(SKYLINE_H * SMALL) + 24, Math.round(winH * 0.3));
@@ -119,7 +121,7 @@ export default function OnboardingShell({
               onPress={() => router.back()}
               style={({ pressed }) => [styles.back, pressed && { opacity: 0.6 }]}
               accessibilityRole="button"
-              accessibilityLabel="Go back"
+              accessibilityLabel={t("signin.goBack")}
               hitSlop={8}
             >
               <Ionicons name="chevron-back" size={18} color={SKYLINE.paper} />

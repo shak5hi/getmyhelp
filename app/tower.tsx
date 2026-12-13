@@ -7,8 +7,7 @@ import { Text, TextInput } from "../components/ui/Text";
 import OnboardingShell from "../components/brand/OnboardingShell";
 
 import { apiGet, apiPost } from "../src/api/client";
-import i18n from "../src/i18n";
-import { useLanguage } from "../src/LanguageContext";
+import { useT } from "../src/useT";
 import { makeTowerStyles } from "../styles/tower.styles";
 import { useTheme } from "../src/ThemeContext";
 
@@ -18,7 +17,7 @@ interface Tower {
 }
 
 export default function TowerScreen() {
-  useLanguage();
+  const t = useT();
   const router = useRouter();
   const { theme } = useTheme();
   const styles = useMemo(() => makeTowerStyles(theme), [theme]);
@@ -50,7 +49,7 @@ export default function TowerScreen() {
       const result = await apiGet(`/customer/societies/${societyId}/towers`);
       const towersData: Tower[] = (
         Array.isArray(result) ? result : result?.towers || result?.data || []
-      ).map((t: any) => ({ id: t.id, tower_number: t.tower_number }));
+      ).map((tw: any) => ({ id: tw.id, tower_number: tw.tower_number }));
       setTowers(towersData);
       // Auto-select if only one tower
       if (towersData.length === 1) setSelectedTowerId(towersData[0].id);
@@ -63,7 +62,7 @@ export default function TowerScreen() {
 
   const handleContinue = async () => {
     if (!isValid) {
-      setError(towers.length > 0 ? "Please select a tower and enter your flat number" : "Please enter your flat number");
+      setError(t(towers.length > 0 ? "signin.selectTowerAndFlat" : "signin.enterFlat"));
       return;
     }
 
@@ -73,7 +72,7 @@ export default function TowerScreen() {
 
       const societyId = await AsyncStorage.getItem("selected_society_id");
       if (!societyId) {
-        setError("Missing society. Please restart onboarding.");
+        setError(t("signin.missingSociety"));
         return;
       }
 
@@ -89,7 +88,7 @@ export default function TowerScreen() {
       if (result?.detail || result?.message) {
         const errMsg = result.detail || result.message;
         if (typeof errMsg === "string" && !errMsg.toLowerCase().includes("success")) {
-          setError(errMsg || "Failed to save flat details");
+          setError(errMsg || t("signin.saveFlatFailed"));
           return;
         }
       }
@@ -99,7 +98,7 @@ export default function TowerScreen() {
 
       router.replace("/dashboard");
     } catch (err) {
-      setError("Network error. Failed to complete onboarding");
+      setError(t("signin.onboardingFailed"));
       console.log("Onboarding error:", err);
     } finally {
       setLoading(false);
@@ -110,9 +109,9 @@ export default function TowerScreen() {
     <OnboardingShell>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         <View style={styles.container}>
-          <Text style={styles.step}>{i18n.t("step2")}</Text>
-          <Text style={styles.title}>{i18n.t("selectTower")}</Text>
-          <Text style={styles.subtitle}>{i18n.t("towerSubtitle")}</Text>
+          <Text style={styles.step}>{t("step2")}</Text>
+          <Text style={styles.title}>{t("selectTower")}</Text>
+          <Text style={styles.subtitle}>{t("towerSubtitle")}</Text>
 
           {error ? <Text style={{ color: theme.danger, marginBottom: 10 }}>{error}</Text> : null}
 
@@ -124,25 +123,25 @@ export default function TowerScreen() {
                 Select Tower *
               </Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 20 }}>
-                {towers.map((t) => (
+                {towers.map((tw) => (
                   <TouchableOpacity
-                    key={t.id}
-                    onPress={() => setSelectedTowerId(t.id)}
+                    key={tw.id}
+                    onPress={() => setSelectedTowerId(tw.id)}
                     style={{
                       borderWidth: 1.5,
-                      borderColor: selectedTowerId === t.id ? theme.accent : theme.border,
+                      borderColor: selectedTowerId === tw.id ? theme.accent : theme.border,
                       borderRadius: 8,
                       paddingHorizontal: 16,
                       paddingVertical: 10,
-                      backgroundColor: selectedTowerId === t.id ? theme.accent : theme.card,
+                      backgroundColor: selectedTowerId === tw.id ? theme.accent : theme.card,
                     }}
                   >
                     <Text style={{
                       fontSize: 14,
                       fontFamily: fonts.displaySemibold,
-                      color: selectedTowerId === t.id ? theme.onAccent : theme.textSecondary,
+                      color: selectedTowerId === tw.id ? theme.onAccent : theme.textSecondary,
                     }}>
-                      Tower {t.tower_number}
+                      {t("signin.tower", { number: tw.tower_number })}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -154,7 +153,7 @@ export default function TowerScreen() {
             Flat Number *
           </Text>
           <TextInput
-            placeholder="e.g. 301 or A-101"
+            placeholder={t("signin.flatPlaceholder")}
             placeholderTextColor={theme.textTertiary}
             value={flatNumber}
             onChangeText={(text) => {
@@ -184,7 +183,7 @@ export default function TowerScreen() {
               <ActivityIndicator color={theme.onAccent} />
             ) : (
               <Text style={[styles.buttonText, !isValid && styles.buttonTextDisabled]}>
-                {i18n.t("continue") || "Continue"}
+                {t("continue")}
               </Text>
             )}
           </TouchableOpacity>
